@@ -1,5 +1,40 @@
 # Posterys
 
+## Current development stage
+
+POST-15 adds the shared Web/Desktop camera scaffold in this repository. New code lives in `apps/client/` (React, TypeScript, Vite, Electron and local MediaPipe) and `apps/api/` (FastAPI health endpoint). Shared **draft** handoffs live in `contracts/` and `fixtures/`. Calibration, posture assessment, session persistence and media processing are separate integrations.
+
+Use Node.js 24 LTS (minimum 22.12), npm, and [uv](https://docs.astral.sh/uv/getting-started/installation/) with Python 3.12. Run from the repository root:
+
+```text
+uv sync --project apps/api --python 3.12 --locked
+uv run --directory apps/api uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+In a second terminal:
+
+```text
+cd apps/client
+npm ci
+npm run setup:assets
+npm run dev
+```
+
+Open `http://127.0.0.1:5173`. In **Camera lab**, choose **Start camera** or **Try sample image**. The sample runs actual local pose inference without camera permission. Camera and sample processing remain usable when the API is offline.
+
+After setup, repository-root shortcuts are `node scripts/dev.mjs web` and `node scripts/dev.mjs desktop`. The launcher uses a supported system Node or an already prepared local Node 24 in `.tools/`; it does not install tools or change system PATH. These shortcuts start the client only; the API is optional and uses the separate command above.
+
+For Desktop, stop the Web development server first and run `npm run dev:desktop` from `apps/client`. To run the built Desktop client, use `npm run build` followed by `npm run desktop`. Downloaded runtime assets are local after setup; no CDN is contacted during inference.
+
+- [Complete setup, architecture, verification and limitations](docs/web-desktop-scaffold.md)
+- [Architecture decision and integration owners](docs/adr/0001-web-desktop-scaffold.md)
+- [Draft contracts and review checklist](contracts/README.md)
+- [Previous-stage materials and preserved diagrams](docs/archive/README.md)
+
+## Previous stage Python prototype and research
+
+The remaining sections describe the earlier Python prototype and research/design stage. They are preserved as historical context; their planned implementation status and feature assignments do not describe the new scaffold. See the current-stage links above for the new runtime and handoffs. Original source, tests, configuration, PlantUML diagrams, image exports and UX mockups remain available at their existing paths.
+
 **Diploma topic:** Development of an Integrated Software System for Primary Comprehensive Body Posture Analysis and Muscle Strain Prevention Based on Computer Vision.
 
 ## Problem, users and expected outcomes

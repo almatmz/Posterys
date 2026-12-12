@@ -1,5 +1,7 @@
 # Posterys documentation
 
+> **Previous-stage documentation.** The research, plan and Python-prototype status below are retained from October 2026. For the current POST-15 stage, see [Web/Desktop setup](web-desktop-scaffold.md), [the architecture decision](adr/0001-web-desktop-scaffold.md), [draft integration contracts](../contracts/README.md) and [the preserved-material index](archive/README.md). All original diagrams and exports remain in `diagrams/`.
+
 Updated: 19 October 2026.
 
 ## Main project report

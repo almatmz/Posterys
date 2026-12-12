@@ -1,5 +1,7 @@
 # Posterys — Architecture Description
 
+> **Previous-stage architecture proposal.** Preserved for traceability together with its diagrams. The implemented POST-15 slice and its remaining handoffs are described in [ADR 0001](adr/0001-web-desktop-scaffold.md) and [the current scaffold documentation](web-desktop-scaffold.md). Statements below about planned clients refer to the earlier stage.
+
 **Version:** 0.1
 **Date:** 19 October 2026
 **Status:** Draft hybrid architecture; production integration pending
