@@ -1,0 +1,50 @@
+[
+  {
+    "schemaVersion": "0.1.0-draft",
+    "type": "start_requested",
+    "status": "requesting",
+    "timestampMs": 1000,
+    "occurredAt": "2026-12-12T10:00:00.000Z",
+    "errorCode": null
+  },
+  {
+    "schemaVersion": "0.1.0-draft",
+    "type": "started",
+    "status": "streaming",
+    "timestampMs": 1200,
+    "occurredAt": "2026-12-12T10:00:00.200Z",
+    "errorCode": null
+  },
+  {
+    "schemaVersion": "0.1.0-draft",
+    "type": "paused",
+    "status": "paused",
+    "timestampMs": 2200,
+    "occurredAt": "2026-12-12T10:00:01.200Z",
+    "errorCode": null
+  },
+  {
+    "schemaVersion": "0.1.0-draft",
+    "type": "resumed",
+    "status": "streaming",
+    "timestampMs": 3200,
+    "occurredAt": "2026-12-12T10:00:02.200Z",
+    "errorCode": null
+  },
+  {
+    "schemaVersion": "0.1.0-draft",
+    "type": "stopped",
+    "status": "idle",
+    "timestampMs": 4200,
+    "occurredAt": "2026-12-12T10:00:03.200Z",
+    "errorCode": null
+  },
+  {
+    "schemaVersion": "0.1.0-draft",
+    "type": "failed",
+    "status": "error",
+    "timestampMs": 5200,
+    "occurredAt": "2026-12-12T10:00:04.200Z",
+    "errorCode": "NotAllowedError"
+  }
+]

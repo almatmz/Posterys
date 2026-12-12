@@ -1,0 +1,67 @@
+// Draft integration types. Changes require a matching schema, fixture and team review.
+export type View = "front" | "side";
+export type CameraStatus =
+  "idle" | "requesting" | "streaming" | "paused" | "error";
+export type CameraEventType =
+  | "start_requested"
+  | "started"
+  | "paused"
+  | "resumed"
+  | "stopped"
+  | "failed"
+  | "ended";
+
+export interface CameraEvent {
+  schemaVersion: "0.1.0-draft";
+  type: CameraEventType;
+  status: CameraStatus;
+  timestampMs: number;
+  occurredAt: string;
+  errorCode: string | null;
+}
+
+export interface Landmark {
+  x: number;
+  y: number;
+  z: number;
+  visibility: number;
+}
+
+export interface PoseFrame {
+  schemaVersion: "0.1.0-draft";
+  timestampMs: number;
+  view: View;
+  source: "camera" | "sample" | "fixture";
+  imageSize: { width: number; height: number };
+  captureStatus: "streaming" | "still";
+  status: "detected" | "no_pose";
+  landmarks: Landmark[];
+  worldLandmarks: Landmark[];
+  pipeline: { name: string; version: string; model: string };
+}
+
+export interface AssessmentResult {
+  schemaVersion: "0.1.0-draft";
+  timestampMs: number;
+  state: "WITHIN_REFERENCE" | "DEVIATION" | "NO_DATA";
+  measurements: {
+    key: string;
+    value: number | null;
+    unit: string;
+    available: boolean;
+  }[];
+  reasons: string[];
+  pipelineVersion: string;
+}
+
+export interface SessionSummary {
+  schemaVersion: "0.1.0-draft";
+  sessionId: string;
+  startedAt: string;
+  endedAt: string | null;
+  mode: "seated" | "full_body";
+  assessedMs: number;
+  unknownMs: number;
+  deviationCount: number;
+  pipelineVersion: string;
+}

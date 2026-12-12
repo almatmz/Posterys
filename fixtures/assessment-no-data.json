@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "0.1.0-draft",
+  "timestampMs": 1500,
+  "state": "NO_DATA",
+  "measurements": [
+    { "key": "shoulder_tilt", "value": null, "unit": "deg", "available": false }
+  ],
+  "reasons": ["ANALYZER_NOT_CONNECTED"],
+  "pipelineVersion": "fixture-only"
+}

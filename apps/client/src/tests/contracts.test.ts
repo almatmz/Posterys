@@ -1,0 +1,56 @@
+import Ajv from 'ajv';
+import { describe, expect, it } from 'vitest';
+import schema from '../../../../contracts/posterys.schema.json';
+import events from '../../../../fixtures/camera-events.json';
+import noData from '../../../../fixtures/assessment-no-data.json';
+import session from '../../../../fixtures/session-summary.json';
+import pose from '../../../../fixtures/pose-front.json';
+import { makePoseFrame } from '../features/pose/pose-frame';
+import type { Landmark } from '../../../../contracts/types';
+
+const ajv = new Ajv({ allErrors: true, strict: false, strictNumbers: true });
+ajv.addSchema(schema);
+const validate = (name: string, input: unknown) => {
+  const check = ajv.compile({ $ref: `${schema.$id}#/definitions/${name}` });
+  return check(input);
+};
+
+describe('shared draft contracts', () => {
+  it('validates every integration fixture', () => {
+    expect(events.every((event) => validate('cameraEvent', event))).toBe(true);
+    expect(validate('poseFrame', pose)).toBe(true);
+    expect(validate('assessmentResult', noData)).toBe(true);
+    expect(validate('sessionSummary', session)).toBe(true);
+  });
+  it('validates the actual inference adapter output', () => {
+    const result = {
+      landmarks: [pose.landmarks as Landmark[]],
+      worldLandmarks: [pose.worldLandmarks as Landmark[]],
+    };
+    expect(validate('poseFrame', makePoseFrame(result, 100, 1280, 720, 'front', 'camera'))).toBe(
+      true,
+    );
+    expect(
+      validate(
+        'poseFrame',
+        makePoseFrame({ landmarks: [], worldLandmarks: [] }, 200, 1280, 720, 'side', 'sample'),
+      ),
+    ).toBe(true);
+  });
+  it('rejects missing points, non-finite coordinates and false zero measurements', () => {
+    expect(validate('poseFrame', { ...pose, landmarks: pose.landmarks.slice(1) })).toBe(false);
+    expect(
+      validate('poseFrame', {
+        ...pose,
+        landmarks: pose.landmarks.map((point, i) => (i === 0 ? { ...point, x: Infinity } : point)),
+      }),
+    ).toBe(false);
+    expect(
+      validate('assessmentResult', {
+        ...noData,
+        measurements: [{ key: 'tilt', value: 0, unit: 'deg', available: false }],
+      }),
+    ).toBe(false);
+    expect(validate('poseFrame', { ...pose, status: 'no_pose' })).toBe(false);
+  });
+});

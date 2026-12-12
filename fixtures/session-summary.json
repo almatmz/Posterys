@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "0.1.0-draft",
+  "sessionId": "fixture-session-001",
+  "startedAt": "2026-12-12T10:00:00.000Z",
+  "endedAt": "2026-12-12T10:00:10.000Z",
+  "mode": "seated",
+  "assessedMs": 0,
+  "unknownMs": 10000,
+  "deviationCount": 0,
+  "pipelineVersion": "fixture-only"
+}

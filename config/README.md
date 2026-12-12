@@ -1,5 +1,7 @@
 # Prototype configuration
 
+> **Previous-stage Python prototype.** These settings belong to `src/prototype.py`. The current Web/Desktop scaffold uses the setup in [docs/web-desktop-scaffold.md](../docs/web-desktop-scaffold.md).
+
 The current application is the local Python webcam prototype. No server, database,
 API credentials or environment variables are required.
 

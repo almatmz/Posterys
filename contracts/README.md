@@ -1,0 +1,66 @@
+# Integration contracts
+
+Status: **0.1.0-draft; pending team review**. These files propose the POST-15 handoff. They do not record team approval or implement POST-14 session endpoints.
+
+`posterys.schema.json` is the language-neutral wire format (JSON Schema draft 7). `types.ts` is its client representation. Run the client contract tests when changing either. Review a schema change together with its fixtures and affected consumers. Python consumers can implement matching Pydantic models once the owning feature is ready.
+
+| Definition         | Producer                                     | Consumer                                          | Scope                                                          |
+| ------------------ | -------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------- |
+| `cameraEvent`      | Almat, camera lifecycle                      | Zhanel, live sessions                             | Start request, start, pause, resume, stop, failure, disconnect |
+| `poseFrame`        | Almat, MediaPipe adapter                     | Zhanel, pose analysis; Diana, shared media format | One person, 33 points or no detected person                    |
+| `assessmentResult` | Zhanel, live analysis; Diana, media analysis | Client result views                               | Draft result shape; no analyzer implemented in POST-15         |
+| `sessionSummary`   | Zhanel, session API                          | Camera/session integration and history            | Draft handoff only; no session persistence in POST-15          |
+| `apiError`         | API                                          | Client                                            | `code`, `message`, `details`                                   |
+
+## Camera and timestamp semantics
+
+Only camera events and explicitly consented future summaries may cross the session API boundary. No live image, bitmap, video stream, or per-frame landmarks are uploaded by this scaffold.
+
+`timestampMs` is a nonnegative, monotonic timestamp in milliseconds from the local processing time origin (`performance.now()`). It supports ordering and durations within one client run; it is not a UTC time or a timestamp comparable across machines. Camera events also include `occurredAt`, an ISO 8601 UTC timestamp. `startedAt` and `endedAt` in session summaries are UTC timestamps. A future session controller must map events to its session ID and must distinguish paused time from assessed and unknown time.
+
+Camera states are `idle`, `requesting`, `streaming`, `paused`, `error`. Pause disables video tracks and terminates pose processing, but keeps the camera stream allocated. Stop releases every track. A permission prompt cannot be dismissed programmatically; if it resolves after Stop or navigation, its stream is immediately released. A new Start supersedes older pending requests.
+
+## Pose adapter input and output
+
+Worker input: a transferred `ImageBitmap`, increasing `timestampMs`, source (`camera` or `sample`), and view (`front` or `side`). The bitmap is released after detection. Only one frame is processed at once; camera processing is capped at 12 fps and skips intermediate frames.
+
+Worker output: a `poseFrame` with original `imageSize`, capture state, detection status, normalized landmarks, world landmarks, and model/runtime identity. No detected person produces empty arrays with `status: no_pose`. A runtime or camera error is a separate lifecycle error, not a valid posture result.
+
+- Landmark indices follow MediaPipe Pose's 33-point order.
+- `x` and `y` are normalized by the original image width and height. Values may lie outside the image; do not clamp them or treat that as valid visibility.
+- Image-space `z` is MediaPipe's relative depth, with the hip midpoint as origin and a scale approximately comparable to normalized `x`. It is **not metres** and is not normalized by image height.
+- `worldLandmarks` are model-estimated world coordinates in metres around the hip midpoint, not calibrated clinical measurements.
+- `visibility` is a model score in `[0, 1]`, not posture correctness. The drawing threshold of 0.5 is a visualization setting, not the team's final quality gate.
+- Inference receives unmirrored images. Only camera preview and overlay are mirrored together. Sample images are not mirrored.
+- `view` is user-supplied metadata, not an automatically verified camera orientation.
+
+## Analysis handoff
+
+Zhanel's analyzer will accept landmarks, image size, view, reference and settings. It will return `WITHIN_REFERENCE`, `DEVIATION` or `NO_DATA`, measurements and reason codes. Diana and Zhanel must agree the quality/coverage rules before that gate is connected. Unknown measurements use `available: false` and `value: null`; zero is a real measurement, not a missing value.
+
+`fixtures/assessment-no-data.json` is explicitly an unconnected-analyzer example. The camera screen shows detection status only and does not manufacture a GOOD/BAD posture judgment from detected landmarks.
+
+## HTTP implemented now
+
+`GET /health` returns HTTP 200 and the exact body:
+
+```json
+{
+  "status": "ok",
+  "service": "posterys-api",
+  "version": "0.1.0",
+  "contractVersion": "0.1.0-draft"
+}
+```
+
+Unknown routes and unsupported methods return `{ "code": "...", "message": "...", "details": {} }`. Interactive OpenAPI documentation is at `http://127.0.0.1:8000/docs`; the generated specification is at `/openapi.json`. Session/auth/settings routes and quality/media-job schemas belong to their feature owners and are pending. CORS is limited to explicit local client origins. Health does not accept media or require a database.
+
+## Review checklist
+
+- All three owners confirm coordinate units, timestamps, states, schema ownership and fixtures.
+- Zhanel confirms analyzer inputs, session events, durations and result fields.
+- Diana confirms quality/coverage and compatibility with media results.
+- Almat confirms camera behavior and runtime details on the first target OS.
+- Record reviewers, PR and acceptance outcome here after review actually happens.
+
+References: [MediaPipe Pose Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web).
