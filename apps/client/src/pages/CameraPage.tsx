@@ -1,9 +1,35 @@
 import { useCallback, useState } from 'react';
-import type { View } from '../../../../contracts/types';
+import type { AssessmentResult, View } from '../../../../contracts/types';
 import { useCamera } from '../features/camera/useCamera';
 import { CameraPreview } from '../features/camera/CameraPreview';
 import { PoseOverlay } from '../features/pose/PoseOverlay';
 import { usePose } from '../features/pose/usePose';
+import { useAssessment } from '../features/assessment/useAssessment';
+
+function assessmentMessage(
+  source: 'camera' | 'sample',
+  result: AssessmentResult | null,
+): string {
+  if (source === 'sample') return 'Start the live camera for posture assessment.';
+  if (!result) return 'Calibrate first; then live frames can be compared with your reference.';
+  if (result.state === 'WITHIN_REFERENCE') {
+    return 'The current measurements are within the initial experimental thresholds.';
+  }
+  if (result.state === 'DEVIATION') {
+    return 'This is an approximate posture signal, not a medical assessment.';
+  }
+
+  switch (result.reasons[0]) {
+    case 'POSE_NOT_DETECTED':
+      return 'Keep your face and both shoulders in view.';
+    case 'REQUIRED_MEASUREMENTS_MISSING':
+      return 'Improve lighting and keep your face and both shoulders visible.';
+    case 'FRONT_VIEW_REQUIRED':
+      return 'Select Front view to see the current assessment.';
+    default:
+      return 'Calibrate first; then live frames can be compared with your reference.';
+  }
+}
 
 export function CameraPage() {
   const camera = useCamera();
@@ -21,8 +47,14 @@ export function CameraPage() {
         ? 'camera'
         : 'idle';
   const pose = usePose(source === 'sample' ? image : video, mode, view);
+  const assessment = useAssessment(pose.frame);
   const active = camera.status === 'streaming' || camera.status === 'paused';
   const hasMedia = active || source === 'sample';
+  const canCalibrate =
+    source === 'camera' &&
+    camera.status === 'streaming' &&
+    pose.phase === 'running' &&
+    view === 'front';
   const error = camera.error?.message || playbackError || pose.error;
   const status =
     camera.status === 'paused'
@@ -205,8 +237,8 @@ export function CameraPage() {
               <option value="side">Side view</option>
             </select>
             <p className="field-help">
-              This labels the input for the analysis contract. View-specific measurements are not
-              connected yet.
+              Calibration and measurements currently support the front view. Side-view analysis is
+              not implemented yet.
             </p>
             <ol className="setup-steps">
               <li>
@@ -231,6 +263,54 @@ export function CameraPage() {
                 </div>
               </li>
             </ol>
+          </section>
+          <section className="sidebar-card" aria-label="Posture assessment">
+            <p className="eyebrow">LIVE ASSESSMENT</p>
+            <h2>Compare with your starting point.</h2>
+            <p className="field-help">
+              Sit in your usual position and keep your face and shoulders visible while the camera
+              collects a short reference.
+            </p>
+            <div className="camera-buttons assessment-buttons">
+              <button
+                className="button primary"
+                onClick={
+                  assessment.isCalibrating
+                    ? assessment.resetCalibration
+                    : assessment.startCalibration
+                }
+                disabled={!canCalibrate && !assessment.isCalibrating}
+              >
+                {assessment.isCalibrating
+                  ? 'Cancel calibration'
+                  : assessment.reference
+                    ? 'Calibrate again'
+                    : 'Calibrate'}
+              </button>
+            </div>
+            <p className="assessment-status" role="status">
+              {assessment.calibration.status === 'collecting'
+                ? `Calibrating: ${assessment.calibration.validSamples} / ${assessment.calibrationConfig.minimumSamples} stable frames, ${(
+                    assessment.calibration.elapsedMs / 1000
+                  ).toFixed(1)} / ${(assessment.calibrationConfig.minimumDurationMs / 1000).toFixed(0)} sec.`
+                : assessment.calibration.status === 'ready'
+                  ? `Reference ready (${assessment.calibration.validSamples} frames).`
+                  : source === 'sample'
+                    ? 'Start the live camera to calibrate.'
+                    : view !== 'front'
+                      ? 'Select Front view to calibrate.'
+                      : 'Start the camera, then calibrate your usual position.'}
+            </p>
+            <div className="assessment-result" aria-live="polite">
+              <strong>
+                {assessment.result?.state === 'WITHIN_REFERENCE'
+                  ? 'Within your reference'
+                  : assessment.result?.state === 'DEVIATION'
+                    ? 'Change from your reference detected'
+                    : 'No assessment yet'}
+              </strong>
+              <span>{assessmentMessage(source, assessment.result)}</span>
+            </div>
           </section>
           <section className="runtime-card" aria-label="Pose runtime status">
             <div className="runtime-heading">
@@ -264,8 +344,7 @@ export function CameraPage() {
               {status}
             </p>
             <p className="runtime-footnote">
-              Detection is not a posture score. Calibration and assessment belong to the next
-              integration.
+              The score is an experimental comparison with your own reference, not a diagnosis.
             </p>
           </section>
         </aside>
