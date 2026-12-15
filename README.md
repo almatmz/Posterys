@@ -2,7 +2,7 @@
 
 ## Current development stage
 
-POST-15 adds the shared Web/Desktop camera scaffold in this repository. New code lives in `apps/client/` (React, TypeScript, Vite, Electron and local MediaPipe) and `apps/api/` (FastAPI health endpoint). Shared **draft** handoffs live in `contracts/` and `fixtures/`. Calibration, posture assessment, session persistence and media processing are separate integrations.
+POST-15 adds the shared Web/Desktop camera scaffold in this repository. New code lives in `apps/client/` (React, TypeScript, Vite, Electron and local MediaPipe) and `apps/api/` (FastAPI health endpoint). Shared **draft** handoffs live in `contracts/` and `fixtures/`. POST-14 adds experimental front-view calibration and posture comparison; session persistence and media processing remain planned.
 
 Use Node.js 24 LTS (minimum 22.12), npm, and [uv](https://docs.astral.sh/uv/getting-started/installation/) with Python 3.12. Run from the repository root:
 
@@ -27,6 +27,7 @@ After setup, repository-root shortcuts are `node scripts/dev.mjs web` and `node 
 For Desktop, stop the Web development server first and run `npm run dev:desktop` from `apps/client`. To run the built Desktop client, use `npm run build` followed by `npm run desktop`. Downloaded runtime assets are local after setup; no CDN is contacted during inference.
 
 - [Complete setup, architecture, verification and limitations](docs/web-desktop-scaffold.md)
+- [POST-14: live assessment, setup and limitations](docs/POST-14/README.md)
 - [Architecture decision and integration owners](docs/adr/0001-web-desktop-scaffold.md)
 - [Draft contracts and review checklist](contracts/README.md)
 - [Previous-stage materials and preserved diagrams](docs/archive/README.md)
