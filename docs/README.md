@@ -1,6 +1,6 @@
 # Posterys documentation
 
-> **Previous-stage documentation.** The research, plan and Python-prototype status below are retained from October 2026. For the current POST-15 stage, see [Web/Desktop setup](web-desktop-scaffold.md), [the architecture decision](adr/0001-web-desktop-scaffold.md), [draft integration contracts](../contracts/README.md) and [the preserved-material index](archive/README.md). All original diagrams and exports remain in `diagrams/`.
+> **Previous-stage documentation.** The research, plan and Python-prototype status below are retained from October 2026. For the current POST-15 stage, see [Web/Desktop setup](web-desktop-scaffold.md), [the architecture decision](adr/0001-web-desktop-scaffold.md), [draft integration contracts](../contracts/README.md) and [the preserved-material index](archive/README.md). For the POST-16 image-upload increment, see [Media upload and results](POST-16/README.md). All original diagrams and exports remain in `diagrams/`.
 
 Updated: 19 October 2026.
 
@@ -32,6 +32,7 @@ These materials are maintained in the consolidated report rather than duplicated
 | Functional prototype        | [Prototype description](prototype-notes.md)             | Describes the current local Python webcam application and its limitations.       |
 | Verification and evaluation | [Evaluation plan](evaluation-plan.md)                   | Defines planned checks, metrics, measurement conditions and comparison baseline. |
 | UX design                   | [Mockups and scenario mapping](ux/README.md)            | Five static interface designs; usability evaluation remains pending.             |
+| POST-16 media assessment    | [Upload and results scaffold](POST-16/README.md)        | Initial JPEG/PNG upload flow, API contract and experimental image-quality baseline. |
 
 ## UX mockups
 
