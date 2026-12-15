@@ -1,6 +1,6 @@
 # Integration contracts
 
-Status: **0.1.0-draft; pending team review**. These files propose the POST-15 handoff. They do not record team approval or implement POST-14 session endpoints.
+Status: **0.1.0-draft; pending team review**. These files propose the POST-15 handoff. They do not record team approval. POST-14 implements a local, process-memory session API using these draft types.
 
 `posterys.schema.json` is the language-neutral wire format (JSON Schema draft 7). `types.ts` is its client representation. Run the client contract tests when changing either. Review a schema change together with its fixtures and affected consumers. Python consumers can implement matching Pydantic models once the owning feature is ready.
 
@@ -9,12 +9,12 @@ Status: **0.1.0-draft; pending team review**. These files propose the POST-15 ha
 | `cameraEvent`      | Almat, camera lifecycle                      | Zhanel, live sessions                             | Start request, start, pause, resume, stop, failure, disconnect |
 | `poseFrame`        | Almat, MediaPipe adapter                     | Zhanel, pose analysis; Diana, shared media format | One person, 33 points or no detected person                    |
 | `assessmentResult` | Zhanel, live analysis; Diana, media analysis | Client result views                               | Draft result shape; no analyzer implemented in POST-15         |
-| `sessionSummary`   | Zhanel, session API                          | Camera/session integration and history            | Draft handoff only; no session persistence in POST-15          |
+| `sessionSummary`   | Zhanel, session API                          | Camera/session integration and history            | Local POST-14 session scaffold; no durable persistence          |
 | `apiError`         | API                                          | Client                                            | `code`, `message`, `details`                                   |
 
 ## Camera and timestamp semantics
 
-Only camera events and explicitly consented future summaries may cross the session API boundary. No live image, bitmap, video stream, or per-frame landmarks are uploaded by this scaffold.
+Only session summaries and their aggregate counters cross the local session API boundary. No live image, bitmap, video stream, or per-frame landmarks are uploaded by this scaffold.
 
 `timestampMs` is a nonnegative, monotonic timestamp in milliseconds from the local processing time origin (`performance.now()`). It supports ordering and durations within one client run; it is not a UTC time or a timestamp comparable across machines. Camera events also include `occurredAt`, an ISO 8601 UTC timestamp. `startedAt` and `endedAt` in session summaries are UTC timestamps. A future session controller must map events to its session ID and must distinguish paused time from assessed and unknown time.
 
@@ -36,9 +36,9 @@ Worker output: a `poseFrame` with original `imageSize`, capture state, detection
 
 ## Analysis handoff
 
-Zhanel's analyzer will accept landmarks, image size, view, reference and settings. It will return `WITHIN_REFERENCE`, `DEVIATION` or `NO_DATA`, measurements and reason codes. Diana and Zhanel must agree the quality/coverage rules before that gate is connected. Unknown measurements use `available: false` and `value: null`; zero is a real measurement, not a missing value.
+Zhanel's analyzer accepts landmarks, image size, view, reference and settings. It returns `WITHIN_REFERENCE`, `DEVIATION` or `NO_DATA`, measurements and reason codes. Diana and Zhanel must agree the quality/coverage rules before that gate is connected. Unknown measurements use `available: false` and `value: null`; zero is a real measurement, not a missing value.
 
-`fixtures/assessment-no-data.json` is explicitly an unconnected-analyzer example. The camera screen shows detection status only and does not manufacture a GOOD/BAD posture judgment from detected landmarks.
+`fixtures/assessment-no-data.json` is explicitly an unconnected-analyzer example. Camera lab now shows experimental front-view comparison after calibration. The sample does not represent a medical assessment.
 
 ## HTTP implemented now
 
@@ -53,7 +53,7 @@ Zhanel's analyzer will accept landmarks, image size, view, reference and setting
 }
 ```
 
-Unknown routes and unsupported methods return `{ "code": "...", "message": "...", "details": {} }`. Interactive OpenAPI documentation is at `http://127.0.0.1:8000/docs`; the generated specification is at `/openapi.json`. Session/auth/settings routes and quality/media-job schemas belong to their feature owners and are pending. CORS is limited to explicit local client origins. Health does not accept media or require a database.
+Unknown routes and unsupported methods return `{ "code": "...", "message": "...", "details": {} }`. Interactive OpenAPI documentation is at `http://127.0.0.1:8000/docs`; the generated specification is at `/openapi.json`. The local POST-14 session routes are documented in `apps/api/app/sessions/README.md`. Authentication, durable storage, settings and quality/media-job integration remain pending. CORS is limited to explicit local client origins. Health does not accept media or require a database.
 
 ## Review checklist
 
