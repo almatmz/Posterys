@@ -18,7 +18,9 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
   try {
     if (data.type === 'init') {
       const vision = await FilesetResolver.forVisionTasks(
-        new URL('wasm/', data.assetRoot).href,
+        // FilesetResolver adds the separator before each WASM filename itself.
+        // Keep this base path slash-free to avoid requesting `wasm//file.js`.
+        new URL('wasm', data.assetRoot).href,
         true,
       );
       landmarker = await PoseLandmarker.createFromOptions(vision, {

@@ -649,6 +649,31 @@ select {
   color: #909a84;
   margin-top: 8px;
 }
+.assessment-buttons {
+  margin-top: 15px;
+}
+.assessment-status {
+  color: #6d7d5d;
+  font-size: 10px;
+  line-height: 1.7;
+  margin-top: 12px;
+}
+.assessment-result {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 6px;
+  background: #eef0df;
+  color: #65784d;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.assessment-result strong {
+  color: #49613d;
+  font-weight: 600;
+}
 .setup-steps {
   list-style: none;
   padding: 0;
