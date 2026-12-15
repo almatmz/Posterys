@@ -65,3 +65,15 @@ export interface SessionSummary {
   deviationCount: number;
   pipelineVersion: string;
 }
+
+// Requests for the local session lifecycle. Camera frames are never included.
+export interface SessionCreate {
+  mode: SessionSummary["mode"];
+  pipelineVersion: string;
+}
+
+export interface SessionFinish {
+  assessedMs: number;
+  unknownMs: number;
+  deviationCount: number;
+}
