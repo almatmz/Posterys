@@ -25,7 +25,7 @@ def test_camera_upload_is_not_a_live_api():
 
 def test_unknown_routes_use_shared_error_shape():
     with TestClient(create_app()) as client:
-        response = client.get("/sessions")
+        response = client.get("/missing-route")
     assert response.status_code == 404
     assert response.json() == {"code": "NOT_FOUND", "message": "Not Found", "details": {}}
 

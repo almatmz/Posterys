@@ -37,13 +37,13 @@ For a TypeScript check, run `npm run check` in `apps/client`. The API can remain
 - [Analyzer](../../apps/client/src/features/assessment/analyzer.ts): per-frame comparison and reason codes.
 - [React hook](../../apps/client/src/features/assessment/useAssessment.ts) and [Camera lab](../../apps/client/src/pages/CameraPage.tsx): UI integration.
 - [Shared types](../../contracts/types.ts): draft `PoseFrame` and `AssessmentResult` contracts.
-- [Session API scaffold](../../apps/api/app/sessions/README.md): planned endpoints and persistence; only `/health` is currently exposed.
+- [Session API scaffold](../../apps/api/app/sessions/README.md): local create, read and finish endpoints with in-memory storage.
 
-Live frames and landmarks stay on the client. No session summaries are currently persisted by this feature. Coordinate detector output with Almat and quality rules with Diana before changing the shared contracts.
+Live frames and landmarks stay on the client. Session summaries are stored only in API process memory. The camera UI is not yet connected to session endpoints. Coordinate detector output with Almat and quality rules with Diana before changing the shared contracts.
 
 ## Limits and deployment
 
 - Only front-view head and shoulder measurements are implemented. Side view and full-body assessment are planned.
 - Visibility, calibration and deviation thresholds are experimental. Per-frame results can fluctuate; accuracy and usability still need evaluation.
 - Local development needs no deployment. For a shared preview, build the client with `npm run build` after asset setup and serve it over HTTPS; browser camera access requires a secure context (or localhost). Configure and review hosting with the team before publishing.
-- Session APIs, authentication, storage and server-side media processing remain to be implemented and agreed with the team.
+- Client session integration, authentication, durable storage and server-side media processing remain to be implemented and agreed with the team.

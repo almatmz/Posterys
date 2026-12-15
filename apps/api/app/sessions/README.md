@@ -1,11 +1,12 @@
-# Session API feature (Zhanel)
+# Session API (Zhanel)
 
-This is the planned home for the live-session API. It is a scaffold only: the current FastAPI app exposes `/health`; session endpoints, authentication and database persistence are not implemented here.
+The local development scaffold supports a process-local session lifecycle. It accepts summaries only. Camera frames and landmarks remain on the client.
 
-## Planned modules
+- `POST /sessions` accepts `{ "mode": "seated", "pipelineVersion": "example" }` and returns a new `SessionSummary` with HTTP 201.
+- `GET /sessions/{sessionId}` returns the current summary or 404.
+- `POST /sessions/{sessionId}/finish` accepts `{ "assessedMs": 1200, "unknownMs": 300, "deviationCount": 1 }` and returns the completed summary. Repeating the same finish is safe. Different values after completion return 409.
+- Invalid requests return 422 with the shared error shape.
 
-- `schemas.py` — request/response validation after the session contract is reviewed in `contracts/`.
-- `service.py` — session lifecycle rules and summary construction, separate from HTTP handling.
-- `router.py` — FastAPI endpoints, included from `app/main.py` only after the contract and behavior are agreed.
+The server assigns the ID and UTC timestamps. The client supplies aggregate counters on finish. The API is intended for local integration only. Sessions disappear on restart and are not shared across workers. Authentication, durable storage, ownership and client session controls remain future work.
 
-Live camera frames and per-frame landmarks stay on the client. The API should receive only the allowed session summary, with persistence and account ownership added when the team agrees on database/auth setup. Keep API schemas aligned with `contracts/types.ts` and fixtures; do not assume a database model exists yet.
+The draft wire definitions are in `contracts/types.ts` and `contracts/posterys.schema.json`. Review changes with the team before treating the draft as approved.
