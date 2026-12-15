@@ -54,3 +54,12 @@ describe('shared draft contracts', () => {
     expect(validate('poseFrame', { ...pose, status: 'no_pose' })).toBe(false);
   });
 });
+
+describe('session request contracts', () => {
+  it('accepts summaries only and rejects invalid counters', () => {
+    expect(validate('sessionCreate', { mode: 'seated', pipelineVersion: 'test' })).toBe(true);
+    expect(validate('sessionCreate', { mode: 'seated', pipelineVersion: 'test', frame: [] })).toBe(false);
+    expect(validate('sessionFinish', { assessedMs: 1200, unknownMs: 300, deviationCount: 1 })).toBe(true);
+    expect(validate('sessionFinish', { assessedMs: -1, unknownMs: 0, deviationCount: 0 })).toBe(false);
+  });
+});
