@@ -27,11 +27,8 @@ After setup, repository-root shortcuts are `node scripts/dev.mjs web` and `node 
 For Desktop, stop the Web development server first and run `npm run dev:desktop` from `apps/client`. To run the built Desktop client, use `npm run build` followed by `npm run desktop`. Downloaded runtime assets are local after setup; no CDN is contacted during inference.
 
 - [Complete setup, architecture, verification and limitations](docs/web-desktop-scaffold.md)
-<<<<<<< HEAD
-- [POST-16: media upload and results scaffold](docs/POST-16/README.md)
-=======
 - [POST-14: live assessment, setup and limitations](docs/POST-14/README.md)
->>>>>>> origin/main
+- [POST-16: media upload and results scaffold](docs/POST-16/README.md)
 - [Architecture decision and integration owners](docs/adr/0001-web-desktop-scaffold.md)
 - [Draft contracts and review checklist](contracts/README.md)
 - [Previous-stage materials and preserved diagrams](docs/archive/README.md)
