@@ -1,5 +1,11 @@
 import type { PoseFrame, View, Landmark } from '../../../../../contracts/types';
 
+export const POSE_PIPELINE: PoseFrame['pipeline'] = {
+  name: 'mediapipe-pose-landmarker',
+  version: '1.4.0',
+  model: 'pose_landmarker_lite/float16/1',
+};
+
 export function makePoseFrame(
   result: { landmarks: Landmark[][]; worldLandmarks: Landmark[][] },
   timestampMs: number,
@@ -21,10 +27,6 @@ export function makePoseFrame(
     status: landmarks.length ? 'detected' : 'no_pose',
     landmarks: copy(landmarks),
     worldLandmarks: copy(result.worldLandmarks[0] ?? []),
-    pipeline: {
-      name: 'mediapipe-pose-landmarker',
-      version: '1.4.0',
-      model: 'pose_landmarker_lite/float16/1',
-    },
+    pipeline: { ...POSE_PIPELINE },
   };
 }

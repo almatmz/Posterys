@@ -4,6 +4,7 @@ import schema from '../../../../contracts/posterys.schema.json';
 import events from '../../../../fixtures/camera-events.json';
 import noData from '../../../../fixtures/assessment-no-data.json';
 import session from '../../../../fixtures/session-summary.json';
+import sessionCreate from '../../../../fixtures/session-create.json';
 import pose from '../../../../fixtures/pose-front.json';
 import { makePoseFrame } from '../features/pose/pose-frame';
 import type { Landmark } from '../../../../contracts/types';
@@ -21,6 +22,7 @@ describe('shared draft contracts', () => {
     expect(validate('poseFrame', pose)).toBe(true);
     expect(validate('assessmentResult', noData)).toBe(true);
     expect(validate('sessionSummary', session)).toBe(true);
+    expect(validate('sessionCreate', sessionCreate)).toBe(true);
   });
   it('validates the actual inference adapter output', () => {
     const result = {
@@ -58,6 +60,8 @@ describe('shared draft contracts', () => {
 describe('session request contracts', () => {
   it('accepts summaries only and rejects invalid counters', () => {
     expect(validate('sessionCreate', { mode: 'seated', pipelineVersion: 'test' })).toBe(true);
+    expect(validate('sessionCreate', { ...sessionCreate, clientRequestId: '' })).toBe(false);
+    expect(validate('sessionCreate', { ...sessionCreate, clientRequestId: 'a'.repeat(129) })).toBe(false);
     expect(validate('sessionCreate', { mode: 'seated', pipelineVersion: 'test', frame: [] })).toBe(false);
     expect(validate('sessionFinish', { assessedMs: 1200, unknownMs: 300, deviationCount: 1 })).toBe(true);
     expect(validate('sessionFinish', { assessedMs: -1, unknownMs: 0, deviationCount: 0 })).toBe(false);

@@ -1,10 +1,10 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
-import type { MediaAssessmentResult, View } from '../../../../contracts/types';
+import { useEffect, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from 'react';
+import type { View } from '../../../../contracts/types';
+import { ImageAssessmentRequest } from '../features/media/image-assessment-request';
 import { PoseOverlay } from '../features/pose/PoseOverlay';
 import { usePose } from '../features/pose/usePose';
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
 
 function validateFile(file: File): string | null {
   const extension = file.name.split('.').pop()?.toLowerCase();
@@ -35,11 +35,16 @@ export function AssessmentPage() {
   const [view, setView] = useState<View>('front');
   const [consent, setConsent] = useState(false);
   const [inputError, setInputError] = useState('');
-  const [requestError, setRequestError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState<MediaAssessmentResult | null>(null);
+  const [request] = useState(() => new ImageAssessmentRequest());
+  const {
+    submitting,
+    result,
+    error: requestError,
+  } = useSyncExternalStore(request.subscribe, request.getSnapshot);
 
   const pose = usePose(imageElement, imageElement ? 'sample' : 'idle', view);
+
+  useEffect(() => () => request.cancel(), [request]);
 
   useEffect(() => {
     if (!file) {
@@ -57,8 +62,7 @@ export function AssessmentPage() {
 
   function selectFile(event: ChangeEvent<HTMLInputElement>) {
     const selected = event.currentTarget.files?.[0] ?? null;
-    setResult(null);
-    setRequestError('');
+    request.cancel();
     setConsent(false);
 
     if (!selected) {
@@ -79,10 +83,8 @@ export function AssessmentPage() {
     setFile(selected);
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setRequestError('');
-    setResult(null);
 
     if (!file) {
       setInputError('Choose an image first.');
@@ -90,39 +92,10 @@ export function AssessmentPage() {
     }
 
     if (!consent) {
-      setRequestError('Confirm that you want this image sent to the server.');
       return;
     }
 
-    setSubmitting(true);
-
-    try {
-      const form = new FormData();
-      form.append('file', file);
-      form.append('view', view);
-      form.append('consent_to_process', 'true');
-
-      const response = await fetch(`${API_BASE}/api/v1/assessments/images`, {
-        method: 'POST',
-        body: form,
-      });
-
-      const body = await response.json();
-
-      if (!response.ok) {
-        const message =
-          body?.message ||
-          body?.detail?.message ||
-          'The server could not assess this image.';
-        throw new Error(message);
-      }
-
-      setResult(body as MediaAssessmentResult);
-    } catch (error) {
-      setRequestError(error instanceof Error ? error.message : 'Could not contact the API.');
-    } finally {
-      setSubmitting(false);
-    }
+    void request.submit(file, view);
   }
 
   const visibleRatio =
@@ -148,8 +121,8 @@ export function AssessmentPage() {
             Upload an image<span>.</span>
           </h1>
           <p>
-            The person-visibility preview runs locally. The image is sent to the API only after
-            you consent and submit it.
+            The person-visibility preview runs locally. The image is sent to the API only after you
+            consent and submit it.
           </p>
         </div>
       </div>
@@ -185,7 +158,10 @@ export function AssessmentPage() {
           <select
             id="assessment-view"
             value={view}
-            onChange={(event) => setView(event.target.value as View)}
+            onChange={(event) => {
+              request.cancel();
+              setView(event.target.value as View);
+            }}
           >
             <option value="front">Front view</option>
             <option value="side">Side view</option>
@@ -209,12 +185,19 @@ export function AssessmentPage() {
             <input
               type="checkbox"
               checked={consent}
-              onChange={(event) => setConsent(event.target.checked)}
+              onChange={(event) => {
+                if (!event.target.checked) request.cancel();
+                setConsent(event.target.checked);
+              }}
             />
             <span>I agree to send this selected image to the server for processing.</span>
           </label>
 
-          <button className="button primary" type="submit" disabled={!file || !consent || submitting}>
+          <button
+            className="button primary"
+            type="submit"
+            disabled={!file || !consent || submitting}
+          >
             {submitting ? 'Checking image…' : 'Submit image'}
           </button>
 
@@ -235,9 +218,7 @@ export function AssessmentPage() {
             <>
               <p>Analysis state: {result.state}</p>
               <p>Image quality: {result.quality.imageStatus}</p>
-              <p>
-                Server person-visibility check: {result.quality.personVisibility}
-              </p>
+              <p>Server person-visibility check: {result.quality.personVisibility}</p>
               <p>
                 Image size: {result.quality.metrics.width} × {result.quality.metrics.height}
               </p>

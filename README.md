@@ -22,6 +22,8 @@ npm run dev
 
 Open `http://127.0.0.1:5173`. In **Camera lab**, choose **Start camera** or **Try sample image**. The sample runs actual local pose inference without camera permission. Camera and sample processing remain usable when the API is offline.
 
+**Start camera** creates a seated assessment session after camera permission succeeds. **Pause / Resume camera** retain its ID and calibration. **Stop**, navigation away from Camera lab, or switching to the sample ends it and clears calibration. The session panel shows aggregate counters and synchronization errors; use **Retry synchronization** if the API was offline. Sessions are held in server memory only, and pending client summaries are lost on reload/exit. No live frames or landmarks are uploaded.
+
 After setup, repository-root shortcuts are `node scripts/dev.mjs web` and `node scripts/dev.mjs desktop`. The launcher uses a supported system Node or an already prepared local Node 24 in `.tools/`; it does not install tools or change system PATH. These shortcuts start the client only; the API is optional and uses the separate command above.
 
 For Desktop, stop the Web development server first and run `npm run dev:desktop` from `apps/client`. To run the built Desktop client, use `npm run build` followed by `npm run desktop`. Downloaded runtime assets are local after setup; no CDN is contacted during inference.

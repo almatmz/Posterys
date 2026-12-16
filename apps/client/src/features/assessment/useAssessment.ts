@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AssessmentResult, PoseFrame } from '../../../../../contracts/types';
 import {
   CalibrationCollector,
@@ -17,10 +17,8 @@ const IDLE_CALIBRATION: CalibrationState = { status: 'idle' };
 export function useAssessment(frame: PoseFrame | null) {
   const [collector] = useState(() => new CalibrationCollector());
   const [isCalibrating, setIsCalibrating] = useState(false);
-  const [calibration, setCalibration] =
-    useState<CalibrationState>(IDLE_CALIBRATION);
-  const [reference, setReference] =
-    useState<CalibrationReference | null>(null);
+  const [calibration, setCalibration] = useState<CalibrationState>(IDLE_CALIBRATION);
+  const [reference, setReference] = useState<CalibrationReference | null>(null);
 
   useEffect(() => {
     if (!isCalibrating || !frame) return;
@@ -35,23 +33,24 @@ export function useAssessment(frame: PoseFrame | null) {
     }
   }, [collector, frame, isCalibrating]);
 
-  function startCalibration() {
+  const startCalibration = useCallback(() => {
     collector.reset();
     setReference(null);
     setCalibration({ status: 'collecting', validSamples: 0, elapsedMs: 0 });
     setIsCalibrating(true);
-  }
+  }, [collector]);
 
-  function resetCalibration() {
+  const resetCalibration = useCallback(() => {
     collector.reset();
     setReference(null);
     setCalibration(IDLE_CALIBRATION);
     setIsCalibrating(false);
-  }
+  }, [collector]);
 
-  const result: AssessmentResult | null = frame?.source === 'camera'
-    ? analyzePosture(frame, reference)
-    : null;
+  const result = useMemo<AssessmentResult | null>(
+    () => (frame?.source === 'camera' ? analyzePosture(frame, reference) : null),
+    [frame, reference],
+  );
 
   return {
     calibration,

@@ -4,7 +4,7 @@ POST-15, 12 December 2026. Implementation and proposed handoffs are available fo
 
 ## Scope and structure
 
-`apps/client/` contains a shared React/TypeScript interface, a camera service, a MediaPipe adapter and an Electron shell. `apps/api/` exposes health and generated OpenAPI documentation. `contracts/` and `fixtures/` contain provisional cross-feature formats. The earlier Python prototype, tests, documents and diagrams remain at their original paths; see [the preserved-material index](archive/README.md).
+`apps/client/` contains a shared React/TypeScript interface, a camera service, a MediaPipe adapter and an Electron shell. POST-14 now adds local reference comparison and session integration; POST-16 adds an image-upload scaffold. `apps/api/` exposes health, session and media endpoints with generated OpenAPI documentation. `contracts/` and `fixtures/` contain provisional cross-feature formats. The earlier Python prototype, tests, documents and diagrams remain at their original paths; see [the preserved-material index](archive/README.md).
 
 ```mermaid
 flowchart LR
@@ -15,7 +15,10 @@ flowchart LR
   Camera --> Worker[MediaPipe CPU worker]
   Worker --> Overlay[Landmarks and status]
   UI --> Health[FastAPI GET /health]
-  Worker -. draft poseFrame .-> Analysis[POST-14 analysis handoff]
+  Worker --> Analysis[Local calibration and comparison]
+  Analysis --> Session[Client session controller]
+  Camera --> Session
+  Session --> Summary[FastAPI session summaries]
 ```
 
 ## Prerequisites
@@ -36,7 +39,7 @@ uv sync --project apps/api --python 3.12 --locked
 uv run --directory apps/api uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Health: `http://127.0.0.1:8000/health`. OpenAPI UI: `http://127.0.0.1:8000/docs`. Session/auth/database routes are not implemented. Health is a genuine FastAPI response, not a client mock.
+Health: `http://127.0.0.1:8000/health`. OpenAPI UI: `http://127.0.0.1:8000/docs`. The API supports local session create/read/finish and the initial image-assessment scaffold. Authentication and database storage are not implemented. Health is a genuine FastAPI response, not a client mock.
 
 `apps/api/.env.example` documents the allowed-origin setting. The API reads environment variables from the process; it does not automatically load `.env`. For example, set `$env:POSTERYS_ALLOWED_ORIGINS='http://127.0.0.1:5173,posterys://app'` in PowerShell before starting it. Defaults already cover the documented local ports and built Desktop origin.
 
@@ -88,6 +91,7 @@ This uses `posterys://app/index.html`, not the development server. The Desktop s
 6. Navigate to Overview while streaming; the camera must be released. Return and start again.
 7. Deny permission or disconnect the camera; expect an actionable error and usable retry/sample/stop controls.
 8. Stop the API and refresh its status badge; camera/sample processing should remain available.
+9. With the API running, Start camera should show **Session active** and an ID. Calibrate, then Pause/Resume and confirm the same ID/reference. Stop should show **Session finished**; another Start requires a new reference and gets a new ID. See [POST-14](POST-14/README.md) for offline retry, timing and limits.
 
 ## Automated verification
 
@@ -109,7 +113,15 @@ npm run test:e2e
 npm run test:desktop
 ```
 
-The Web E2E command requires `uv` on PATH and starts local Vite and API processes. Tests use a simulated Chromium camera, real local sample inference, API health, denied access, missing model assets and a narrow viewport. A simulated camera does not establish physical-camera accuracy or actual OS permission behavior. The Desktop smoke command uses the built app, keeps its window hidden, runs real sample inference and checks renderer isolation settings.
+The Web E2E command requires `uv` on PATH and starts local Vite and API processes (or reuses running local servers outside CI). Restart an existing API after changing backend code. Tests use a simulated Chromium camera, real local sample inference, session create/finish, offline retry, delayed responses, denied access, missing model assets and a narrow viewport. A stable synthetic worker fixture checks calibration lifecycle independently of detection accuracy. A simulated camera does not establish physical-camera accuracy or actual OS permission behavior.
+
+The Desktop smoke command uses the built app, keeps its window hidden, runs real sample inference and checks renderer isolation settings. To also verify session lifecycle and a consented sample-image upload from the built `posterys://app` origin, start the API and run in PowerShell:
+
+```powershell
+$env:POSTERYS_SMOKE_API = '1'
+npm run test:desktop
+Remove-Item Env:POSTERYS_SMOKE_API
+```
 
 ## Known limitations and next handoffs
 
@@ -117,8 +129,8 @@ The Web E2E command requires `uv` on PATH and starts local Vite and API processe
 - This is a single-person Pose Lite CPU baseline. The 12 fps cap is scheduling configuration, not a measured performance guarantee. Formal latency, accuracy, quality/coverage and device evaluation remain pending.
 - Camera permission prompts cannot be cancelled by JavaScript. Stop prevents subsequent capture and releases any stream delivered late, but the browser/OS may keep its prompt open.
 - Worker/model failures are shown without crashing. A functioning camera preview may remain active after inference failure until the user stops it.
-- No recording, live-frame uploads, login, calibration, reference comparison, final quality gate, persisted session or final assessment API is included.
-- Almat provides camera events and the inference adapter; Zhanel connects calibration/analysis and session APIs; Diana coordinates media/quality contracts. Review shared fields and fixtures before merging cross-feature integrations.
+- There is no recording, live-frame upload, login, durable session storage or final quality gate. Reference comparison is experimental; upload results still have no server-side posture measurements. Pending client summaries are lost on reload/exit; page-exit delivery is best effort.
+- Almat provides camera events and the inference adapter; Zhanel owns calibration/analysis and session APIs; Diana coordinates media/quality contracts. The shared client now connects these layers for live sessions. Review shared fields and fixtures with the owners; the draft contracts do not imply team approval.
 - Existing diagrams describe the broader proposal and are preserved. The ADR and this document describe the implemented slice.
 
 Asset sources and runtime behavior: [MediaPipe Pose Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web), [official sample image](https://storage.googleapis.com/mediapipe-assets/pose.jpg), [Pose Lite model revision 1](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task), [Electron permissions](https://www.electronjs.org/docs/latest/api/session#sessetpermissionrequesthandlerhandler), [Vite prerequisites](https://vite.dev/guide/). MediaPipe package license/NOTICE remain in the installed package; downloaded assets are fetched from Google during setup rather than relicensed by this repository.

@@ -11,6 +11,7 @@ class SessionModel(BaseModel):
 class SessionCreate(SessionModel):
     mode: Literal["seated", "full_body"]
     pipelineVersion: str = Field(min_length=1)
+    clientRequestId: str | None = Field(default=None, min_length=1, max_length=128)
 
 
 class SessionFinish(SessionModel):

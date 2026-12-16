@@ -51,3 +51,28 @@ def test_invalid_requests_and_unknown_sessions():
         for payload in ({**FINISH, "assessedMs": -1}, {**FINISH, "deviationCount": 1.5}):
             assert client.post(f"/sessions/{session_id}/finish", json=payload).status_code == 422
         assert client.get(f"/sessions/{session_id}").json()["endedAt"] is None
+
+
+def test_create_retries_reuse_the_session_and_reject_changed_settings():
+    request = {**CREATE, "clientRequestId": "browser-session-1"}
+    with TestClient(create_app()) as client:
+        first = client.post("/sessions", json=request)
+        assert first.status_code == 201
+        assert client.post("/sessions", json=request).json() == first.json()
+        for changed in ({"mode": "full_body"}, {"pipelineVersion": "different"}):
+            conflict = client.post("/sessions", json={**request, **changed})
+            assert conflict.status_code == 409
+            assert conflict.json()["code"] == "CONFLICT"
+        session_id = first.json()["sessionId"]
+        finished = client.post(f"/sessions/{session_id}/finish", json=FINISH).json()
+        assert client.post("/sessions", json=request).json() == finished
+        assert client.post("/sessions", json={**request, "clientRequestId": "new"}).json()["sessionId"] != session_id
+
+
+def test_create_without_a_request_id_remains_independent():
+    with TestClient(create_app()) as client:
+        first = client.post("/sessions", json=CREATE).json()
+        second = client.post("/sessions", json=CREATE).json()
+        assert first["sessionId"] != second["sessionId"]
+        for request_id in ("", "a" * 129, 12):
+            assert client.post("/sessions", json={**CREATE, "clientRequestId": request_id}).status_code == 422

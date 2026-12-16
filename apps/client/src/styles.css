@@ -1041,6 +1041,25 @@ select {
   }
 }
 
+.session-card dl {
+  margin: 20px 0;
+  font-size: 13px;
+}
+.session-card dl > div {
+  margin: 12px 0;
+}
+.session-card dt {
+  color: #879376;
+}
+.session-card dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.session-error {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 800px) {
   .assessment-layout {
     grid-template-columns: 1fr;

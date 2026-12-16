@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "0.1.0-draft",
+  "assessmentId": "ad24ba56-019a-44ce-bdb9-d3251f6f771a",
+  "createdAt": "2026-12-16T12:00:00Z",
+  "view": "front",
+  "state": "NO_DATA",
+  "quality": {
+    "imageStatus": "USABLE",
+    "personVisibility": "NOT_EVALUATED",
+    "visibleLandmarkRatio": null,
+    "metrics": {
+      "width": 1000,
+      "height": 667,
+      "meanBrightness": 128,
+      "contrastStdDev": 40,
+      "edgeStdDev": 12
+    },
+    "reasons": ["PERSON_VISIBILITY_NOT_EVALUATED_ON_SERVER"]
+  },
+  "measurements": [],
+  "reasons": ["POSE_ANALYSIS_NOT_CONNECTED"],
+  "pipelineVersion": "image-quality-baseline/0.1.0"
+}

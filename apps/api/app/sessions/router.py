@@ -2,7 +2,9 @@
 from fastapi import APIRouter, HTTPException
 
 from .schemas import SessionCreate, SessionFinish, SessionSummary
-from .service import SessionAlreadyFinished, SessionNotFound, SessionService
+from .service import (
+    SessionAlreadyFinished, SessionNotFound, SessionRequestConflict, SessionService,
+)
 
 
 def create_session_router() -> APIRouter:
@@ -11,7 +13,10 @@ def create_session_router() -> APIRouter:
 
     @router.post("", response_model=SessionSummary, status_code=201)
     def create_session(request: SessionCreate) -> SessionSummary:
-        return service.create(request)
+        try:
+            return service.create(request)
+        except SessionRequestConflict:
+            raise HTTPException(status_code=409, detail="Client request ID already used with different settings") from None
 
     @router.get("/{session_id}", response_model=SessionSummary)
     def get_session(session_id: str) -> SessionSummary:

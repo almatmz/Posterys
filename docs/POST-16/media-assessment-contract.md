@@ -45,3 +45,11 @@ The browser also runs the existing MediaPipe model locally on the selected image
 The API currently returns `personVisibility: NOT_EVALUATED`, `visibleLandmarkRatio: null`, and analysis state `NO_DATA`. Server-side pose inference and posture measurements are not connected.
 
 Uploaded bytes are processed in memory and are not persisted by this endpoint. The image is sent only after the user confirms consent and submits it.
+
+## Client request lifecycle
+
+The UI sends at most the current selected image, view and processing consent in each submission. Choosing another file resets consent. Changing the selected file/view, withdrawing consent or leaving the page aborts the pending client request and invalidates its response. The client also ignores superseded responses after response-body parsing, including if transport abort arrives late.
+
+Requests time out after 30 seconds. The UI clears its loading state, reports the timeout and allows another submission; an older response cannot replace that retry. API errors, invalid JSON and responses that do not match the current draft result shape/view are displayed as errors rather than rendered as assessments. A synthetic example is in `fixtures/media-assessment-result.json`.
+
+Abort and timeout are client behavior; the server may already have processed the uploaded bytes. This scaffold has no server job-cancellation or assessment deduplication endpoint. Retrying may perform the image-quality check again.

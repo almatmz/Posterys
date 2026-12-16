@@ -172,7 +172,8 @@
       "required": ["mode", "pipelineVersion"],
       "properties": {
         "mode": { "enum": ["seated", "full_body"] },
-        "pipelineVersion": { "type": "string", "minLength": 1 }
+        "pipelineVersion": { "type": "string", "minLength": 1 },
+        "clientRequestId": { "type": ["string", "null"], "minLength": 1, "maxLength": 128 }
       }
     },
     "sessionFinish": {

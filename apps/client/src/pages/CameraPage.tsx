@@ -1,15 +1,14 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { AssessmentResult, View } from '../../../../contracts/types';
 import { useCamera } from '../features/camera/useCamera';
 import { CameraPreview } from '../features/camera/CameraPreview';
 import { PoseOverlay } from '../features/pose/PoseOverlay';
 import { usePose } from '../features/pose/usePose';
 import { useAssessment } from '../features/assessment/useAssessment';
+import { useSessionController } from '../features/session/SessionProvider';
+import { SessionPanel } from '../features/session/SessionPanel';
 
-function assessmentMessage(
-  source: 'camera' | 'sample',
-  result: AssessmentResult | null,
-): string {
+function assessmentMessage(source: 'camera' | 'sample', result: AssessmentResult | null): string {
   if (source === 'sample') return 'Start the live camera for posture assessment.';
   if (!result) return 'Calibrate first; then live frames can be compared with your reference.';
   if (result.state === 'WITHIN_REFERENCE') {
@@ -33,13 +32,20 @@ function assessmentMessage(
 
 export function CameraPage() {
   const camera = useCamera();
+  const session = useSessionController();
   const [source, setSource] = useState<'camera' | 'sample'>('camera');
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [sampleVersion, setSampleVersion] = useState(0);
   const [view, setView] = useState<View>('front');
   const [playbackError, setPlaybackError] = useState<string | null>(null);
-  const onPlaybackError = useCallback((message: string) => setPlaybackError(message), []);
+  const onPlaybackError = useCallback(
+    (message: string) => {
+      setPlaybackError(message);
+      camera.service.stop();
+    },
+    [camera.service],
+  );
   const mode =
     source === 'sample'
       ? 'sample'
@@ -47,7 +53,34 @@ export function CameraPage() {
         ? 'camera'
         : 'idle';
   const pose = usePose(source === 'sample' ? image : video, mode, view);
-  const assessment = useAssessment(pose.frame);
+  const assessment = useAssessment(
+    mode === 'camera' && pose.phase === 'running' && pose.frame?.view === view ? pose.frame : null,
+  );
+  const { resetCalibration } = assessment;
+  useEffect(() => {
+    const synchronizeCamera = () => {
+      const { status } = camera.service.getSnapshot();
+      if (status === 'streaming') {
+        const activity = session.getSnapshot().activity;
+        if (activity !== 'running' && activity !== 'paused') resetCalibration();
+        void session.start();
+      } else if (status === 'paused') {
+        session.pause();
+      } else if (status === 'idle' || status === 'error') {
+        void session.stop();
+        resetCalibration();
+      }
+    };
+    const unsubscribe = camera.service.subscribe(synchronizeCamera);
+    synchronizeCamera();
+    return () => {
+      unsubscribe();
+      void session.stop();
+    };
+  }, [camera.service, session, resetCalibration]);
+  useEffect(() => {
+    session.observe(assessment.result);
+  }, [session, assessment.result]);
   const active = camera.status === 'streaming' || camera.status === 'paused';
   const hasMedia = active || source === 'sample';
   const canCalibrate =
@@ -222,6 +255,7 @@ export function CameraPage() {
           )}
         </section>
         <aside className="camera-sidebar">
+          <SessionPanel />
           <section className="sidebar-card">
             <p className="eyebrow">FRAME SETUP</p>
             <h2>A clear starting point.</h2>
@@ -274,11 +308,11 @@ export function CameraPage() {
             <div className="camera-buttons assessment-buttons">
               <button
                 className="button primary"
-                onClick={
-                  assessment.isCalibrating
-                    ? assessment.resetCalibration
-                    : assessment.startCalibration
-                }
+                onClick={() => {
+                  session.clearAssessment();
+                  if (assessment.isCalibrating) assessment.resetCalibration();
+                  else assessment.startCalibration();
+                }}
                 disabled={!canCalibrate && !assessment.isCalibrating}
               >
                 {assessment.isCalibrating
@@ -292,7 +326,9 @@ export function CameraPage() {
               {assessment.calibration.status === 'collecting'
                 ? `Calibrating: ${assessment.calibration.validSamples} / ${assessment.calibrationConfig.minimumSamples} stable frames, ${(
                     assessment.calibration.elapsedMs / 1000
-                  ).toFixed(1)} / ${(assessment.calibrationConfig.minimumDurationMs / 1000).toFixed(0)} sec.`
+                  ).toFixed(
+                    1,
+                  )} / ${(assessment.calibrationConfig.minimumDurationMs / 1000).toFixed(0)} sec.`
                 : assessment.calibration.status === 'ready'
                   ? `Reference ready (${assessment.calibration.validSamples} frames).`
                   : source === 'sample'

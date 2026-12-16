@@ -1,5 +1,6 @@
 import type { AssessmentResult, PoseFrame } from '../../../../../contracts/types';
 import type { CalibrationReference } from './calibration';
+import { assessmentPipelineVersion } from './pipeline';
 import {
   calculatePostureGeometry,
   unorientedAngleDifferenceDeg,
@@ -42,9 +43,7 @@ function toMeasurements(geometry: PostureGeometry) {
   ];
 }
 
-function hasCompleteGeometry(
-  geometry: PostureGeometry,
-): geometry is CalibrationReference {
+function hasCompleteGeometry(geometry: PostureGeometry): geometry is CalibrationReference {
   return (
     typeof geometry.shoulderLineAngleDeg === 'number' &&
     Number.isFinite(geometry.shoulderLineAngleDeg) &&
@@ -67,7 +66,7 @@ function makeResult(
     state,
     measurements: toMeasurements(geometry),
     reasons,
-    pipelineVersion: `${frame.pipeline.name}@${frame.pipeline.version}:${frame.pipeline.model}`,
+    pipelineVersion: assessmentPipelineVersion(frame.pipeline),
   };
 }
 
@@ -99,17 +98,12 @@ export function analyzePosture(
   }
 
   const shoulderAngleChange = Math.abs(
-    unorientedAngleDifferenceDeg(
-      geometry.shoulderLineAngleDeg,
-      reference.shoulderLineAngleDeg,
-    ),
+    unorientedAngleDifferenceDeg(geometry.shoulderLineAngleDeg, reference.shoulderLineAngleDeg),
   );
   const horizontalHeadChange = Math.abs(
     geometry.headHorizontalOffset - reference.headHorizontalOffset,
   );
-  const verticalHeadChange = Math.abs(
-    geometry.headVerticalGap - reference.headVerticalGap,
-  );
+  const verticalHeadChange = Math.abs(geometry.headVerticalGap - reference.headVerticalGap);
 
   // Keep the reason order aligned with the project notes: report the first
   // exceeded condition, while still returning all current measurements.

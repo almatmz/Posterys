@@ -70,6 +70,7 @@ export interface SessionSummary {
 export interface SessionCreate {
   mode: SessionSummary["mode"];
   pipelineVersion: string;
+  clientRequestId?: string | null;
 }
 
 export interface SessionFinish {
