@@ -1,0 +1,53 @@
+from datetime import datetime
+import json
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from app.main import create_app
+
+SCHEMA = json.loads(
+    (Path(__file__).resolve().parents[3] / "contracts/posterys.schema.json").read_text()
+)
+CREATE = {"mode": "seated", "pipelineVersion": "mediapipe-test"}
+FINISH = {"assessedMs": 1200, "unknownMs": 300, "deviationCount": 1}
+
+
+def test_session_lifecycle_and_contract():
+    with TestClient(create_app()) as client:
+        response = client.post("/sessions", json=CREATE)
+        assert response.status_code == 201
+        created = response.json()
+        assert set(created) == set(SCHEMA["definitions"]["sessionSummary"]["required"])
+        assert created["schemaVersion"] == "0.1.0-draft"
+        assert created["endedAt"] is None
+        assert datetime.fromisoformat(created["startedAt"].replace("Z", "+00:00")).tzinfo
+        session_id = created["sessionId"]
+        assert client.get(f"/sessions/{session_id}").json() == created
+
+        response = client.post(f"/sessions/{session_id}/finish", json=FINISH)
+        assert response.status_code == 200
+        finished = response.json()
+        assert finished["endedAt"] is not None
+        assert all(finished[key] == value for key, value in FINISH.items())
+        assert client.get(f"/sessions/{session_id}").json() == finished
+        assert client.post(f"/sessions/{session_id}/finish", json=FINISH).json() == finished
+        conflict = client.post(
+            f"/sessions/{session_id}/finish", json={**FINISH, "deviationCount": 2}
+        )
+        assert conflict.status_code == 409
+        assert conflict.json()["code"] == "CONFLICT"
+
+
+def test_invalid_requests_and_unknown_sessions():
+    with TestClient(create_app()) as client:
+        for payload in ({}, {**CREATE, "frame": "forbidden"}, {**CREATE, "mode": "side"}):
+            response = client.post("/sessions", json=payload)
+            assert response.status_code == 422
+            assert response.json()["code"] == "VALIDATION_ERROR"
+        assert client.get("/sessions/missing").status_code == 404
+        assert client.post("/sessions/missing/finish", json=FINISH).status_code == 404
+        session_id = client.post("/sessions", json=CREATE).json()["sessionId"]
+        for payload in ({**FINISH, "assessedMs": -1}, {**FINISH, "deviationCount": 1.5}):
+            assert client.post(f"/sessions/{session_id}/finish", json=payload).status_code == 422
+        assert client.get(f"/sessions/{session_id}").json()["endedAt"] is None

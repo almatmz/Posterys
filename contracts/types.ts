@@ -66,8 +66,20 @@ export interface SessionSummary {
   pipelineVersion: string;
 }
 
+// Requests for the local session lifecycle. Camera frames are never included.
+export interface SessionCreate {
+  mode: SessionSummary["mode"];
+  pipelineVersion: string;
+}
+
+export interface SessionFinish {
+  assessedMs: number;
+  unknownMs: number;
+  deviationCount: number;
+}
+
 export type ImageQualityStatus = 'USABLE' | 'DEGRADED' | 'UNUSABLE';
-export type PersonVisibilityStatus = 'DETECTED' | 'NOT_DETECTED' | 'CHECKING' | 'ERROR';
+export type PersonVisibilityStatus = 'DETECTED' | 'NOT_DETECTED' | 'CHECKING' | 'NOT_EVALUATED' | 'ERROR';
 
 export interface ImageQualityMetrics {
   width: number;
@@ -79,7 +91,7 @@ export interface ImageQualityMetrics {
 
 export interface FrameQuality {
   imageStatus: ImageQualityStatus;
-  personVisibility: 'NOT_EVALUATED';
+  personVisibility: PersonVisibilityStatus;
   visibleLandmarkRatio: null;
   metrics: ImageQualityMetrics;
   reasons: string[];

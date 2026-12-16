@@ -166,6 +166,25 @@
         "pipelineVersion": { "type": "string", "minLength": 1 }
       }
     },
+    "sessionCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "pipelineVersion"],
+      "properties": {
+        "mode": { "enum": ["seated", "full_body"] },
+        "pipelineVersion": { "type": "string", "minLength": 1 }
+      }
+    },
+    "sessionFinish": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assessedMs", "unknownMs", "deviationCount"],
+      "properties": {
+        "assessedMs": { "type": "number", "minimum": 0 },
+        "unknownMs": { "type": "number", "minimum": 0 },
+        "deviationCount": { "type": "integer", "minimum": 0 }
+      }
+    },
     "sessionSummary": {
       "type": "object",
       "additionalProperties": false,
