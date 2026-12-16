@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
 import { HomePage } from './pages/HomePage';
 import { CameraPage } from './pages/CameraPage';
+import { AssessmentPage } from './pages/AssessmentPage';
+
+type Page = 'home' | 'camera' | 'assessment';
+
+function readPage(): Page {
+  if (window.location.hash === '#camera') return 'camera';
+  if (window.location.hash === '#assessment') return 'assessment';
+  return 'home';
+}
 
 function HealthBadge() {
   const [status, setStatus] = useState<'checking' | 'online' | 'offline'>('checking');
@@ -46,10 +55,10 @@ function HealthBadge() {
 }
 
 export function App() {
-  const [page, setPage] = useState(() => (window.location.hash === '#camera' ? 'camera' : 'home'));
+  const [page, setPage] = useState<Page>(() => readPage());
   useEffect(() => {
     const navigate = () => {
-      setPage(window.location.hash === '#camera' ? 'camera' : 'home');
+      setPage(readPage());
       window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', navigate);
@@ -71,10 +80,19 @@ export function App() {
           <a href="#camera" aria-current={page === 'camera' ? 'page' : undefined}>
             Camera lab
           </a>
+          <a href="#assessment" aria-current={page === 'assessment' ? 'page' : undefined}>
+            Photo assessment
+          </a>
         </nav>
         <HealthBadge />
       </header>
-      <main>{page === 'camera' ? <CameraPage /> : <HomePage />}</main>
+      <main>{page === 'camera' ? (
+        <CameraPage />
+      ) : page === 'assessment' ? (
+        <AssessmentPage />
+      ) : (
+        <HomePage />
+      )}</main>
       <footer className="site-footer">
         <span>
           POSTERYS <span className="footer-divider">/</span> A little more awareness.

@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException
+from app.media.routes import router as media_router
 
 from .sessions.router import create_session_router
 
@@ -43,6 +44,8 @@ def create_app() -> FastAPI:
         allow_credentials=False,
     )
 
+    application.include_router(media_router)
+    
     application.include_router(create_session_router())
 
     @application.get("/health", response_model=HealthResponse, tags=["System"])
@@ -57,10 +60,21 @@ def create_app() -> FastAPI:
 
     @application.exception_handler(HTTPException)
     async def http_error(_request: Request, exception: HTTPException) -> JSONResponse:
-        code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED", 409: "CONFLICT"}.get(exception.status_code, "HTTP_ERROR")
+        detail = exception.detail
+
+        if isinstance(detail, dict) and {"code", "message", "details"} <= detail.keys():
+            body = detail
+        else:
+            code = {
+                404: "NOT_FOUND",
+                405: "METHOD_NOT_ALLOWED",
+                409: "CONFLICT",
+            }.get(exception.status_code, "HTTP_ERROR")
+            body = ApiError(code=code, message=str(detail), details={}).model_dump()
+
         return JSONResponse(
             status_code=exception.status_code,
-            content=ApiError(code=code, message=str(exception.detail), details={}).model_dump(),
+            content=body,
             headers=exception.headers,
         )
 

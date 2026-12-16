@@ -77,3 +77,34 @@ export interface SessionFinish {
   unknownMs: number;
   deviationCount: number;
 }
+
+export type ImageQualityStatus = 'USABLE' | 'DEGRADED' | 'UNUSABLE';
+export type PersonVisibilityStatus = 'DETECTED' | 'NOT_DETECTED' | 'CHECKING' | 'NOT_EVALUATED' | 'ERROR';
+
+export interface ImageQualityMetrics {
+  width: number;
+  height: number;
+  meanBrightness: number;
+  contrastStdDev: number;
+  edgeStdDev: number;
+}
+
+export interface FrameQuality {
+  imageStatus: ImageQualityStatus;
+  personVisibility: PersonVisibilityStatus;
+  visibleLandmarkRatio: null;
+  metrics: ImageQualityMetrics;
+  reasons: string[];
+}
+
+export interface MediaAssessmentResult {
+  schemaVersion: '0.1.0-draft';
+  assessmentId: string;
+  createdAt: string;
+  view: View;
+  state: 'NO_DATA';
+  quality: FrameQuality;
+  measurements: [];
+  reasons: string[];
+  pipelineVersion: string;
+}
