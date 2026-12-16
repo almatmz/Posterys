@@ -1,5 +1,7 @@
 # Posterys — Initial Requirements Specification
 
+> **Long-term requirements.** The [course charter](pa1/charter.md) defines the bounded ten-week MVP and its acceptance criteria.
+
 **Version:** 0.1
 **Date:** 19 October 2026
 **Status:** Draft for team and supervisor review

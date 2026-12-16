@@ -1,8 +1,12 @@
 # Posterys documentation
 
+## PA1 project material
+
+[PA1 overview](pa1/README.md) · [Charter and MVP](pa1/charter.md) · [Shared research](pa1/shared-research.md) · [Tasks and contribution](pa1/task-board.md) · [AI log](ai-log.md)
+
 > **Previous-stage documentation.** The research, plan and Python-prototype status below are retained from October 2026. For the current POST-15 stage, see [Web/Desktop setup](web-desktop-scaffold.md), [the architecture decision](adr/0001-web-desktop-scaffold.md), [draft integration contracts](../contracts/README.md) and [the preserved-material index](archive/README.md). For the POST-16 image-upload increment, see [Media upload and results](POST-16/README.md). All original diagrams and exports remain in `diagrams/`.
 
-Updated: 19 October 2026.
+Historical report updated: 19 October 2026. PA1 repository bundle prepared: 17 December 2026.
 
 ## Main project report
 
@@ -21,17 +25,17 @@ The consolidated report contains:
 - Responsibilities, milestones and risks.
 - Supervisor feedback section, awaiting review.
 
-These materials are maintained in the consolidated report rather than duplicated in separate Markdown files. The supervisor and committee must have access to the linked document.
+The linked report contains the October 2026 predefence material. The current course scope and research are in the [charter](pa1/charter.md) and [shared review](pa1/shared-research.md).
 
 ## Repository documentation
 
-| Material                    | Location                                                | Status                                                                           |
-| --------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Architecture                | [Architecture draft](architecture-draft.md)             | Proposed system structure; integrated implementation is planned.                 |
-| Requirements                | [Requirements and acceptance criteria](requirements.md) | Initial specification for team and supervisor review.                            |
-| Functional prototype        | [Prototype description](prototype-notes.md)             | Describes the current local Python webcam application and its limitations.       |
-| Verification and evaluation | [Evaluation plan](evaluation-plan.md)                   | Defines planned checks, metrics, measurement conditions and comparison baseline. |
-| UX design                   | [Mockups and scenario mapping](ux/README.md)            | Five static interface designs; usability evaluation remains pending.             |
+| Material                    | Location                                                | Status                                                                              |
+| --------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Architecture                | [Architecture draft](architecture-draft.md)             | Proposed system structure; integrated implementation is planned.                    |
+| Requirements                | [Requirements and acceptance criteria](requirements.md) | Initial specification for team and supervisor review.                               |
+| Functional prototype        | [Prototype description](prorotype-notes.md)             | Describes the earlier local Python webcam application and its limitations.          |
+| Verification and evaluation | [Evaluation plan](evaluation-plan.md)                   | Defines planned checks, metrics, measurement conditions and comparison baseline.    |
+| UX design                   | [Mockups and scenario mapping](ux/README.md)            | Five static interface designs; usability evaluation remains pending.                |
 | POST-16 media assessment    | [Upload and results scaffold](POST-16/README.md)        | Initial JPEG/PNG upload flow, API contract and experimental image-quality baseline. |
 
 ## UX mockups

@@ -4,6 +4,15 @@
 
 POST-15 adds the shared Web/Desktop camera scaffold in this repository. New code lives in `apps/client/` (React, TypeScript, Vite, Electron and local MediaPipe) and `apps/api/` (FastAPI health, local session and image-assessment endpoints). Shared **draft** handoffs live in `contracts/` and `fixtures/`. POST-14 adds experimental front-view calibration and posture comparison; POST-16 adds an initial JPEG/PNG image-upload and results scaffold. Server-side pose inference and posture measurements, video assessment and durable persistence remain planned.
 
+## PA1 project material
+
+- [Project charter, MVP and ten-week plan](docs/pa1/charter.md)
+- [User evidence, literature review and system/technology comparisons](docs/pa1/shared-research.md)
+- [Tasks and contribution](docs/pa1/task-board.md) · [YouTrack board](https://wnxsts.youtrack.cloud/projects/POST/issues)
+- [AI assistance log](docs/ai-log.md)
+
+## Run the current application
+
 Use Node.js 24 LTS (minimum 22.12), npm, and [uv](https://docs.astral.sh/uv/getting-started/installation/) with Python 3.12. Run from the repository root:
 
 ```text
