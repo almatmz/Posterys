@@ -10,7 +10,7 @@ const RIGHT_SHOULDER = 12;
 export const MIN_LANDMARK_VISIBILITY = 0.6;
 
 export interface PostureGeometry {
-  /** Signed angle of the shoulder line in the image, in degrees. */
+  /** Signed angle of the shoulder line in image pixels, in degrees. */
   shoulderLineAngleDeg: number | null;
   /** Nose offset from the shoulder midpoint, measured in shoulder spans. */
   headHorizontalOffset: number | null;
@@ -30,10 +30,7 @@ export function normalizeUnorientedAngleDeg(angleDeg: number): number {
 }
 
 /** Return the shortest signed difference between two unoriented line angles. */
-export function unorientedAngleDifferenceDeg(
-  angleDeg: number,
-  referenceDeg: number,
-): number {
+export function unorientedAngleDifferenceDeg(angleDeg: number, referenceDeg: number): number {
   return normalizeUnorientedAngleDeg(angleDeg - referenceDeg);
 }
 
@@ -59,8 +56,8 @@ function visibleLandmark(
 
 /**
  * Calculate first-pass front-view geometry from a MediaPipe PoseFrame.
- * This reports image geometry only; it does not classify posture or diagnose.
- * Side-view measurements and calibration-relative decisions are not implemented.
+ * Both axes are converted to image pixels before calculating angles and ratios.
+ * Calibration-relative decisions belong to the analyzer; side view is unsupported.
  */
 export function calculatePostureGeometry(
   frame: PoseFrame,
@@ -70,42 +67,36 @@ export function calculatePostureGeometry(
     return { ...NO_MEASUREMENTS };
   }
 
-  const leftShoulder = visibleLandmark(
-    frame.landmarks,
-    LEFT_SHOULDER,
-    minimumVisibility,
-  );
-  const rightShoulder = visibleLandmark(
-    frame.landmarks,
-    RIGHT_SHOULDER,
-    minimumVisibility,
-  );
+  const { width, height } = frame.imageSize;
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return { ...NO_MEASUREMENTS };
+  }
+
+  const leftShoulder = visibleLandmark(frame.landmarks, LEFT_SHOULDER, minimumVisibility);
+  const rightShoulder = visibleLandmark(frame.landmarks, RIGHT_SHOULDER, minimumVisibility);
   const nose = visibleLandmark(frame.landmarks, NOSE, minimumVisibility);
 
   if (!leftShoulder || !rightShoulder) {
     return { ...NO_MEASUREMENTS };
   }
 
-  const shoulderDx = rightShoulder.x - leftShoulder.x;
-  const shoulderDy = rightShoulder.y - leftShoulder.y;
+  // Normalized x/y use different scales on rectangular images; compare pixels instead.
+  const shoulderDx = (rightShoulder.x - leftShoulder.x) * width;
+  const shoulderDy = (rightShoulder.y - leftShoulder.y) * height;
   const shoulderSpan = Math.hypot(shoulderDx, shoulderDy);
 
   if (shoulderSpan < Number.EPSILON) {
     return { ...NO_MEASUREMENTS };
   }
 
-  const shoulderMidpointX = (leftShoulder.x + rightShoulder.x) / 2;
-  const shoulderMidpointY = (leftShoulder.y + rightShoulder.y) / 2;
+  const shoulderMidpointX = ((leftShoulder.x + rightShoulder.x) / 2) * width;
+  const shoulderMidpointY = ((leftShoulder.y + rightShoulder.y) / 2) * height;
 
   return {
     shoulderLineAngleDeg: normalizeUnorientedAngleDeg(
       (Math.atan2(shoulderDy, shoulderDx) * 180) / Math.PI,
     ),
-    headHorizontalOffset: nose
-      ? (nose.x - shoulderMidpointX) / shoulderSpan
-      : null,
-    headVerticalGap: nose
-      ? (shoulderMidpointY - nose.y) / shoulderSpan
-      : null,
+    headHorizontalOffset: nose ? (nose.x * width - shoulderMidpointX) / shoulderSpan : null,
+    headVerticalGap: nose ? (shoulderMidpointY - nose.y * height) / shoulderSpan : null,
   };
 }

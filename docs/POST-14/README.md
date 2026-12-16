@@ -10,6 +10,14 @@ Owner: Zhanel Samatova. This increment adds experimental front-view calibration 
 4. `analyzePosture` compares each front-view frame with the reference and returns `WITHIN_REFERENCE`, `DEVIATION` or `NO_DATA`, with measurements and a reason when applicable.
 5. `useAssessment` connects calibration and analysis to the Camera lab controls and status display.
 
+## Geometry units
+
+Landmark `x` and `y` values are normalized by different image dimensions. Geometry uses `PoseFrame.imageSize` to convert them to pixels before calculating shoulder angles, distances and head offsets. Angles are in degrees; head offsets are divided by the pixel shoulder span. This preserves the same measurements for the same pixel-space pose in landscape, portrait and square frames, and under uniform image scaling.
+
+Non-finite or non-positive frame dimensions produce unavailable measurements and `NO_DATA`. The visibility checks and experimental calibration/deviation thresholds continue to apply. Refresh the client and collect a new reference after updating the geometry calculations.
+
+The geometry regression tests cover the known 1280 × 720 case (approximately 8.00 degrees rather than the previous 14.04), different aspect ratios, uniform scaling, invalid dimensions, coincident shoulders and unavailable head landmarks.
+
 ## Run locally
 
 Use Node.js 22.12 or newer and npm. From the repository root:
