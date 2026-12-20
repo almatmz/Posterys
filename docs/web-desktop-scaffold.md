@@ -2,6 +2,8 @@
 
 POST-15, 12 December 2026. Implementation and proposed handoffs are available for team review. See the [local verification record](verification/POST-15.md). No team approval, physical-camera verification or macOS verification is implied.
 
+For the current course baseline, see the [local/API processing boundary](architecture-draft.md#local-and-api-processing-boundary), [supervisor feedback and responses](pa2/README.md#supervisor-feedback-and-response), and [20 December verification](evaluation-plan.md#20-december-2026-regression-check). The [original UX mockups](ux/README.md) guide subsequent visual alignment.
+
 ## Scope and structure
 
 `apps/client/` contains a shared React/TypeScript interface, a camera service, a MediaPipe adapter and an Electron shell. POST-14 now adds local reference comparison and session integration; POST-16 adds an image-upload scaffold. `apps/api/` exposes health, session and media endpoints with generated OpenAPI documentation. `contracts/` and `fixtures/` contain provisional cross-feature formats. The earlier Python prototype, tests, documents and diagrams remain at their original paths; see [the preserved-material index](archive/README.md).

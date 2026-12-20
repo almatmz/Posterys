@@ -1,5 +1,7 @@
 # POST-15 verification record
 
+Historical increment record. Fresh PA2 checks and current test counts are documented in [the PoC record](../evaluation-plan.md#11-current-webdesktop-proof-of-concept); pending items below describe the 12 December snapshot.
+
 Date: 12 December 2026. Environment: Windows x64, Node.js 24.24.0, MediaPipe Tasks Vision 1.4.0, Pose Lite float16 model revision 1, Electron 45.7.0. API tests ran with Python 3.12.10 in the separate API environment.
 
 ## Completed local checks

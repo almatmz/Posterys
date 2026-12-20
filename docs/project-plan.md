@@ -1,54 +1,36 @@
 # Posterys — Project Plan, Responsibilities and Risks
 
-**Version:** 0.1
-**Date:** 19 October 2026
-**Status:** Proposed plan for team review
+**Version:** 0.4
+**Date:** 20 December 2026 (updated from the 19 October baseline)
+**Status:** Ten-week team delivery plan aligned with the 20 December YouTrack snapshot
 
 ## 1. Delivery stages
 
-The first pre-defence on 24 October requires research, analysis, design, prototype and planning materials.
+Posterys is the diploma project; course submissions are dated views of its work, not a separate development backlog. The [YouTrack POST board](https://wnxsts.youtrack.cloud/projects/POST/issues) is authoritative for issue identifiers, assignees, stage and due dates. The [repository task snapshot](pa1/task-board.md) records the read-only data checked on 20 December 2026: 24 accessible issues, 15 Done and 9 Backlog.
 
-The complete integrated web/desktop application belongs to the later implementation stage.
+Section 3 preserves the October preparation schedule as history. Section 8 is the current ten-week team plan, covering every member every week. Earlier analysis/prototype work is reused; estimates for those weeks are not retrospective time logs. Actual implemented features and executed tests remain distinct from planned delivery.
 
-Implemented features, planned features and completed tests must remain clearly distinguishable.
+The board is named Kanban and its current "First sprint" has no start/finish dates. This document therefore uses planning weeks and two-week review iterations without changing the tracker or claiming that the board contains a ten-week sprint. The actual tracker milestones are 16, 23 and 30 December 2026 and 11 January 2027. Other course/review deadlines remain those published by the instructor.
 
-The instructor waived YouTrack. This document provides the initial work plan. GitHub Issues is the proposed tracker when repository preparation resumes.
-
-Related documents:
-
-- [Requirements](requirements.md)
-- [Evaluation plan](evaluation-plan.md)
-- [Documentation status](README.md)
+Related documents: [requirements](requirements.md), [architecture](architecture-draft.md), [evaluation plan](evaluation-plan.md) and [documentation index](README.md).
 
 ## 2. Team responsibilities
 
-All three members contribute to:
+All three members contribute to UI, backend/CV integration, tests, review and documentation. An assignee coordinates a complete feature; it does not restrict that person to one technical layer. Diana's tracker account is `belikeotall`.
 
-- Computer vision and measurement logic.
-- Backend services and API integration.
-- Web and desktop interfaces.
-- Testing and evaluation.
-- Technical documentation.
+| Member / group                        | Current feature ownership from YouTrack                                                                                                        | Planned peer reviewer |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| Muzdybay Almat Amanzholuly / SE-2413  | POST-15/18/21/24: Web/Desktop camera/runtime, media-upload/video-sampling UI and desktop release/notifications. Earlier work: POST-2/6/10/12.  | Zhanel                |
+| Samatova Zhanel Samatovna / SE-2419   | POST-14/17/20/23: live/session/calibration flow, supported metrics and persistent history/statistics API/UI. Earlier work: POST-1/4/7/11.      | Diana                 |
+| Diana Sabulla Ziyadullakyzy / SE-2401 | POST-16/19/22/25: upload/quality scaffold, quality gate, asynchronous media service and privacy/cleanup/reporting. Earlier work: POST-3/5/8/9. | Almat                 |
 
-Coordination identifies responsibility for a feature's progress and integration. Work within each feature is shared according to estimated effort and available capacity.
+Every weekly estimate includes coordination, feature tests, documentation and peer review. Review roles may rotate; planned reviews are not recorded as completed approvals. The [charter](pa1/charter.md) retains the minimum course acceptance baseline, while section 8 also schedules the broader active tracker work.
 
-| Member                      | Group   | Proposed coordination area                                                                                    | Initial peer reviewer       |
-| --------------------------- | ------- | ------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| Muzdybay Almat Amanzholuly  | SE-2413 | Seated monitoring: CV rules, backend integration, client workflow and tests.                                  | Samatova Zhanel Samatovna   |
-| Samatova Zhanel Samatovna   | SE-2419 | Full-body assessment: CV pipeline, backend APIs, client workflow and tests.                                   | Diana Sabulla Ziyadullakyzy |
-| Diana Sabulla Ziyadullakyzy | SE-2401 | Background monitoring and analytics: CV quality/timing rules, backend statistics, desktop workflow and tests. | Muzdybay Almat Amanzholuly  |
-
-Review assignments may rotate. The team reviews workload regularly to maintain balanced contributions.
-
-These assignments describe planned responsibilities. Actual contributions and completed reviews are recorded when performed.
-
-**Supervisor:** Нәдіров Нұртас Қонысұлы.
-
-Supervisor feedback is provided by the supervisor and documented after receipt.
+**Supervisor:** Nurtas Nadirov. Received feedback supports the ten-week MVP and local-live approach. The [feedback/response record](pa2/README.md#supervisor-feedback-and-response) records the image-processing clarification and the condition to confirm the applicable university ethics procedure and obtain consent before a volunteer pilot.
 
 ## 3. Proposed schedule before 24 October
 
-The following dates are internal planning targets.
+The following October dates are historical internal targets, not current course deadlines or a completed-work log.
 
 | Target date   | Work package                                                                                 | Completion evidence                                                                                                   |
 | ------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -67,7 +49,7 @@ The formal labelled-data benchmark remains planned for later evaluation.
 
 ## 4. Later implementation milestones
 
-Dates and estimates will be set after reviewing scope and technology decisions.
+This table is a high-level product capability map, not a replacement for the dated tracker plan in section 8. Active POST-20–25 work includes media jobs/video sampling, history and agreed desktop/privacy behaviour even where it exceeds the minimum course baseline. Comprehensive 3D, cloud synchronisation, mobile apps and user-facing PDF are not automatically added to those tickets.
 
 | Milestone                              | Deliverable                                                                                                                             | Requirement links                          |
 | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
@@ -79,30 +61,32 @@ Dates and estimates will be set after reviewing scope and technology decisions.
 
 ## 5. Risk register
 
-Likelihood and impact are initial qualitative estimates.
+These are project planning judgements, not measured failure frequencies. Likelihood labels follow the probabilities in section 9: Low <0.20, Medium 0.20–0.49, High ≥0.50. Impact scores 4–5 are High and 3 is Medium. Each risk has one coordinator; responses can involve all three members.
 
-| ID   | Risk                                                                              | Likelihood / impact | Response                                                                                                                                     | Coordinator |
-| ---- | --------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| R-01 | Lighting, occlusion or framing produces unreliable landmarks.                     | High / High         | Apply quality gates, show NO DATA, explain camera placement and evaluate failure cases. Unknown observations must not count as good posture. | Almat       |
-| R-02 | An unsuitable reference or camera movement makes feedback misleading.             | Medium / High       | Explain reference selection, provide renewal in the final product and require recalibration after camera movement.                           | Almat       |
-| R-03 | macOS behaviour differs or a target machine is unavailable.                       | Medium / High       | Arrange native testing, check camera/exit/packaging and keep untested configurations explicitly pending.                                     | Diana       |
-| R-04 | Browser CV integration requires more work than the Python demonstration suggests. | Medium / High       | Validate the proposed browser runtime through a small integration experiment before finalising the stack.                                    | Zhanel      |
-| R-05 | Camera frames or uploaded media are handled contrary to user choices.             | Medium / High       | Keep seated frames local; require explicit server requests; verify consent, access control, cleanup and deletion.                            | Diana       |
-| R-06 | Research or comparison materials arrive late or contradict design decisions.      | Medium / High       | Track dependencies, review traceability and update affected requirements and diagrams before submission.                                     | All members |
-| R-07 | Scope and integration exceed available effort.                                    | High / High         | Prioritise Must requirements, deliver complete feature slices, review workload and document scope changes.                                   | All members |
-| R-08 | Noisy measurements or smoothing cause false feedback or delayed response.         | Medium / High       | Compare against the unsmoothed baseline and measure false transitions, missed changes and response delay.                                    | Zhanel      |
+| ID   | Risk                                                                               | Likelihood / impact | Coordinator | Response                                                                                                                                                            |
+| ---- | ---------------------------------------------------------------------------------- | ------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-01 | Lighting, occlusion or framing produces unreliable landmarks.                      | High / High         | Diana       | Use POST-19 quality gates and recovery guidance; validate bad input without stale valid feedback.                                                                   |
+| R-02 | An unsuitable reference or camera movement makes feedback misleading.              | Medium / High       | Zhanel      | Use POST-17 reference renewal, stability/gap checks and recalibration guidance.                                                                                     |
+| R-03 | Required camera/platform access is unavailable or behaves differently.             | Medium / Medium     | Almat       | Reserve existing/borrowed Windows equipment for POST-18/24; distinguish legacy Mac evidence from untested Electron/macOS.                                           |
+| R-04 | Browser/Desktop CV or video integration exceeds the demonstrated scaffold.         | Medium / High       | Almat       | Use POST-15/18/21 integration fixtures, bounded frame scheduling and measured bottleneck checks.                                                                    |
+| R-05 | Media/results are handled contrary to consent, ownership or cleanup rules.         | Low / High          | Diana       | Keep all live inference local; verify POST-22/25 explicit uploads, ownership, cleanup and failure cases.                                                            |
+| R-06 | Research, contracts or handoffs are late or inconsistent.                          | Medium / Medium     | Zhanel      | Track schema/fixture versions and owner handoffs through POST-11 and the live/media/history features.                                                               |
+| R-07 | Scope and integration exceed the available team effort.                            | Medium / High       | Almat       | Track full POST acceptance criteria and critical dependencies; surface overruns and propose explicit re-planning rather than silently changing tracker scope/dates. |
+| R-08 | Noisy measurements or a filter cause false feedback or delayed response.           | Medium / High       | Zhanel      | Compare the frozen unsmoothed baseline and candidate on identical inputs; measure false transitions and delay.                                                      |
+| R-09 | An unexpected device, licence or service need conflicts with the zero-cash budget. | Medium / Medium     | Almat       | Use own/borrowed devices and free alternatives; omit optional paid dependencies or revisit funding before any paid commitment.                                      |
 
 ## 6. Dependencies and open tasks
 
-| Dependency / task                                                  | Needed for                                              | Current status                                                                  |
-| ------------------------------------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Verified proposal, interview synthesis, literature and comparisons | Final scope and justified technology decisions.         | Completion/integration pending.                                                 |
-| Key workflow mockups and architecture explanation                  | Complete design documentation.                          | Pending.                                                                        |
-| Native Windows/macOS camera environments                           | Platform and GUI validation.                            | Windows operation reported; recorded cases and native macOS validation pending. |
-| Manual checks and real screenshots                                 | Demonstration evidence and accurate evaluation results. | Deferred; still pending.                                                        |
-| Consented benchmark data and logging harness                       | Algorithm comparison and measured quality/performance.  | Planned for later evaluation.                                                   |
-| Repository preparation and access checks                           | GitHub submission and traceable collaboration.          | Deferred until material preparation; publication/access pending.                |
-| Supervisor feedback                                                | Review evidence and follow-up decisions.                | Awaiting supervisor input.                                                      |
+| Dependency / handoff                                     | Responsible work                                                         | Required output / current status                                                                                                                                                                     |
+| -------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Research, original mockups and legacy prototype evidence | POST-1–12, all members                                                   | Tracker reports Done. Preserve actual artefacts; audit platform evidence before treating a closed legacy ticket as proof for the new Electron app.                                                   |
+| Frame, calibration, settings and quality contracts       | POST-17/18/19, Zhanel/Almat/Diana                                        | Agree units, timestamps, valid/NO_DATA rules and fixtures before accepting the 23 December live milestone. Initial code exists; full ticket acceptance remains to be demonstrated.                   |
+| Media job and result contract                            | POST-20/21/22, Zhanel/Almat/Diana                                        | Share queued/processing/completed/failed responses and supported-frame definitions early so UI, metrics and service can proceed in parallel toward 30 December.                                      |
+| User identity, ownership and history schema              | POST-23/25, Zhanel/Diana; Almat consumes the contracts                   | Define the trusted user/authorization model before storing results. Add migrations, correct-user retrieval and denied-access cases; current process-memory sessions do not provide these guarantees. |
+| Notification/lifecycle integration                       | POST-24 with POST-17/18, Almat/Zhanel                                    | Use fresh analysis, defined Pause/Stop and restricted native notification access. Agree which tray behaviour is in scope; do not infer hidden/tray support from the current scaffold.                |
+| Native device access and integrated release              | POST-18/24 with POST-23/25, all members                                  | Use existing/borrowed equipment. Build/demo and initial performance/privacy evidence belong to the 11 January feature milestone; W8–W10 add deeper validation and reproducibility.                   |
+| Evaluation input and fixed comparison protocol           | Existing POST-10 plan plus verification of POST-17/19/20/24, all members | Freeze input/labels/settings before experiments. The future volunteer pilot is conditional on the applicable AITU procedure and informed consent.                                                    |
+| Contribution, review and release traceability            | All members, delivery coordination linked to POST-11/12                  | Keep actual commits, test outcomes and review status visible. Course report/tag preparation is recorded separately in the submission index.                                                          |
 
 ## 7. Work-item and review process
 
@@ -116,17 +100,11 @@ Each assigned work item records:
 - Target date.
 - Current status.
 
-Use these statuses:
-
-- Planned.
-- In progress.
-- In review.
-- Done.
-- Blocked.
+Keep issue status in YouTrack. The checked snapshot uses Backlog and Done; local planning/review notes do not change a tracker stage. The source descriptions and acceptance criteria remain authoritative.
 
 A prepared document does not imply that the feature it describes has been implemented or tested.
 
-When repository work resumes, record actual contributions through individual accounts and review completed changes.
+Record actual contributions through individual accounts and review completed changes; a planned reviewer is not evidence of a completed review.
 
 Before closing an implemented feature:
 
@@ -137,3 +115,111 @@ Before closing an implemented feature:
 5. Obtain peer review.
 
 Record supervisor comments, the team's response and evidence of any resulting changes.
+
+## 8. Ten-week project plan
+
+### Planning basis and scope
+
+This is one team plan for Posterys, with active work for every member in every week. It reuses the accepted research/prototype baseline in W1–W2 and the scaffold milestone in W3; it is not ten additional weeks starting after the snapshot. Week labels organise the roadmap and do not assert an official course start date or actual dates worked. The original tracker deadlines below are preserved. W8–W10 are planned validation/evaluation/delivery work for which no additional tracker deadlines were supplied.
+
+The previously confirmed [course acceptance baseline](pa1/charter.md#course-mvp-in-scope) remains a minimum subset. It does not cancel the broader POST tickets: POST-21 includes asynchronous jobs and video sampling; POST-22 includes server inference/jobs; POST-23 includes PostgreSQL/history; POST-24 includes agreed desktop/tray behaviour; POST-25 includes access and cleanup. A JPEG-only scaffold does not close those tickets. Full ticket acceptance is expected at its listed milestone; later regression does not silently extend a due date. Scope/date changes, if needed, must be explicit team decisions; no tracker fields are changed by this plan.
+
+### Tracker milestones
+
+| Target in YouTrack | Almat                                                  | Zhanel                                                 | Diana (`belikeotall`)                                  | Snapshot stage |
+| ------------------ | ------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------ | -------------- |
+| 16 Dec 2026        | [POST-15](https://wnxsts.youtrack.cloud/issue/POST-15) | [POST-14](https://wnxsts.youtrack.cloud/issue/POST-14) | [POST-16](https://wnxsts.youtrack.cloud/issue/POST-16) | Done           |
+| 23 Dec 2026        | [POST-18](https://wnxsts.youtrack.cloud/issue/POST-18) | [POST-17](https://wnxsts.youtrack.cloud/issue/POST-17) | [POST-19](https://wnxsts.youtrack.cloud/issue/POST-19) | Backlog        |
+| 30 Dec 2026        | [POST-21](https://wnxsts.youtrack.cloud/issue/POST-21) | [POST-20](https://wnxsts.youtrack.cloud/issue/POST-20) | [POST-22](https://wnxsts.youtrack.cloud/issue/POST-22) | Backlog        |
+| 11 Jan 2027        | [POST-24](https://wnxsts.youtrack.cloud/issue/POST-24) | [POST-23](https://wnxsts.youtrack.cloud/issue/POST-23) | [POST-25](https://wnxsts.youtrack.cloud/issue/POST-25) | Backlog        |
+
+All checked issues have tracker Priority=Normal. Order/dependency decisions in this document do not relabel their tracker priority. Weeks 1–2 reference the already closed POST-1–12 research/design/prototype tasks; the [task snapshot](pa1/task-board.md) lists their actual assignees.
+
+Within each milestone, resolve shared-contract blockers, permission/validation failures and privacy/lifecycle correctness first; then complete the remaining required feature criteria. Optional visual refinements and filtering experiments follow the mandatory acceptance work. This delivery order provides a prioritised working backlog while keeping all recorded YouTrack priorities unchanged.
+
+### Weekly work and outputs
+
+Hours are planning estimates including coding, tests, review and documentation. Each W8–W10 cell includes 4 hours of risk/defect reserve; the reserve is not extra time added afterward. Estimates for reused work are not evidence of hours already spent. W8–W10 issue references identify the features being verified, not a claim that a Done ticket is reopened or that a new issue has been created.
+
+| Week / checkpoint                                | Almat: work and hours                                                                                                       | Zhanel: work and hours                                                                                            | Diana: work and hours                                                                                           | Shared exit evidence                                                                                      |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| W1: Existing research baseline                   | POST-2/6: problem, requirements and initial workflow/mockup design — **12 h**                                               | POST-1/4: literature search, critical review and system comparison — **16 h**                                     | POST-3/5: user-research synthesis, privacy needs and architecture alternatives — **16 h**                       | Scope, source evidence and initial requirements linked.                                                   |
+| W2: Existing prototype/design baseline           | POST-10/12, review POST-6: evaluation protocol, report integration and original mockups — **16 h**                          | POST-7/11: Python prototype, repository/process traceability and handoffs — **16 h**                              | POST-8/9: Windows/legacy-macOS verification records and platform limitations — **16 h**                         | Research/prototype artefacts assembled; platform claims tied to actual evidence.                          |
+| W3: 16 Dec 2026: POST-14/15/16                   | POST-15: shared Web/Desktop shell, camera service and local MediaPipe runtime — **14 h**                                    | POST-14: live screen, session/settings contract and pose-core handoff — **14 h**                                  | POST-16: upload/results scaffold, validation and frame-quality baseline — **14 h**                              | Runnable scaffold and shared fixtures; tracker milestone is Done.                                         |
+| W4: 23 Dec 2026: POST-17/18/19                   | POST-18: device selection where supported, live frame path, permission/disconnect recovery and monitoring layout — **18 h** | POST-17: calibration, settings/session integration, posture rules and feedback — **18 h**                         | POST-19: visibility/coverage/light checks, quality response and UI recovery hints — **18 h**                    | Camera, pose and quality contracts agree; demonstrate live flow and negative cases.                       |
+| W5: 30 Dec 2026: POST-20/21/22                   | POST-21: upload progress/cancellation, queued-to-result UI and agreed video-frame sampling — **18 h**                       | POST-20: supported full-body metrics, result API/UI, units and unavailable semantics — **18 h**                   | POST-22: bounded media validation, asynchronous jobs/status API and server inference — **18 h**                 | Real media job connects upload, inference and results; unsupported inputs fail clearly.                   |
+| W6: Before the 11 Jan milestone                  | POST-24: desktop settings, reminder service, quiet/pause and agreed tray behaviour — **16 h**                               | POST-23: PostgreSQL migrations, history/statistics API and history UI — **16 h**                                  | POST-25: ownership/access checks, cleanup/deletion and media-quality summary — **16 h**                         | Integrate shared user/ownership, persistence and cleanup semantics; exercise first full demo.             |
+| W7: 11 Jan 2027: POST-23/24/25                   | POST-24: native Windows demo/build, notifications, lifecycle errors and visible performance issues — **16 h**               | POST-23: correct-user retrieval, result details, empty history and consistent statistics — **14 h**               | POST-25: cross-user denial, failure/cleanup cases and quality/privacy verification — **14 h**                   | Demonstrate the full acceptance criteria for the milestone; report any unmet items.                       |
+| W8: Planned verification after feature milestone | POST-18/24 verification: timed camera cycles, latency/resources, endurance and original-mockup alignment — **14 h**         | POST-17/20/23 verification: geometry/result fixtures and frozen baseline/candidate comparison settings — **14 h** | POST-19/22/25 verification: independent quality/media/privacy cases and pilot data-quality checklist — **12 h** | Versioned test baseline, instrumented runs and frozen evaluation protocol; 4 h reserve/person included.   |
+| W9: Planned evaluation                           | Evaluation follow-up: coordinate the consented pilot, capture timestamped observations and log defects — **14 h**           | Evaluation follow-up: first independent labels and baseline/candidate error/delay analysis — **12 h**             | Evaluation follow-up: second blind labels, disagreements and unknown-input/quality analysis — **14 h**          | Participant/segment counts and measured results if pilot conditions are met; 4 h reserve/person included. |
+| W10: Planned reproducible delivery               | POST-18/21/24 verification: clean setup, final Web/Desktop demo, instructions and own contribution evidence — **12 h**      | POST-17/20/23 verification: final metric/history consistency, results/limitations and peer review — **12 h**      | POST-19/22/25 verification: final negative/privacy regression, quality report and peer review — **12 h**        | Reproduced workflow, regression evidence and individual defence preparation; 4 h reserve/person included. |
+| **Total**                                        | **150 h**                                                                                                                   | **150 h**                                                                                                         | **150 h**                                                                                                       | **450 person-hours, including 36 h shared risk reserve**                                                  |
+
+### Major-task effort estimates
+
+The 150 h per member is a balanced part-time planning capacity (15 h/week on average), not a wage, logged effort or a claim of teammate approval of every estimate. Re-estimate against actual progress each review.
+
+| Work / linked tracker items                                               | Owner         | Planned hours | Target                            |
+| ------------------------------------------------------------------------- | ------------- | ------------: | --------------------------------- |
+| Research, requirements, UX and evaluation/report baseline: POST-2/6/10/12 | Almat         |            28 | W1–W2, reused baseline            |
+| Research, Python prototype and delivery process: POST-1/4/7/11            | Zhanel        |            32 | W1–W2, reused baseline            |
+| User research, architecture and prototype verification: POST-3/5/8/9      | Diana         |            32 | W1–W2, reused baseline            |
+| Web/Desktop and camera scaffold: POST-15                                  | Almat         |            14 | W3 / 16 Dec                       |
+| Live/session scaffold: POST-14                                            | Zhanel        |            14 | W3 / 16 Dec                       |
+| Upload/results and quality scaffold: POST-16                              | Diana         |            14 | W3 / 16 Dec                       |
+| Camera/live integration: POST-18                                          | Almat         |            18 | W4 / 23 Dec                       |
+| Calibration/live assessment: POST-17                                      | Zhanel        |            18 | W4 / 23 Dec                       |
+| Quality gate and warnings: POST-19                                        | Diana         |            18 | W4 / 23 Dec                       |
+| Asynchronous upload and video sampling: POST-21                           | Almat         |            18 | W5 / 30 Dec                       |
+| Supported full-body metrics and result API/UI: POST-20                    | Zhanel        |            18 | W5 / 30 Dec                       |
+| Media validation/jobs/server inference: POST-22                           | Diana         |            18 | W5 / 30 Dec                       |
+| Desktop release/settings/notifications: POST-24                           | Almat         |            32 | W6–W7 / 11 Jan                    |
+| PostgreSQL/history/statistics API/UI: POST-23                             | Zhanel        |            30 | W6–W7 / 11 Jan                    |
+| Media access/cleanup/quality reporting: POST-25                           | Diana         |            30 | W6–W7 / 11 Jan                    |
+| Native/UI verification, pilot coordination and reproducible delivery      | Almat         |            28 | W8–W10, excluding reserve         |
+| Geometry/statistics verification, first labels and CV result analysis     | Zhanel        |            26 | W8–W10, excluding reserve         |
+| Quality/privacy verification, second labels and failure analysis          | Diana         |            26 | W8–W10, excluding reserve         |
+| Embedded risk/defect reserve                                              | Almat         |            12 | 4 h in each of W8–W10             |
+| Embedded risk/defect reserve                                              | Zhanel        |            12 | 4 h in each of W8–W10             |
+| Embedded risk/defect reserve                                              | Diana         |            12 | 4 h in each of W8–W10             |
+| **Team total**                                                            | **All three** |       **450** | **414 planned work + 36 reserve** |
+
+### Review iterations and milestones
+
+The five two-week iterations provide the sprint/review planning view; they are not new YouTrack sprint records. Feature owners work concurrently in every iteration and review one another's output.
+
+| Iteration | Shared outcome and checkpoint                                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| W1–W2     | Research, requirements, original mockups, prototype and evaluation design assembled from existing work.                                                |
+| W3–W4     | Scaffold milestone on 16 December, then integrated live/calibration/quality milestone on 23 December.                                                  |
+| W5–W6     | Media jobs/metrics/upload milestone on 30 December; integrate persistent history, desktop settings and privacy controls toward the next deadline.      |
+| W7–W8     | Full POST-23/24/25 demo/acceptance milestone on 11 January, followed by deeper native/performance/quality verification and frozen experiment settings. |
+| W9–W10    | Conditional volunteer evaluation, independent analysis, clean reproduction, final regression and individual demonstration/defence evidence.            |
+
+Before a volunteer pilot, the team will confirm the applicable AITU ethics procedure and obtain informed consent. If those conditions are not met, continue engineering verification and report the pilot as not run; do not substitute synthetic tests for a held-out participant study. Preparation does not create an additional current course-submission application task.
+
+At each review, compare actual progress and full issue acceptance with the estimates, risk reserve and remaining dates. Existing partial code is useful input, not evidence that a Backlog issue is finished. Source contracts/fixtures are shared early so one member is not idle waiting for another layer to be fully implemented.
+
+## 9. Quantitative and financial risk estimates
+
+The cash budget is **0 KZT**: own devices and a free software stack. Student labour is not paid; effort is estimated in hours and is not multiplied by an invented hourly wage. There is no planned licence, cloud-service or hardware purchase. Existing/borrowed equipment and free alternatives are the planned mitigations.
+
+Probabilities, severity and extra hours below are subjective engineering planning estimates, not measured frequencies or logged work. Expected extra effort = probability × extra team-hours if the event occurs. The impact scale is 1 (minor) to 5 (delivery-critical). Risk descriptions, coordinators and responses are in section 5.
+
+| ID   | Probability | Impact | Extra team-hours if realised | Expected extra hours | Planned direct cash impact, KZT | Coordinator |
+| ---- | ----------: | -----: | ---------------------------: | -------------------: | ------------------------------: | ----------- |
+| R-01 |        0.50 |      4 |                           12 |                  6.0 |                               0 | Diana       |
+| R-02 |        0.35 |      4 |                            8 |                  2.8 |                               0 | Zhanel      |
+| R-03 |        0.30 |      3 |                            8 |                  2.4 |                               0 | Almat       |
+| R-04 |        0.20 |      4 |                            8 |                  1.6 |                               0 | Almat       |
+| R-05 |        0.15 |      5 |                           12 |                  1.8 |                               0 | Diana       |
+| R-06 |        0.30 |      3 |                            8 |                  2.4 |                               0 | Zhanel      |
+| R-07 |        0.35 |      5 |                           16 |                  5.6 |                               0 | Almat       |
+| R-08 |        0.40 |      4 |                           10 |                  4.0 |                               0 | Zhanel      |
+| R-09 |        0.25 |      3 |                            4 |                  1.0 |                               0 | Almat       |
+
+Expected additional effort is **27.6 person-hours** across the team. The existing **36-hour reserve** (12 h/person) is included in the 450-hour plan; do not add either figure again to the schedule. Simultaneous full time impacts would total **86 hours**, so the reserve does not guarantee coverage of every combination; scope/sequence must be re-planned if actual exposure exceeds available capacity.
+
+The financial baseline is **0 KZT planned spending and 0 KZT planned cash reserve**. R-09 is a genuine budget risk: any unplanned paid dependency would exceed that baseline. Its response is to use a free alternative/borrowed device or revisit funding before a paid commitment, not to assume that the team can spend money. The 0 KZT column reflects that no-spend plan; it does not assert that all possible replacement devices or services are free.
+
+For quantitative financial sensitivity, if a future budget decision introduced an extra purchase cost **C KZT** under the R-09 scenario, the cash overrun would be **C**, and its probability-weighted exposure would be **0.25 × C**. Each 1,000 KZT of such a conditional cost would add 250 KZT expected exposure. This is a unit sensitivity calculation, not a supplier price, purchase proposal, salary or an approved budget. No positive cash-loss estimate is presented as established without an actual expense scenario/quote.

@@ -1,5 +1,13 @@
 # Posterys documentation
 
+The [current team delivery plan](project-plan.md#8-ten-week-project-plan) follows YouTrack POST tasks, covers all three members every week and separates effort from the confirmed 0 KZT cash budget. Assignment materials below reuse these project artefacts.
+
+## PA2 requirements and design
+
+[PA2 overview](pa2/README.md) · [Requirements and cases](requirements.md) · [Architecture](architecture-draft.md) · [Plan and risks](project-plan.md) · [Evaluation and current PoC](evaluation-plan.md) · [Course diagrams](../diagrams/pa2/README.md)
+
+The four main documents retain their original structure, with course scope/status updates and targeted PA2 sections. All live inference stays local; selected images are submitted only with consent. Original diagrams and the five broader-product mockups are preserved. The [received supervisor feedback](pa2/README.md#supervisor-feedback-and-response) and its responses are recorded in PA2; the pilot data/ethics procedure is still a pre-collection task.
+
 ## PA1 project material
 
 [PA1 overview](pa1/README.md) · [Charter and MVP](pa1/charter.md) · [Shared research](pa1/shared-research.md) · [Tasks and contribution](pa1/task-board.md) · [AI log](ai-log.md)
@@ -31,11 +39,11 @@ The linked report contains the October 2026 predefence material. The current cou
 
 | Material                    | Location                                                | Status                                                                              |
 | --------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Architecture                | [Architecture draft](architecture-draft.md)             | Proposed system structure; integrated implementation is planned.                    |
-| Requirements                | [Requirements and acceptance criteria](requirements.md) | Initial specification for team and supervisor review.                               |
+| Architecture                | [Architecture draft](architecture-draft.md)             | Product structure retained; current client/API mapped in section 8.                    |
+| Requirements                | [Requirements and acceptance criteria](requirements.md) | Original IDs plus course priorities, linked cases and Standards check.                               |
 | Functional prototype        | [Prototype description](prorotype-notes.md)             | Describes the earlier local Python webcam application and its limitations.          |
 | Verification and evaluation | [Evaluation plan](evaluation-plan.md)                   | Defines planned checks, metrics, measurement conditions and comparison baseline.    |
-| UX design                   | [Mockups and scenario mapping](ux/README.md)            | Five static interface designs; usability evaluation remains pending.                |
+| UX design                   | [Mockups and scenario mapping](ux/README.md)            | Five original designs plus current course scenarios; usability evaluation pending.                |
 | POST-16 media assessment    | [Upload and results scaffold](POST-16/README.md)        | Initial JPEG/PNG upload flow, API contract and experimental image-quality baseline. |
 
 ## UX mockups
@@ -54,7 +62,7 @@ The mockups illustrate planned interactions. Displayed measurements, times and s
 
 Requirement mapping and scenario descriptions are provided in [ux/README.md](ux/README.md).
 
-## Development and verification status
+## October prototype status (historical)
 
 | Category               | Current status                                                                                                                |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |

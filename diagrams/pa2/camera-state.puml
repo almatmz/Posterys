@@ -1,0 +1,44 @@
+@startuml
+!theme plain
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam dpi 140
+title Exact Camera Capture States
+state "idle" as Idle
+state "requesting" as Requesting
+state "streaming" as Streaming
+state "paused" as Paused
+state "error" as Error
+[*] --> Idle
+Idle --> Requesting : Start / permission request
+Requesting --> Streaming : current request opens stream
+Requesting --> Error : denied / unavailable
+Requesting --> Idle : Stop / invalidate request
+Streaming --> Paused : Pause / disable video tracks
+Paused --> Streaming : Resume / reuse stream
+Streaming --> Idle : Stop / navigation / sample\nrelease all tracks
+Paused --> Idle : Stop / release all tracks
+Streaming --> Error : disconnected / revoked
+Paused --> Error : track ends
+Error --> Requesting : Retry
+Error --> Idle : Stop
+note right of Requesting
+  Late permission result after Stop/restart:
+  release returned stream; do not change
+  the current capture state.
+end note
+note bottom of Streaming
+  Assessment is a separate model:
+  reference collecting/ready plus
+  WITHIN_REFERENCE / DEVIATION / NO_DATA.
+  These are not CameraStatus values.
+end note
+note bottom of Paused
+  Camera allocation, session ID and
+  completed reference are retained.
+  Inference and assessed time are paused.
+end note
+@enduml

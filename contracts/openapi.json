@@ -1,0 +1,597 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Posterys API",
+    "description": "Local session scaffold. Live frames remain on the client. Authentication and durable storage are pending.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/assessments/images": {
+      "post": {
+        "tags": [
+          "Media assessments"
+        ],
+        "summary": "Validate and check one uploaded JPEG or PNG image",
+        "operationId": "create_image_assessment_api_v1_assessments_images_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_image_assessment_api_v1_assessments_images_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssessmentResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions": {
+      "post": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Create Session",
+        "operationId": "create_session_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{session_id}": {
+      "get": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Get Session",
+        "operationId": "get_session_sessions__session_id__get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{session_id}/finish": {
+      "post": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Finish Session",
+        "operationId": "finish_session_sessions__session_id__finish_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionFinish"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AssessmentView": {
+        "type": "string",
+        "enum": [
+          "front",
+          "side"
+        ],
+        "title": "AssessmentView"
+      },
+      "Body_create_image_assessment_api_v1_assessments_images_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "view": {
+            "$ref": "#/components/schemas/AssessmentView"
+          },
+          "consent_to_process": {
+            "type": "boolean",
+            "title": "Consent To Process",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "view"
+        ],
+        "title": "Body_create_image_assessment_api_v1_assessments_images_post"
+      },
+      "FrameQuality": {
+        "properties": {
+          "imageStatus": {
+            "$ref": "#/components/schemas/ImageQualityStatus"
+          },
+          "personVisibility": {
+            "type": "string",
+            "const": "NOT_EVALUATED",
+            "title": "Personvisibility",
+            "default": "NOT_EVALUATED"
+          },
+          "visibleLandmarkRatio": {
+            "type": "null",
+            "title": "Visiblelandmarkratio"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/ImageQualityMetrics"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "imageStatus",
+          "metrics"
+        ],
+        "title": "FrameQuality"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "ok"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service",
+            "default": "posterys-api"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "default": "0.1.0"
+          },
+          "contractVersion": {
+            "type": "string",
+            "title": "Contractversion",
+            "default": "0.1.0-draft"
+          }
+        },
+        "type": "object",
+        "title": "HealthResponse"
+      },
+      "ImageQualityMetrics": {
+        "properties": {
+          "width": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Height"
+          },
+          "meanBrightness": {
+            "type": "number",
+            "maximum": 255.0,
+            "minimum": 0.0,
+            "title": "Meanbrightness"
+          },
+          "contrastStdDev": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Contraststddev"
+          },
+          "edgeStdDev": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Edgestddev"
+          }
+        },
+        "type": "object",
+        "required": [
+          "width",
+          "height",
+          "meanBrightness",
+          "contrastStdDev",
+          "edgeStdDev"
+        ],
+        "title": "ImageQualityMetrics"
+      },
+      "ImageQualityStatus": {
+        "type": "string",
+        "enum": [
+          "USABLE",
+          "DEGRADED",
+          "UNUSABLE"
+        ],
+        "title": "ImageQualityStatus"
+      },
+      "MediaAssessmentResult": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "0.1.0-draft",
+            "title": "Schemaversion",
+            "default": "0.1.0-draft"
+          },
+          "assessmentId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Assessmentid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "view": {
+            "$ref": "#/components/schemas/AssessmentView"
+          },
+          "state": {
+            "type": "string",
+            "const": "NO_DATA",
+            "title": "State",
+            "default": "NO_DATA"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/FrameQuality"
+          },
+          "measurements": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Measurements"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "pipelineVersion": {
+            "type": "string",
+            "title": "Pipelineversion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assessmentId",
+          "createdAt",
+          "view",
+          "quality",
+          "pipelineVersion"
+        ],
+        "title": "MediaAssessmentResult"
+      },
+      "SessionCreate": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "seated",
+              "full_body"
+            ],
+            "title": "Mode"
+          },
+          "pipelineVersion": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Pipelineversion"
+          },
+          "clientRequestId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clientrequestid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "pipelineVersion"
+        ],
+        "title": "SessionCreate"
+      },
+      "SessionFinish": {
+        "properties": {
+          "assessedMs": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Assessedms"
+          },
+          "unknownMs": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Unknownms"
+          },
+          "deviationCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Deviationcount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "assessedMs",
+          "unknownMs",
+          "deviationCount"
+        ],
+        "title": "SessionFinish"
+      },
+      "SessionSummary": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "0.1.0-draft",
+            "title": "Schemaversion",
+            "default": "0.1.0-draft"
+          },
+          "sessionId": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Sessionid"
+          },
+          "startedAt": {
+            "type": "string",
+            "title": "Startedat"
+          },
+          "endedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endedat"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "seated",
+              "full_body"
+            ],
+            "title": "Mode"
+          },
+          "assessedMs": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Assessedms",
+            "default": 0
+          },
+          "unknownMs": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Unknownms",
+            "default": 0
+          },
+          "deviationCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Deviationcount",
+            "default": 0
+          },
+          "pipelineVersion": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Pipelineversion"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sessionId",
+          "startedAt",
+          "mode",
+          "pipelineVersion"
+        ],
+        "title": "SessionSummary"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

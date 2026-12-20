@@ -1,0 +1,23 @@
+@startuml
+!theme plain
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam dpi 140
+title Posterys Course System Context
+left to right direction
+actor "Adult user\nStudent or office worker" as User
+rectangle "Posterys course MVP\nWeb / Electron + optional local API\nLocal seated monitoring, image assessment, sessions" as System
+rectangle "Camera\nPermission-controlled input" as Camera
+rectangle "Operating system\nCamera permission\nNotifications (planned)" as OS
+User --> System : Start / calibrate / pause / stop\nSelect image + consent + submit
+Camera --> System : Local frames only
+System --> OS : Video permission\nActive-desktop notification (planned)
+note bottom of System
+  No live frames or landmarks leave the client.
+  Image transmission requires explicit consent and Submit.
+  Accounts, cloud history, MP4 and hidden/tray mode are deferred.
+end note
+@enduml

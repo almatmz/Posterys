@@ -74,7 +74,7 @@ Candidate image measurements are shoulder-line angle and horizontal head offset 
 
 MP4 assessment, comprehensive 3D/clinical analysis, accounts, cloud history, durable server storage, cross-device synchronisation, PDF export, hidden-window/tray monitoring, signed installers, auto-update distribution, mobile apps and footprint analysis are outside the course MVP. macOS remains a later native-verification target.
 
-The [original requirements](../requirements.md) and [architecture proposal](../architecture-draft.md) describe the broader diploma backlog.
+These exclusions describe the minimum course acceptance baseline, not cancellation of wider project tickets. The active YouTrack work includes video/jobs, PostgreSQL/history and agreed desktop/privacy behaviour. The [current team plan](../project-plan.md#8-ten-week-project-plan) records that wider scope and its original due dates. Completing a subset does not close a broader ticket.
 
 ## Success criteria and acceptance evidence
 
@@ -103,21 +103,16 @@ The baseline is the current unsmoothed geometric analyser. A temporally filtered
 
 ## Ten-week plan and effort allocation
 
-Almat's planned course allocation totals 150 hours. Existing implementation is reused as prior work; hours below cover research, remaining integration, evaluation and delivery.
+The living [ten-week project plan](../project-plan.md#8-ten-week-project-plan) is the single schedule for all three members. It includes concrete work every week, the tracker milestones, handoffs and a consistent effort breakdown. The previous Almat-only weekly table is superseded by that team matrix.
 
-| Course week | Focus and output | Planned hours |
-| --- | --- | ---: |
-| 1 | Charter, problem definition and prior-work snapshot | 12 |
-| 2 | PA1 research, comparisons, contribution evidence and oral preparation | 20 |
-| 3 | Measurement/quality definitions and seated edge cases | 18 |
-| 4 | Limited image measurements, consent and failure states | 18 |
-| 5 | Session/assessment integration and regression checks | 18 |
-| 6 | Desktop reminder settings and lifecycle | 16 |
-| 7 | Native camera checks and performance instrumentation | 16 |
-| 8 | Labelled pilot and baseline comparison | 14 |
-| 9 | Reproduction, defect fixes and final documentation | 10 |
-| 10 | Release verification, demonstration and oral defence | 8 |
-| Total | | 150 |
+| Member | Planned effort over 10 weeks | Included risk/defect reserve |
+| --- | ---: | ---: |
+| Almat | 150 h | 12 h |
+| Zhanel | 150 h | 12 h |
+| Diana | 150 h | 12 h |
+| Team | 450 h | 36 h |
+
+These are planning allocations, not retrospective time logs or wages. The confirmed direct cash budget is 0 KZT, using existing devices and a free stack. The [risk model](../project-plan.md#9-quantitative-and-financial-risk-estimates) treats time and possible financial exposure separately. The `pa1` submission tag remains a historical snapshot; this link points to the current working plan.
 
 ## Main risks
 

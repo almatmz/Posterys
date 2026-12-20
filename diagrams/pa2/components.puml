@@ -1,0 +1,48 @@
+@startuml
+!theme plain
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam dpi 140
+title Posterys Components and Processing Boundary
+top to bottom direction
+package "Client device" {
+  component "React pages\npages/" as UI
+  component "Camera service\nfeatures/camera/" as Camera
+  component "Local pose worker\nfeatures/pose/" as Pose
+  component "Geometry / calibration / analyser\nfeatures/assessment/" as Analysis
+  component "Session controller\nfeatures/session/" as Session
+  component "Image request controller\nfeatures/media/" as Upload
+  component "Electron main\nelectron/main.cjs" as Electron
+  component "Notification controller / bridge" as Reminders <<planned>>
+}
+package "Local FastAPI process" {
+  component "Session routes and service\napp/sessions/" as SessionAPI
+  database "Ephemeral session map\nNo durable database" as Memory
+  component "Image validation and quality\napp/media/" as ImageAPI
+  component "Server person visibility\nand two image measurements" as ImagePose <<planned>>
+}
+rectangle "OS camera / notifications" as OS
+UI --> Camera : commands / stream
+Camera --> Pose : local bitmaps
+Pose --> Analysis : PoseFrame + imageSize
+Analysis --> UI : state / measurements / reasons
+Camera --> Session : lifecycle events
+Analysis --> Session : fresh analysis states
+Session --> SessionAPI : aggregate create / finish only
+SessionAPI --> Memory
+UI --> Upload : selected file + consent
+Upload --> ImageAPI : explicit multipart request
+ImageAPI ..> ImagePose : remaining increment
+ImageAPI --> UI : quality / NO_DATA baseline
+Electron --> OS : video-only permissions
+Analysis ..> Reminders : fresh sustained deviation
+UI ..> Reminders : settings / mute
+Reminders ..> Electron : restricted notification request
+note bottom of SessionAPI
+  No live image or per-frame landmarks are uploaded.
+  Draft contracts and fixtures define shared formats.
+end note
+@enduml

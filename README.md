@@ -6,12 +6,16 @@ POST-15 adds the shared Web/Desktop camera scaffold in this repository. New code
 
 ## PA1 project material
 
-- [Project charter, MVP and ten-week plan](docs/pa1/charter.md)
+- [Project charter and acceptance baseline](docs/pa1/charter.md)
 - [User evidence, literature review and system/technology comparisons](docs/pa1/shared-research.md)
 - [Tasks and contribution](docs/pa1/task-board.md) · [YouTrack board](https://wnxsts.youtrack.cloud/projects/POST/issues)
 - [AI assistance log](docs/ai-log.md)
 
+[Ten-week team plan](docs/project-plan.md#8-ten-week-project-plan): work for every member each week, existing POST milestones, effort estimates and a zero-cash budget. [Task/assignee snapshot](docs/pa1/task-board.md).
+
 ## Run the current application
+
+For PA2, see the [requirements, architecture, plan and verification package](docs/pa2/README.md). The [December technical-concept adaptations](docs/architecture-draft.md#8-current-course-implementation-and-design-rationale) retain the confirmed course MVP: all live inference stays local; only explicitly submitted media is processed by the API. Current course diagrams and editable sources are in [diagrams/pa2](diagrams/pa2/README.md). The [supervisor feedback and responses](docs/pa2/README.md#supervisor-feedback-and-response) are recorded with the PA2 materials; the [original UX mockups](docs/ux/README.md) remain the visual baseline.
 
 Use Node.js 24 LTS (minimum 22.12), npm, and [uv](https://docs.astral.sh/uv/getting-started/installation/) with Python 3.12. Run from the repository root:
 

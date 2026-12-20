@@ -1,0 +1,52 @@
+@startuml
+!theme plain
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam dpi 140
+title Local Camera and Session Lifecycle
+actor User
+participant "Camera page" as UI
+participant "Camera service / OS" as Camera
+participant "Session controller" as Session
+participant "Local pose / analysis" as Pose
+participant "Local session API" as API
+User -> UI : Start camera
+UI -> Camera : start / request video permission
+alt permission denied or camera unavailable
+  Camera --> UI : recoverable error / retry controls
+  note over Session : No session created
+else stream opened
+  Camera --> UI : streaming
+  UI -> Session : start with one request key
+  Session ->> API : POST /sessions (no media)
+  Session --> UI : local session active / sync pending
+  UI -> Pose : local frames / explicit calibration
+  loop active monitoring
+    Pose --> UI : landmarks / availability / analysis state
+    UI -> Session : observe fresh state / counters
+  end
+  opt asynchronous API response (may arrive after Stop)
+    API -->> Session : original session ID or visible sync error
+  end
+  User -> UI : Pause, then Resume
+  UI -> Camera : disable, then enable video tracks
+  UI -> Session : pause, then resume
+  note over UI, Session
+    Same session ID and completed reference.
+    Pause retains stream allocation and excludes time.
+  end note
+  User -> UI : Stop / leave page / switch to sample
+  UI -> Camera : stop all tracks
+  UI -> Pose : dispose / clear reference
+  UI -> Session : stop and freeze counters
+  Session -> API : POST /sessions/{id}/finish
+  API --> Session : matching retry safe / conflict 409
+end
+note over Session, API
+  Offline/delayed creation stays attached to its original record.
+  A late response cannot overwrite a newer active session.
+end note
+@enduml

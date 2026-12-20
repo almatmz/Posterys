@@ -1,6 +1,6 @@
 # Posterys UX mockups
 
-Five static UI mockups describe the planned web and desktop workflows.
+The five original static UI mockups describe the planned web and desktop workflows.
 Displayed measurements and statistics are illustrative.
 These images do not demonstrate implemented functionality or passed tests.
 
@@ -32,7 +32,30 @@ These images do not demonstrate implemented functionality or passed tests.
 
 ![Reminders and history](mockups/05-desktop-history-reminder.png)
 
-## Evaluation status
+## Current course scenarios
 
-Design review and usability walkthroughs are pending.
-The local Python prototype and its automated tests are documented separately.
+20 December 2026. The five original mockups above are the visual design baseline. Their broader-product controls are interpreted using the confirmed [course scope](../requirements.md#6-current-implementation-coverage-and-course-scope). The running scaffold currently uses a different layout; matching the application to these mockups is subsequent UI work. Mockup values are illustrations, not observed measurements.
+
+| Scenario / existing mockup | Course flow | Failure or unavailable state | Requirements / cases |
+| --- | --- | --- | --- |
+| UX-P2-01 / [UX-01 monitoring](mockups/01-web-monitoring.png) | Start and permit camera access; capture a stable reference; show local landmarks and reference-relative measurements; Pause/Resume or Stop. Session panel shows API synchronisation separately. | Before calibration or with unreliable landmarks: no valid assessment. Explain camera/model failures. API failure leaves local inference usable. Pause retains stream/reference; Stop releases and resets them. | FR-01/02/03/04/16; AT-01–05/10 |
+| UX-P2-02 / [UX-02 media selection](mockups/02-web-media-analysis.png) | Select JPEG/PNG, choose view, inspect local preview, explicitly consent and Submit to the API. Enforce 10 MiB and 25 megapixels; planned supported measurements use a front view. | Explain unsupported, oversized or corrupted files. File/view/consent/navigation changes invalidate pending work. Missing/side-view measurements stay unavailable. | FR-08/14/17; AT-07/09/11 |
+| UX-P2-03 / [UX-03 results](mockups/03-web-results.png) | Show quality, reasons, image dimensions, pipeline and available measurement units. The next image increment supplies shoulder-line angle and head offset/shoulder span. | The current server returns NO_DATA/NOT_EVALUATED for posture/person visibility. Do not display the mockup's sample values as calculated results. Errors and the 30-second timeout permit retry without stale output. | FR-09/17, NFR-08; AT-08/11 |
+| UX-P2-04 / [UX-04 settings](mockups/04-desktop-background.png), [UX-05 notification](mockups/05-desktop-history-reminder.png) | Planned course subset: active-desktop enable/mute, deviation duration T and repeat interval C; explain notification availability. Test settings are T=10 s and C=60 s. | Brief deviation, unknown input, Pause, mute and Stop suppress reminders. Explain OS denial. Hidden/tray operation is outside this course slice. | FR-06, NFR-06; AT-06/17 |
+
+## Scope adaptations for implementation
+
+The adaptations below describe the minimum acceptance baseline and current scaffold. Wider video/jobs, history and agreed desktop/privacy work remains scheduled under POST-21?25 in the [team plan](../project-plan.md#8-ten-week-project-plan); these features are not cancelled by the baseline.
+
+- Retain the existing visual language, page structure and measurement/quality presentation when the UI is aligned later. Overview, Camera lab and Photo assessment are the current scaffold routes; the mockups are the target, not evidence that alignment is complete.
+- All live camera inference stays local, including future full-body live. In UX-02, the server-processing notice applies only to an explicitly submitted file. Selecting a file and its person-visibility preview do not upload it. The development API runs on loopback; server-side processing does not imply a deployed cloud service.
+- The UX-02 MP4, back-view, storage-history and live full-body options are deferred. JPEG/PNG limits are now defined; full-body distance guidance does not replace the course's visible face/shoulder requirements. Final image measurements require a usable front view.
+- UX-03 hip/knee metrics, Save/Delete and PDF, and UX-05 saved history, are broader-product proposals. Course results show only supported values and explicit unavailable reasons. A projected image angle is not a medical diagnosis or a change from a personal reference.
+- UX-04's hidden-window sampling and camera-release-on-Pause description belongs to the deferred background design. Current foreground Pause disables tracks/inference but retains camera allocation, session and reference; Stop releases tracks. Active-desktop reminders are planned and are not yet implemented.
+- GOOD POSTURE in the old mockups means within a user-selected reference range. Use an explicit reference-relative label in the future UI and preserve separate calibration, deviation and NO_DATA states.
+
+## Walkthrough acceptance
+
+Check readable text alongside colour, keyboard focus/tab order, mouse controls and a 390 px viewport without horizontal page overflow. Pause/Stop must be reachable within two actions during monitoring. Cover empty, loading, denied, unavailable, timeout and completed states. Do not present example geometry or a user-selected reference as a health score.
+
+Implementation: `apps/client/src/pages/CameraPage.tsx`, `AssessmentPage.tsx`, `HomePage.tsx` and their camera/session/media feature modules. Full visual alignment, reminder controls and a recorded user walkthrough remain later work. The [supervisor feedback](../pa2/README.md#supervisor-feedback-and-response) supports the MVP/local approach; it is not a completed usability test.

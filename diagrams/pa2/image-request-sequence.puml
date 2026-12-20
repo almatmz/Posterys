@@ -1,0 +1,48 @@
+@startuml
+!theme plain
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam dpi 140
+title Consented Image Request and Stale Response Protection
+actor User
+participant "Assessment page" as UI
+participant "Local preview worker" as Preview
+participant "Image request controller" as Request
+participant "FastAPI media route" as API
+participant "Validation / quality" as Quality
+User -> UI : select JPEG/PNG and view
+UI -> Preview : local image / landmark preview
+note over UI, API : No upload during preview
+User -> UI : check consent and Submit
+UI -> Request : submit selected file / view
+Request -> API : multipart file + explicit consent
+alt processing consent absent
+  API --> Request : 403 / close upload handle
+else processing consent present
+  API -> Quality : bounded read / signature / MIME / decode / pixels
+  alt invalid image
+    Quality --> API : validation rejection reason
+    API --> Request : 413 / 415 / 422 with error shape
+  else valid image
+    Quality --> API : quality metrics / reasons
+    API --> Request : 201, NO_DATA / NOT_EVALUATED baseline
+    Request --> UI : result for current request identity
+  end
+end
+note over API
+  Upload handles closed.
+  Framework temporary spooling is not a no-disk guarantee.
+  Server pose / image measurements remain planned.
+end note
+alt file/view/consent/navigation changes or 30-second timeout
+  UI -> Request : cancel / invalidate identity
+  Request -> Request : abort signal / post-JSON identity check
+  note over Request, API
+    A late response cannot replace current UI state.
+    Client abort cannot retract bytes already received.
+  end note
+end
+@enduml

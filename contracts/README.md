@@ -1,5 +1,11 @@
 # Integration contracts
 
+The current FastAPI-generated specification is also stored as [openapi.json](openapi.json). It describes implemented routes only; the course architecture and remaining increments are documented in [PA2](../docs/pa2/README.md). JSON Schema/TypeScript fixtures below remain the draft cross-feature contract.
+
+While the API is running, its `/openapi.json` endpoint serves the current schema. Save that response to refresh this snapshot alongside route/model changes; proposed future routes do not belong in it.
+
+The current contracts describe the implemented scaffold. Active POST-21/22/23/25 work will add versioned job/history/ownership definitions and matching fixtures; the minimum course baseline does not cancel that work. See the [team plan](../docs/project-plan.md#8-ten-week-project-plan).
+
 Status: **0.1.0-draft; pending team review**. These files propose the POST-15 handoff. They do not record team approval. POST-14 implements a local, process-memory session API using these draft types.
 
 `posterys.schema.json` is the language-neutral wire format (JSON Schema draft 7). `types.ts` is its client representation. Run the client contract tests when changing either. Review a schema change together with its fixtures and affected consumers. Python consumers can implement matching Pydantic models once the owning feature is ready.
@@ -8,7 +14,7 @@ Status: **0.1.0-draft; pending team review**. These files propose the POST-15 ha
 | ------------------ | -------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------- |
 | `cameraEvent`      | Almat, camera lifecycle                      | Zhanel, live sessions                             | Start request, start, pause, resume, stop, failure, disconnect |
 | `poseFrame`        | Almat, MediaPipe adapter                     | Zhanel, pose analysis; Diana, shared media format | One person, 33 points or no detected person                    |
-| `assessmentResult` | Zhanel, live analysis; Diana, media analysis | Client result views                               | Draft result shape; no analyzer implemented in POST-15         |
+| `assessmentResult` | Zhanel, live analysis; Diana, media analysis | Client result views                               | Experimental live analyser implemented in POST-14; server image measurements pending         |
 | `sessionSummary`   | Zhanel, session API                          | Camera/session integration and history            | Local POST-14 session scaffold; no durable persistence          |
 | `apiError`         | API                                          | Client                                            | `code`, `message`, `details`                                   |
 
@@ -57,7 +63,7 @@ Zhanel's analyzer accepts landmarks, image size, view, reference and settings. I
 }
 ```
 
-Unknown routes and unsupported methods return `{ "code": "...", "message": "...", "details": {} }`. Interactive OpenAPI documentation is at `http://127.0.0.1:8000/docs`; the generated specification is at `/openapi.json`. The local POST-14 session routes are documented in `apps/api/app/sessions/README.md`. Authentication, durable storage, settings and quality/media-job integration remain pending. CORS is limited to explicit local client origins. Health does not accept media or require a database.
+Unknown routes and unsupported methods return `{ "code": "...", "message": "...", "details": {} }`. Interactive OpenAPI documentation is at `http://127.0.0.1:8000/docs`; the generated specification is at `/openapi.json`. The local POST-14 session routes are documented in `apps/api/app/sessions/README.md`. The JPEG/PNG endpoint `POST /api/v1/assessments/images` validates the selected file and returns an initial quality result; server pose measurements remain pending. See [POST-16](../docs/POST-16/README.md). Authentication, durable storage and video jobs are outside the course MVP; active-desktop reminder settings remain planned. CORS is limited to explicit local client origins. Health does not accept media or require a database.
 
 ## Review checklist
 

@@ -1,0 +1,71 @@
+@startuml
+!theme plain
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam dpi 140
+title Course Data Contracts and Ephemeral State
+hide methods
+class PoseFrame {
+  schemaVersion: 0.1.0-draft
+  timestampMs: monotonic milliseconds
+  imageSize: width / height
+  source: camera / sample / fixture
+  view: front / side
+  status: detected / no_pose
+  landmarks: 33 points or empty
+  worldLandmarks: model estimates
+  pipeline: detector / version / model
+}
+class AssessmentResult {
+  state: WITHIN_REFERENCE / DEVIATION / NO_DATA
+  timestampMs
+  reasons: strings
+  pipelineVersion
+}
+class Measurement {
+  key / value / unit
+  available: boolean
+  missing value: null
+}
+class CalibrationReference {
+  shoulderLineAngleDeg
+  headHorizontalOffset
+  headVerticalGap
+}
+class SessionSummary {
+  sessionId: UUID
+  startedAt / endedAt: UTC
+  mode: seated / full_body
+  assessedMs / unknownMs
+  deviationCount: episodes
+  pipelineVersion
+}
+class MediaAssessmentResult {
+  assessmentId: UUID
+  createdAt: UTC
+  view / quality / reasons
+  state: NO_DATA
+  measurements: empty in current API
+  pipelineVersion
+}
+class FrameQuality {
+  imageStatus: USABLE / DEGRADED / UNUSABLE
+  personVisibility: NOT_EVALUATED
+  width / height / brightness / contrast / edges
+}
+PoseFrame --> AssessmentResult : local analysis
+CalibrationReference --> AssessmentResult : reference-relative comparison
+AssessmentResult "1" *-- "0..*" Measurement
+AssessmentResult --> SessionSummary : aggregate counts only
+MediaAssessmentResult "1" *-- "1" FrameQuality
+MediaAssessmentResult ..> Measurement : planned supported image values
+note bottom of SessionSummary
+  Process-memory records; not an ER schema.
+  No user/account/database entity in the MVP.
+  full_body is accepted by the draft API;
+  the current camera UI creates seated only.
+end note
+@enduml

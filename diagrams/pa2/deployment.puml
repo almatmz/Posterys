@@ -1,0 +1,35 @@
+@startuml
+!theme plain
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam dpi 140
+title Posterys Local Course Deployment
+left to right direction
+node "Windows x64 user device" {
+  node "Chromium Web or Electron renderer" {
+    artifact "Shared React build\nVite dev: 127.0.0.1:5173\nElectron: posterys://app" as UI
+    node "Web Worker" {
+      artifact "Tasks Vision / WASM\nPose Lite model" as CV
+    }
+  }
+  artifact "Local prepared model/WASM assets\nPinned setup hashes" as Assets
+  node "Optional local Python process\n127.0.0.1:8000" {
+    artifact "FastAPI\nSession map + image quality" as API
+  }
+  rectangle "Camera and OS permissions" as Camera
+  rectangle "OS notifications\nActive-desktop feature planned" as Notify
+}
+UI --> CV : local transferred bitmap
+Assets --> CV : local asset loading
+Camera --> UI : permitted video stream
+UI --> API : aggregate session requests\nor consented selected image
+UI ..> Notify : planned restricted Electron integration
+note bottom of API
+  Loopback development service, no accounts or database.
+  API outage does not stop local inference.
+  Public deployment and native macOS acceptance are deferred.
+end note
+@enduml

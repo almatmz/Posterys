@@ -1,0 +1,35 @@
+@startuml
+!theme plain
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam dpi 140
+title Posterys Course Use Cases
+left to right direction
+actor "User" as User
+rectangle "Posterys course application" {
+  usecase "Start / pause / resume / stop\nlocal camera monitoring" as Capture
+  usecase "Calibrate and compare\nwith personal reference" as Calibrate
+  usecase "Read feedback, landmarks\nand unavailable-data reasons" as Feedback
+  usecase "Observe session status\nand retry summary sync" as Session
+  usecase "Select JPEG/PNG\nand inspect local preview" as Select
+  usecase "Consent and submit\nselected image" as Submit
+  usecase "Read image quality\nand measurement availability" as Results
+  usecase "Enable / mute / configure\nactive-desktop reminders" as Reminder <<planned>>
+}
+User --> Capture
+User --> Calibrate
+User --> Session
+User --> Select
+User --> Submit
+User --> Reminder
+Capture ..> Feedback : <<include>>
+Calibrate ..> Feedback : <<include>>
+Submit ..> Results : <<include>>
+note bottom of Results
+  Current API: NO_DATA / NOT_EVALUATED.
+  Two front-view image measurements are planned.
+end note
+@enduml
