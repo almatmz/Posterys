@@ -9,11 +9,10 @@ test('connects to the real health API and detects 33 landmarks from a local samp
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'API connected' })).toBeVisible();
-  await page.getByRole('link', { name: 'Open camera lab' }).click();
+  await page.getByRole('link', { name: 'Monitor', exact: true }).click();
   await page.getByRole('button', { name: 'Try sample image' }).click();
   await expect(page.getByTestId('landmark-count')).toHaveText('33');
   await expect(page.getByTestId('pose-status')).toHaveText('Pose detected');
-  await page.getByLabel('Assessment view').selectOption('side');
   await expect(page.getByTestId('landmark-count')).toHaveText('33');
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
   await expect(page.getByTestId('landmark-count')).toHaveText('—');
@@ -33,7 +32,10 @@ test('starts, pauses, resumes and finishes a real API session on navigation', as
   const sessionId = await page.getByTestId('session-id').innerText();
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
   await expect(page.getByTestId('session-status')).toHaveText('Session paused');
-  await expect(page.getByRole('heading', { name: 'Camera lab.' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Monitor', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   await expect(page.getByRole('button', { name: 'Resume camera' })).toBeVisible();
   await page.getByRole('button', { name: 'Resume camera' }).click();
   await expect(page.getByTestId('session-id')).toHaveText(sessionId);
@@ -46,7 +48,7 @@ test('starts, pauses, resumes and finishes a real API session on navigation', as
   const finished = page.waitForResponse((response) =>
     response.url().endsWith(`/sessions/${sessionId}/finish`),
   );
-  await page.getByRole('link', { name: 'Overview', exact: true }).click();
+  await page.getByRole('link', { name: 'Photo / video', exact: true }).click();
   expect((await finished).ok()).toBe(true);
   const stored = await request.get(`http://127.0.0.1:8000/sessions/${sessionId}`);
   expect((await stored.json()).endedAt).not.toBeNull();
@@ -61,7 +63,7 @@ test('starts, pauses, resumes and finishes a real API session on navigation', as
       { timeout: 5000 },
     )
     .toBe(true);
-  await page.getByRole('link', { name: 'Camera lab', exact: true }).click();
+  await page.getByRole('link', { name: 'Monitor', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Start camera' })).toBeEnabled();
   await expect(page.getByTestId('session-status')).toHaveText('Session finished');
 });

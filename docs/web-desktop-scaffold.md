@@ -2,7 +2,7 @@
 
 POST-15, 12 December 2026. Implementation and proposed handoffs are available for team review. See the [local verification record](verification/POST-15.md). No team approval, physical-camera verification or macOS verification is implied.
 
-For the current course baseline, see the [local/API processing boundary](architecture-draft.md#local-and-api-processing-boundary), [supervisor feedback and responses](pa2/README.md#supervisor-feedback-and-response), and [20 December verification](evaluation-plan.md#20-december-2026-regression-check). The [original UX mockups](ux/README.md) guide subsequent visual alignment.
+For the course baseline, see the [local/API processing boundary](architecture-draft.md#local-and-api-processing-boundary), [supervisor feedback and responses](pa2/README.md#supervisor-feedback-and-response), and [20 December verification](evaluation-plan.md#20-december-2026-regression-check). The [POST-18 update below](#post-18-camera-integration-and-interface) applies the [original UX mockups](ux/README.md) and records the newer camera checks.
 
 ## Scope and structure
 
@@ -25,8 +25,8 @@ flowchart LR
 
 ## Prerequisites
 
-- Node.js 24 LTS recommended; minimum 22.12. Node 20.16 in an older local installation is insufficient for the pinned toolchain. Install a supported Node separately; the repo does not change system Node or PATH.
-- npm (included with Node), Git, Python 3.12, and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+- Node.js 24 with npm, Git, and [uv](https://docs.astral.sh/uv/getting-started/installation/). The quick start uses Node 24, matching CI. Node 20 is unsupported by the pinned client toolchain.
+- Python 3.12, installed through `uv python install 3.12` below; no pre-existing Python environment is required.
 - A modern WebAssembly-capable browser; initial automated browser target is Chromium.
 - This worker baseline also needs OffscreenCanvas and WebGL image processing. Selecting the CPU inference delegate does not remove all WebGL requirements.
 - Internet for initial dependency, model and sample downloads. After asset setup, inference uses only local files.
@@ -34,12 +34,20 @@ flowchart LR
 
 ## API setup
 
-From the repository root:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), reopen the terminal and check `uv --version`. Windows users can install it with `winget install --id=astral-sh.uv -e`; other installation methods are linked in the official guide. From the root of the cloned repository, prepare Python and the API dependencies once:
 
 ```text
+uv python install 3.12
 uv sync --project apps/api --python 3.12 --locked
+```
+
+Then start the API in its own terminal, also from the repository root:
+
+```text
 uv run --directory apps/api uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
+
+`uv sync` creates `apps/api/.venv` from `pyproject.toml` and `uv.lock`. It is a generated local environment, not a directory supplied by Git. The [repository quick start](../README.md#run-the-current-application) gives the complete first-time setup and two-terminal launch sequence.
 
 Health: `http://127.0.0.1:8000/health`. OpenAPI UI: `http://127.0.0.1:8000/docs`. The API supports local session create/read/finish and the initial image-assessment scaffold. Authentication and database storage are not implemented. Health is a genuine FastAPI response, not a client mock.
 
@@ -55,6 +63,8 @@ npm ci
 npm run setup:assets
 npm run dev
 ```
+
+`npm ci` and `npm run setup:assets` prepare dependencies/assets for a fresh checkout or relevant dependency/asset updates. Later launches can use `node scripts/dev.mjs web` from the repository root. To open a separate Electron window instead, use `node scripts/dev.mjs desktop` with the standalone Web server stopped. Both commands work with the installed Node 24 and client dependencies; neither starts the API.
 
 Open `http://127.0.0.1:5173`. Port 5173 is strict to keep Desktop permissions and local-origin settings predictable. Stop another development server if that port is occupied.
 
@@ -72,7 +82,7 @@ npm run dev:desktop
 
 The launcher starts Vite and Electron together and closes its development server when Electron exits. On macOS, use Quit to end the app; closing its last window follows the usual macOS app lifecycle.
 
-The repository-root shortcut `node scripts/dev.mjs desktop` (or `web`) can use an already prepared portable Node 24 under `.tools/` when the system Node is older. It never downloads a runtime or changes persistent PATH. Teammates should install Node 24 and use the standard npm setup above.
+The repository-root shortcut `node scripts/dev.mjs desktop` is equivalent to starting Desktop development from `apps/client`. Install the documented Node version and run first-time setup before using either command.
 
 For the built local application:
 
@@ -85,12 +95,12 @@ This uses `posterys://app/index.html`, not the development server. The Desktop s
 
 ## Demonstration
 
-1. Open Camera lab and choose **Try sample image**. The real model should produce 33 landmarks and **Pose detected**. This works without a camera or backend.
+1. Open Monitor and choose **Try sample image**. The real model should produce 33 landmarks and **Pose detected**. This works without a camera or backend.
 2. Choose **Stop**. The overlay and result reset.
 3. Choose **Start camera**, allow access, and wait for model initialization. Keep a person visible. The preview is mirrored; drawing uses the same transform.
 4. **Pause** stops inference and disables video tracks. The device remains allocated. **Resume camera** continues; **Stop** releases tracks and terminates pose processing.
 5. Move out of view; after an assessed frame with no detected person, expect **NO DATA**. Detected landmarks alone never produce a posture score.
-6. Navigate to Overview while streaming; the camera must be released. Return and start again.
+6. Navigate to Photo / video while streaming; the camera must be released. Return to Monitor and start again.
 7. Deny permission or disconnect the camera; expect an actionable error and usable retry/sample/stop controls.
 8. Stop the API and refresh its status badge; camera/sample processing should remain available.
 9. With the API running, Start camera should show **Session active** and an ID. Calibrate, then Pause/Resume and confirm the same ID/reference. Stop should show **Session finished**; another Start requires a new reference and gets a new ID. See [POST-14](POST-14/README.md) for offline retry, timing and limits.
@@ -136,3 +146,41 @@ Remove-Item Env:POSTERYS_SMOKE_API
 - Existing diagrams describe the broader proposal and are preserved. The ADR and this document describe the implemented slice.
 
 Asset sources and runtime behavior: [MediaPipe Pose Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web), [official sample image](https://storage.googleapis.com/mediapipe-assets/pose.jpg), [Pose Lite model revision 1](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task), [Electron permissions](https://www.electronjs.org/docs/latest/api/session#sessetpermissionrequesthandlerhandler), [Vite prerequisites](https://vite.dev/guide/). MediaPipe package license/NOTICE remain in the installed package; downloaded assets are fetched from Google during setup rather than relicensed by this repository.
+
+## POST-18 camera integration and interface
+
+23 December 2026. Almat's camera integration and the requested app-wide visual update are implemented locally. The shared interface follows the five existing mockups; their source images and all existing diagrams are unchanged. This update reuses the current calibration, analysis and session APIs without adding new backend routes or changing shared wire formats. POST-17 analysis refinements and POST-19 quality gates remain their owners' work.
+
+### Camera behaviour and handoff
+
+- Monitor lists video inputs where the runtime supports enumeration. Labels may become available only after permission. When enumeration is unsupported or fails, default-camera capture remains available. Refresh retries the list.
+- An explicit selection requests that exact device. Stop before selecting another camera; the next Start creates a new session and requires calibration. No alternative device is opened automatically when the selected camera disappears. Device identifiers stay in client memory and are not sent to the API.
+- Permission denial, no device, a busy camera, ended tracks and a removed active device produce recoverable messages. Stop also releases a stream granted after cancellation or navigation. A temporary track mute clears feedback, retains the session/reference and waits for unmute; Restart explicitly creates a new session.
+- Camera frames enter the existing worker as unmirrored `ImageBitmap` objects with monotonic `performance.now()` timestamps and `source: camera`, `view: front`. Only one inference is in flight, with a scheduling cap of 12 fps. The worker closes transferred bitmaps and returns a `PoseFrame` with original image dimensions, 33 landmarks or `no_pose`, and model identity. See the [coordinate and lifecycle contract](../contracts/README.md#pose-adapter-input-and-output).
+- Camera results older than 1,000 ms are cleared. After runtime initialization, five seconds without video-time progress produces an error and stops the worker; the camera remains stoppable. Slow inference alone is not treated as a disconnected camera. Session counters record intervals without valid fresh observations as unknown.
+- Preview and overlay share the same contain/mirror transform. `GOOD POSTURE` appears only for fresh `WITHIN_REFERENCE` output after calibration, with "Within the reference range". Measurements show signed changes from the reference, including wrapped shoulder-angle differences; missing data displays a dash. Existing CV thresholds are unchanged.
+
+### Screens and implementation
+
+| Area | Implementation | Current behaviour |
+| --- | --- | --- |
+| Shared shell | `src/App.tsx`, `src/styles.css` | Monitor, Photo / video, Results, Sessions and Settings; responsive cards and controls, keyboard focus, consistent navigation. The obsolete landing page is removed; `#home` still opens Monitor. |
+| Monitor | `src/pages/CameraPage.tsx`, `src/features/camera/`, `src/features/pose/` | Device selection, permission and stream lifecycle, camera-to-worker processing, reference/status/measurement cards and session synchronization. |
+| Photo / video and Results | `src/pages/AssessmentPage.tsx`, `ResultsPage.tsx`, `src/features/media/` | JPEG/PNG selection or drop, local landmarks, 10 MiB/25 MP/decode checks, explicit consent and actual API quality results. Successful submission opens Results. Completed results survive navigation in memory; file/view/consent changes invalidate them and leaving a pending request cancels it. |
+| Sessions and Settings | `src/pages/HistoryPage.tsx`, `SettingsPage.tsx` | Actual latest in-memory session counters; layouts for planned background/reminder/history features. Unimplemented controls are disabled and explained. |
+
+Paths in this table are relative to `apps/client/`. MP4, full-body live assessment, server posture measurements, durable history, PDF, notifications and background capture are not implemented by this change. No sample measurement, saved-session record or notification is presented as a real result.
+
+### Verification and manual acceptance
+
+Local Windows verification on 23 December: **72 client unit tests, 19 Chromium browser tests, 9 API tests and 12 legacy prototype tests passed**. TypeScript, production build and pinned-asset checks passed. The built Electron smoke test produced 33 landmarks using the real local model, created/finished a session and submitted a consented sample image through `posterys://app`; sandbox, context isolation and disabled Node integration were checked. Browser tests additionally cover selection, removal, temporary mute, stalled frames, reference retention/reset, pending-upload cancellation and invalid images. Desktop-width and 390 px screen captures were checked for layout, navigation and horizontal overflow.
+
+Automated camera inputs and device events are simulated. Physical-device selection, OS permission prompts and real unplug/reconnect behaviour still need the following walkthrough on the target Windows machine; macOS remains unverified.
+
+1. Start the API and client using the commands above. On Monitor, select a camera if listed, Start and permit access. Confirm preview and landmarks; names can appear after permission.
+2. Keep face and both shoulders visible, Calibrate for at least three seconds and confirm a reference appears. Move and check the status and relative measurements. Lost or interrupted input must clear the green status.
+3. Pause and Resume: retain session ID/reference. Stop: release camera and finish the session. Select another device, Start: new session/reference. Deny access or unplug the active device: clear message, no automatic switch, usable retry after reconnect.
+4. Visit Photo / video while streaming: capture ends. Choose JPEG/PNG, consent, Analyze image; Results shows actual quality and unavailable posture values. Reopen Results through navigation; the completed result remains. Change file during a pending request: no stale result.
+5. Check Results → Sessions and Settings, including a narrow window. Planned controls stay disabled. Repeat the live flow in the separate Electron window using `node scripts/dev.mjs desktop` from the repository root, with the standalone Web server stopped.
+
+Enumeration and permission references: [MDN enumerateDevices](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/enumerateDevices), [devicechange](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/devicechange_event), [deviceId constraints](https://developer.mozilla.org/en-US/docs/Web/API/MediaTrackConstraints/deviceId).

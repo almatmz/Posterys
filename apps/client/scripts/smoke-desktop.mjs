@@ -18,7 +18,7 @@ try {
   const page = await app.firstWindow();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.getByRole('link', { name: 'Camera lab', exact: true }).click();
+  await page.getByRole('link', { name: 'Monitor', exact: true }).click();
   await page.getByRole('button', { name: 'Try sample image' }).click();
   await page.getByTestId('landmark-count').filter({ hasText: '33' }).waitFor({ timeout: 90_000 });
   await app.evaluate(({ dialog }) => {
@@ -60,7 +60,7 @@ try {
   await page.getByRole('button', { name: 'Try sample image' }).click();
   await expect(page.getByTestId('landmark-count')).toHaveText('33', { timeout: 60_000 });
   if (checkSessionApi) {
-    await page.getByRole('link', { name: 'Photo assessment', exact: true }).click();
+    await page.getByRole('link', { name: 'Photo / video', exact: true }).click();
     await page
       .getByLabel('Choose a JPEG or PNG image')
       .setInputFiles(fileURLToPath(new URL('../dist/samples/pose.jpg', import.meta.url)));
@@ -68,7 +68,7 @@ try {
     const uploaded = page.waitForResponse((response) =>
       response.url().endsWith('/api/v1/assessments/images'),
     );
-    await page.getByRole('button', { name: 'Submit image' }).click();
+    await page.getByRole('button', { name: 'Analyze image' }).click();
     expect((await uploaded).status()).toBe(201);
     await expect(page.getByRole('heading', { name: 'Initial result' })).toBeVisible();
   }

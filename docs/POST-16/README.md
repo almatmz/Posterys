@@ -9,18 +9,18 @@ This increment adds the first image-based assessment workflow to the shared Web/
 3. The image is sent to the API only when the user checks the processing-consent box and submits it.
 4. `POST /api/v1/assessments/images` validates and decodes the image, checks its dimensions, and returns an initial image-quality assessment and placeholder analysis result.
 5. Uploaded image bytes are processed in memory by this endpoint and are not persisted.
-6. Selecting another file, changing the view, withdrawing consent or leaving Photo assessment cancels the pending client request and clears its result. Late responses cannot populate a newer selection or clear its loading state.
-7. A request times out after 30 seconds, with an error and a usable Submit image button for retry. Failed or malformed API responses produce recoverable errors.
+6. Selecting another file, changing the view or withdrawing consent invalidates the result. Leaving Photo / video cancels a pending request; a completed result remains available on Results during navigation in the current app run. Late responses cannot populate a newer selection or clear its loading state.
+7. A request times out after 30 seconds, with an error and a usable Analyze image button for retry. Failed or malformed API responses produce recoverable errors.
 
 ## Run locally
 
-Use the [POST-15 Web/Desktop setup instructions](../web-desktop-scaffold.md) to start the API and client. Open the client and choose **Photo assessment**. Select a JPEG or PNG, review the local preview, select the view, grant consent, and submit to see the API result.
+Use the [Web/Desktop setup instructions](../web-desktop-scaffold.md) to start the API and client. Open **Photo / video**, select or drop a JPEG/PNG, review the local preview, select the view, grant consent and select **Analyze image**. A successful request opens **Results**. Decode failures and images over 25 megapixels are rejected before submission. The [POST-18 update](../web-desktop-scaffold.md#post-18-camera-integration-and-interface) documents the new layouts.
 
 The API contract is documented in [media-assessment-contract.md](media-assessment-contract.md). FastAPI also publishes the generated request and response schemas at `/docs` while the API is running.
 
 ## Code and handoffs
 
-- [Assessment page](../../apps/client/src/pages/AssessmentPage.tsx): upload controls, client-side checks, local preview and results display.
+- [Assessment page](../../apps/client/src/pages/AssessmentPage.tsx), [Results page](../../apps/client/src/pages/ResultsPage.tsx) and [media provider](../../apps/client/src/features/media/MediaAssessmentProvider.tsx): upload controls, checks, local preview and shared in-memory result.
 - [Image request lifecycle](../../apps/client/src/features/media/image-assessment-request.ts): abort handling, response validation, stale-response protection and timeout.
 - [Media API routes](../../apps/api/app/media/routes.py): image assessment endpoint.
 - [File validation](../../apps/api/app/media/validation.py): supported formats, content checks, decoding and size limits.

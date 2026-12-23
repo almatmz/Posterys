@@ -30,14 +30,14 @@ test('retains calibration on Pause/Resume and resets it for a new session', asyn
   const firstId = await page.getByTestId('session-id').innerText();
   await expect(page.getByRole('button', { name: 'Calibrate', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Calibrate', exact: true }).click();
-  await expect(page.getByLabel('Posture assessment')).toContainText('Reference ready');
-  await expect(page.getByLabel('Posture assessment')).toContainText('Within your reference');
+  await expect(page.getByText(/^Reference ready/)).toBeVisible();
+  await expect(page.getByLabel('Posture assessment')).toContainText('GOOD POSTURE');
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
   await expect(page.getByTestId('session-status')).toHaveText('Session paused');
-  await expect(page.getByLabel('Posture assessment')).toContainText('Reference ready');
+  await expect(page.getByText(/^Reference ready/)).toBeVisible();
   await page.getByRole('button', { name: 'Resume camera' }).click();
   await expect(page.getByTestId('session-id')).toHaveText(firstId);
-  await expect(page.getByLabel('Posture assessment')).toContainText('Within your reference');
+  await expect(page.getByLabel('Posture assessment')).toContainText('GOOD POSTURE');
   const finished = page.waitForResponse((response) =>
     response.url().endsWith(`/sessions/${firstId}/finish`),
   );
@@ -47,12 +47,12 @@ test('retains calibration on Pause/Resume and resets it for a new session', asyn
   expect(summary.assessedMs).toBeGreaterThan(0);
   expect(summary.unknownMs).toBeGreaterThan(0);
   await expect(page.getByTestId('session-status')).toHaveText('Session finished');
-  await expect(page.getByLabel('Posture assessment')).not.toContainText('Reference ready');
+  await expect(page.getByText(/^Reference ready/)).toHaveCount(0);
   await page.getByRole('button', { name: 'Start camera' }).click();
   await expect(page.getByTestId('session-status')).toHaveText('Session active');
   await expect(page.getByTestId('session-id')).not.toHaveText(firstId);
   await expect(page.getByRole('button', { name: 'Calibrate', exact: true })).toBeEnabled();
-  await expect(page.getByLabel('Posture assessment')).toContainText('No assessment yet');
+  await expect(page.getByLabel('Posture assessment')).toContainText('REFERENCE NEEDED');
   expect(creates).toHaveLength(2);
   expect(creates[0]).toMatchObject({ mode: 'seated', clientRequestId: expect.any(String) });
   expect(Object.keys(creates[0] as object).sort()).toEqual([
@@ -86,8 +86,8 @@ test('retries offline creation with the same key and saves after Stop', async ({
     )
     .toBe(true);
   // Pending summaries survive client-side navigation until explicitly retried.
-  await page.getByRole('link', { name: 'Overview', exact: true }).click();
-  await page.getByRole('link', { name: 'Camera lab', exact: true }).click();
+  await page.getByRole('link', { name: 'Photo / video', exact: true }).click();
+  await page.getByRole('link', { name: 'Monitor', exact: true }).click();
   offline = false;
   await page.getByRole('button', { name: 'Retry synchronization' }).click();
   await expect(page.getByTestId('session-status')).toHaveText('Session finished');

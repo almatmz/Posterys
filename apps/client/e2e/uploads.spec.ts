@@ -6,7 +6,7 @@ const sample = await readFile(new URL('../public/samples/pose.jpg', import.meta.
 const fileInput = (page: Page) => page.getByLabel('Choose a JPEG or PNG image');
 const consent = (page: Page) =>
   page.getByRole('checkbox', { name: 'I agree to send this selected image' });
-const submit = (page: Page) => page.getByRole('button', { name: 'Submit image' });
+const submit = (page: Page) => page.getByRole('button', { name: 'Analyze image' });
 async function select(page: Page, name = 'first.jpg') {
   await fileInput(page).setInputFiles({ name, mimeType: 'image/jpeg', buffer: sample });
 }
@@ -59,9 +59,44 @@ test('validates files, requires consent, and renders a real API quality result',
   await submit(page).click();
   expect((await completed).status()).toBe(201);
   await expect(page.getByRole('heading', { name: 'Initial result' })).toBeVisible();
+  await page.getByText('Result details', { exact: true }).click();
   await expect(page.getByText('Analysis state: NO_DATA')).toBeVisible();
   await expect(page.getByText('Server person-visibility check: NOT_EVALUATED')).toBeVisible();
   expect(uploads).toHaveLength(1);
+  await page.getByRole('link', { name: 'Photo / video', exact: true }).click();
+  await expect(page.getByText('Selected: first.jpg', { exact: false })).toBeVisible();
+  await page.getByRole('link', { name: 'Results', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Initial result' })).toBeVisible();
+  expect(uploads).toHaveLength(1);
+});
+
+test('rejects undecodable and over-25-megapixel images before submission', async ({ page }) => {
+  const uploads: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST') uploads.push(request.url());
+  });
+  await page.goto('/#assessment');
+  await fileInput(page).setInputFiles({
+    name: 'broken.jpg',
+    mimeType: 'image/jpeg',
+    buffer: Buffer.from('not an image'),
+  });
+  await expect(page.getByRole('alert')).toContainText('could not be opened');
+  await expect(submit(page)).toBeDisabled();
+  const image = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 5001;
+    canvas.height = 5000;
+    return canvas.toDataURL('image/jpeg').split(',')[1];
+  });
+  await fileInput(page).setInputFiles({
+    name: 'large-dimensions.jpg',
+    mimeType: 'image/jpeg',
+    buffer: Buffer.from(image, 'base64'),
+  });
+  await expect(page.getByRole('alert')).toContainText('25 megapixels');
+  await expect(submit(page)).toBeDisabled();
+  expect(uploads).toEqual([]);
 });
 
 test('changing the file aborts an upload and a late response cannot replace the new selection', async ({
@@ -90,7 +125,8 @@ test('changing the file aborts an upload and a late response cannot replace the 
   await expect(consent(page)).not.toBeChecked();
   await expect(submit(page)).toBeDisabled();
   release();
-  await expect(page.getByRole('heading', { name: 'Results will appear here.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Initial result' })).toHaveCount(0);
+  await expect(page).toHaveURL(/#assessment$/);
   await expect(page.getByText('Selected: second.jpg', { exact: false })).toBeVisible();
   await consent(page).check();
   await submit(page).click();
@@ -119,12 +155,13 @@ for (const change of ['view', 'consent', 'navigation'] as const) {
     if (change === 'view') await page.getByLabel('Image view').selectOption('side');
     if (change === 'consent') await consent(page).uncheck();
     if (change === 'navigation')
-      await page.getByRole('link', { name: 'Overview', exact: true }).click();
+      await page.getByRole('link', { name: 'Monitor', exact: true }).click();
     await expect.poll(() => wasAborted(page)).toBe(true);
     release();
     if (change === 'navigation')
-      await page.getByRole('link', { name: 'Photo assessment', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Results will appear here.' })).toBeVisible();
+      await page.getByRole('link', { name: 'Photo / video', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Initial result' })).toHaveCount(0);
+    await expect(page).toHaveURL(/#assessment$/);
     await expect(page.getByRole('alert')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Checking image…' })).toHaveCount(0);
   });

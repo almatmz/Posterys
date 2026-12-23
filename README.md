@@ -4,6 +4,8 @@
 
 POST-15 adds the shared Web/Desktop camera scaffold in this repository. New code lives in `apps/client/` (React, TypeScript, Vite, Electron and local MediaPipe) and `apps/api/` (FastAPI health, local session and image-assessment endpoints). Shared **draft** handoffs live in `contracts/` and `fixtures/`. POST-14 adds experimental front-view calibration and posture comparison; POST-16 adds an initial JPEG/PNG image-upload and results scaffold. Server-side pose inference and posture measurements, video assessment and durable persistence remain planned.
 
+POST-18 adds explicit camera selection, device-change/interruption handling and a UI based on the five original mockups. Monitor, Photo / video, Results, Sessions and Settings share one Web/Desktop shell. Results use real image-quality responses; history, PDF, background capture and native reminder controls are visibly unavailable until their feature work is implemented. See the [POST-18 behaviour and checks](docs/web-desktop-scaffold.md#post-18-camera-integration-and-interface).
+
 ## PA1 project material
 
 - [Project charter and acceptance baseline](docs/pa1/charter.md)
@@ -17,27 +19,57 @@ POST-15 adds the shared Web/Desktop camera scaffold in this repository. New code
 
 For PA2, see the [requirements, architecture, plan and verification package](docs/pa2/README.md). The [December technical-concept adaptations](docs/architecture-draft.md#8-current-course-implementation-and-design-rationale) retain the confirmed course MVP: all live inference stays local; only explicitly submitted media is processed by the API. Current course diagrams and editable sources are in [diagrams/pa2](diagrams/pa2/README.md). The [supervisor feedback and responses](docs/pa2/README.md#supervisor-feedback-and-response) are recorded with the PA2 materials; the [original UX mockups](docs/ux/README.md) remain the visual baseline.
 
-Use Node.js 24 LTS (minimum 22.12), npm, and [uv](https://docs.astral.sh/uv/getting-started/installation/) with Python 3.12. Run from the repository root:
+### Prerequisites
+
+Install Git, [Node.js 24](https://nodejs.org/en/download) with npm, and [uv](https://docs.astral.sh/uv/getting-started/installation/). Python 3.12 is installed through uv in the setup below. Windows is the verified Desktop target; macOS Desktop verification is pending.
+
+On Windows, uv can be installed with the [officially documented WinGet command](https://docs.astral.sh/uv/getting-started/installation/#winget):
+
+```powershell
+winget install --id=astral-sh.uv -e
+```
+
+Reopen the terminal after installing tools. Confirm `node --version` reports version 24 and that `npm --version` and `uv --version` work. If a command is not recognized, complete its installation/PATH setup first.
+
+### First-time setup
+
+Clone or download the repository from GitHub and open a terminal in its root, the directory containing this README. Run:
 
 ```text
+uv python install 3.12
 uv sync --project apps/api --python 3.12 --locked
+npm --prefix apps/client ci
+npm --prefix apps/client run setup:assets
+```
+
+These commands create the API environment and install the client dependencies and local MediaPipe assets from the committed dependency files. Internet access is required for initial downloads. Generated environments, dependencies and model assets are recreated locally and are not committed to Git.
+
+### Start the application
+
+From the repository root, terminal 1 starts the API:
+
+```text
 uv run --directory apps/api uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-In a second terminal:
+Wait for `Uvicorn running on http://127.0.0.1:8000` and leave this terminal running. [API health](http://127.0.0.1:8000/health) should return `status: ok`; [API documentation](http://127.0.0.1:8000/docs) is available while it runs.
 
-```text
-cd apps/client
-npm ci
-npm run setup:assets
-npm run dev
-```
+In terminal 2, also from the repository root, start **one** client:
 
-Open `http://127.0.0.1:5173`. In **Camera lab**, choose **Start camera** or **Try sample image**. The sample runs actual local pose inference without camera permission. Camera and sample processing remain usable when the API is offline.
+| Client | Command | Where it opens |
+| --- | --- | --- |
+| Web | `node scripts/dev.mjs web` | Open `http://127.0.0.1:5173` in a browser. |
+| Desktop | `node scripts/dev.mjs desktop` | Opens a separate Electron application window. |
 
-**Start camera** creates a seated assessment session after camera permission succeeds. **Pause / Resume camera** retain its ID and calibration. **Stop**, navigation away from Camera lab, or switching to the sample ends it and clears calibration. The session panel shows aggregate counters and synchronization errors; use **Retry synchronization** if the API was offline. Sessions are held in server memory only, and pending client summaries are lost on reload/exit. No live frames or landmarks are uploaded.
+Both development modes use port 5173. Close Desktop or stop Web with Ctrl+C before switching. A browser can also open the same URL while Desktop development is running. Keep the API terminal running for either client; stop it with Ctrl+C when finished.
 
-After setup, repository-root shortcuts are `node scripts/dev.mjs web` and `node scripts/dev.mjs desktop`. The launcher uses a supported system Node or an already prepared local Node 24 in `.tools/`; it does not install tools or change system PATH. These shortcuts start the client only; the API is optional and uses the separate command above.
+**Monitor** is the starting screen. Choose **Start camera** or **Try sample image**. The sample runs actual local pose inference without camera permission. Camera and sample processing remain usable when the API is offline.
+
+**Start camera** creates a seated assessment session after camera permission succeeds. **Pause / Resume camera** retain its ID and calibration. **Stop**, navigation away from Monitor, or switching to the sample ends it and clears calibration. To change cameras, Stop, select a device, then Start and calibrate again. The session panel shows aggregate counters and synchronization errors; use **Retry synchronization** if the API was offline. Sessions are held in server memory only, and pending client summaries are lost on reload/exit. No live frames or landmarks are uploaded.
+
+In **Photo / video**, choose or drop one JPEG/PNG, choose its view, give processing consent and click **Analyze image**. Successful checks open **Results**; the selected image and result remain available during navigation in the current app run. Selecting a different file/view or withdrawing consent invalidates the previous result. Leaving a pending upload aborts it. **Results → Sessions** shows the latest in-memory live summary; **Settings** displays the planned, disabled background/reminder controls.
+
+Repeat only the start commands on later launches. Reinstall dependencies after lockfile changes and rerun asset setup when required by an asset/runtime update. The client shortcuts do not start the API; run it separately for session synchronization and image submission.
 
 For Desktop, stop the Web development server first and run `npm run dev:desktop` from `apps/client`. To run the built Desktop client, use `npm run build` followed by `npm run desktop`. Downloaded runtime assets are local after setup; no CDN is contacted during inference.
 

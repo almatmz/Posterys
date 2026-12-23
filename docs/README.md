@@ -2,6 +2,10 @@
 
 The [current team delivery plan](project-plan.md#8-ten-week-project-plan) follows YouTrack POST tasks, covers all three members every week and separates effort from the confirmed 0 KZT cash budget. Assignment materials below reuse these project artefacts.
 
+## Current application
+
+[POST-18 camera integration and interface](web-desktop-scaffold.md#post-18-camera-integration-and-interface) documents camera selection/errors, the local frame contract, all five mockup-based screens and the manual acceptance checklist. Historical PA1/PA2 evidence below retains its dated verification status.
+
 ## PA2 requirements and design
 
 [PA2 overview](pa2/README.md) · [Requirements and cases](requirements.md) · [Architecture](architecture-draft.md) · [Plan and risks](project-plan.md) · [Evaluation and current PoC](evaluation-plan.md) · [Course diagrams](../diagrams/pa2/README.md)

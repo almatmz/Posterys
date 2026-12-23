@@ -1,14 +1,19 @@
-import { useEffect, useState } from 'react';
-import { HomePage } from './pages/HomePage';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CameraPage } from './pages/CameraPage';
 import { AssessmentPage } from './pages/AssessmentPage';
+import { ResultsPage } from './pages/ResultsPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { HistoryPage } from './pages/HistoryPage';
+import { useMediaAssessment } from './features/media/MediaAssessmentProvider';
 
-type Page = 'home' | 'camera' | 'assessment';
-
+type Page = 'monitor' | 'assessment' | 'results' | 'settings' | 'history';
 function readPage(): Page {
-  if (window.location.hash === '#camera') return 'camera';
-  if (window.location.hash === '#assessment') return 'assessment';
-  return 'home';
+  const hash = window.location.hash;
+  if (hash === '#assessment') return 'assessment';
+  if (hash === '#results') return 'results';
+  if (hash === '#settings') return 'settings';
+  if (hash === '#history') return 'history';
+  return 'monitor';
 }
 
 function HealthBadge() {
@@ -41,8 +46,8 @@ function HealthBadge() {
   return (
     <button
       className={`health-badge ${status}`}
-      onClick={() => setAttempt((value) => value + 1)}
-      title="Check API connection. Camera and sample analysis work without the API."
+      onClick={() => setAttempt((v) => v + 1)}
+      title="Check the local API connection. Live camera processing works without it."
     >
       <span className="status-dot" />
       {status === 'online'
@@ -55,49 +60,75 @@ function HealthBadge() {
 }
 
 export function App() {
-  const [page, setPage] = useState<Page>(() => readPage());
+  const [page, setPage] = useState<Page>(readPage);
+  const currentPage = useRef(page);
+  const media = useMediaAssessment();
+  const cancelPending = useRef(media.cancelPending);
+  cancelPending.current = media.cancelPending;
+  const desktop =
+    /Electron\//.test(navigator.userAgent) || window.location.protocol === 'posterys:';
   useEffect(() => {
     const navigate = () => {
-      setPage(readPage());
+      const next = readPage();
+      if (currentPage.current === 'assessment' && next !== 'assessment') cancelPending.current();
+      currentPage.current = next;
+      setPage(next);
       window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
+  const resultsActive = page === 'results' || page === 'history';
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [page]);
   return (
     <div className="app-shell">
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById('main-content')?.focus();
+        }}
+      >
+        Skip to content
+      </a>
       <header className="site-header">
-        <a className="brand" href="#home" aria-label="Posterys home">
-          <span className="brand-mark">
-            p<span />
-          </span>
-          posterys<span className="brand-period">.</span>
+        <a className="brand" href="#camera" aria-label="Posterys monitor">
+          Posterys <span>· {desktop ? 'Desktop' : 'Web'}</span>
         </a>
         <nav aria-label="Main navigation">
-          <a href="#home" aria-current={page === 'home' ? 'page' : undefined}>
-            Overview
-          </a>
-          <a href="#camera" aria-current={page === 'camera' ? 'page' : undefined}>
-            Camera lab
+          <a href="#camera" aria-current={page === 'monitor' ? 'page' : undefined}>
+            Monitor
           </a>
           <a href="#assessment" aria-current={page === 'assessment' ? 'page' : undefined}>
-            Photo assessment
+            Photo / video
+          </a>
+          <a href="#results" aria-current={resultsActive ? 'page' : undefined}>
+            Results
+          </a>
+          <a href="#settings" aria-current={page === 'settings' ? 'page' : undefined}>
+            Settings
           </a>
         </nav>
-        <HealthBadge />
       </header>
-      <main>{page === 'camera' ? (
-        <CameraPage />
-      ) : page === 'assessment' ? (
-        <AssessmentPage />
-      ) : (
-        <HomePage />
-      )}</main>
+      <main id="main-content" className="app-main" tabIndex={-1}>
+        {page === 'monitor' ? (
+          <CameraPage />
+        ) : page === 'assessment' ? (
+          <AssessmentPage />
+        ) : page === 'results' ? (
+          <ResultsPage />
+        ) : page === 'settings' ? (
+          <SettingsPage desktop={desktop} />
+        ) : (
+          <HistoryPage desktop={desktop} />
+        )}
+      </main>
       <footer className="site-footer">
-        <span>
-          POSTERYS <span className="footer-divider">/</span> A little more awareness.
-        </span>
-        <span>POST-15 · Development preview</span>
+        <span>Posterys · Preliminary, reference-based feedback.</span>
+        <HealthBadge />
       </footer>
     </div>
   );

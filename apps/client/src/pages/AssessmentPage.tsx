@@ -1,237 +1,171 @@
-import { useEffect, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import type { View } from '../../../../contracts/types';
-import { ImageAssessmentRequest } from '../features/media/image-assessment-request';
-import { PoseOverlay } from '../features/pose/PoseOverlay';
-import { usePose } from '../features/pose/usePose';
-
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-
-function validateFile(file: File): string | null {
-  const extension = file.name.split('.').pop()?.toLowerCase();
-
-  if (!['jpg', 'jpeg', 'png'].includes(extension || '')) {
-    return 'Choose a JPEG or PNG image. MP4 upload is not available in this initial version.';
-  }
-
-  if (file.size === 0) {
-    return 'The selected file is empty.';
-  }
-
-  if (file.size > MAX_IMAGE_BYTES) {
-    return 'The image is larger than 10 MB.';
-  }
-
-  return null;
-}
-
-function formatBytes(bytes: number): string {
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
+import { useMediaAssessment } from '../features/media/MediaAssessmentProvider';
+import { ImagePreview } from '../features/media/ImagePreview';
 
 export function AssessmentPage() {
-  const [file, setFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [imageElement, setImageElement] = useState<HTMLImageElement | null>(null);
-  const [view, setView] = useState<View>('front');
-  const [consent, setConsent] = useState(false);
-  const [inputError, setInputError] = useState('');
-  const [request] = useState(() => new ImageAssessmentRequest());
-  const {
-    submitting,
-    result,
-    error: requestError,
-  } = useSyncExternalStore(request.subscribe, request.getSnapshot);
-
-  const pose = usePose(imageElement, imageElement ? 'sample' : 'idle', view);
-
-  useEffect(() => () => request.cancel(), [request]);
-
-  useEffect(() => {
-    if (!file) {
-      setPreviewUrl(null);
-      setImageElement(null);
-      return;
-    }
-
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    setImageElement(null);
-
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-
-  function selectFile(event: ChangeEvent<HTMLInputElement>) {
-    const selected = event.currentTarget.files?.[0] ?? null;
-    request.cancel();
-    setConsent(false);
-
-    if (!selected) {
-      setFile(null);
-      setInputError('');
-      return;
-    }
-
-    const problem = validateFile(selected);
-    if (problem) {
-      setFile(null);
-      setInputError(problem);
-      event.currentTarget.value = '';
-      return;
-    }
-
-    setInputError('');
-    setFile(selected);
-  }
-
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const media = useMediaAssessment();
+  const input = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  function submit(event: FormEvent) {
     event.preventDefault();
-
-    if (!file) {
-      setInputError('Choose an image first.');
-      return;
-    }
-
-    if (!consent) {
-      return;
-    }
-
-    void request.submit(file, view);
+    void media.submit().then((complete) => {
+      if (complete) window.location.hash = '#results';
+    });
   }
-
-  const visibleRatio =
-    pose.frame?.status === 'detected' && pose.frame.landmarks.length > 0
-      ? pose.frame.landmarks.filter((landmark) => landmark.visibility >= 0.6).length /
-        pose.frame.landmarks.length
-      : null;
-
-  let personMessage = 'Person visibility check is waiting for an image.';
-  if (pose.phase === 'loading') personMessage = 'Checking person visibility locally…';
-  if (pose.phase === 'error') personMessage = pose.error || 'Local pose check failed.';
-  if (pose.frame?.status === 'no_pose') personMessage = 'No person detected in this image.';
-  if (pose.frame?.status === 'detected') {
-    personMessage = `Person detected. Visible landmark ratio: ${Math.round((visibleRatio ?? 0) * 100)}%.`;
-  }
-
   return (
-    <section className="assessment-page">
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">PHOTO ASSESSMENT</p>
-          <h1>
-            Upload an image<span>.</span>
-          </h1>
-          <p>
-            The person-visibility preview runs locally. The image is sent to the API only after you
-            consent and submit it.
-          </p>
-        </div>
-      </div>
-
-      <div className="assessment-layout">
-        <form className="assessment-card" onSubmit={submit}>
-          <label className="field-label" htmlFor="assessment-file">
-            Choose a JPEG or PNG image
-          </label>
-          <input
-            id="assessment-file"
-            type="file"
-            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-            onChange={selectFile}
-          />
-          <p className="field-help">Maximum size: 10 MB. MP4 is not supported in this slice.</p>
-
-          {inputError && (
-            <p className="error-message" role="alert">
-              {inputError}
-            </p>
-          )}
-
-          {file && (
-            <p className="file-summary">
-              Selected: {file.name} · {formatBytes(file.size)}
-            </p>
-          )}
-
-          <label className="field-label" htmlFor="assessment-view">
-            Image view
-          </label>
-          <select
-            id="assessment-view"
-            value={view}
-            onChange={(event) => {
-              request.cancel();
-              setView(event.target.value as View);
+    <section className="photo-page" aria-label="Photo assessment">
+      <h1 className="sr-only">Photo and video assessment</h1>
+      <form className="upload-layout" onSubmit={submit}>
+        <div className="upload-main">
+          <div
+            className={`drop-zone ${dragging ? 'dragging' : ''}`}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              if (e.dataTransfer.files.length > 1) {
+                media.chooseFile(null);
+                media.setInputError('Choose one image at a time.');
+              } else media.chooseFile(e.dataTransfer.files[0] ?? null);
             }}
           >
-            <option value="front">Front view</option>
-            <option value="side">Side view</option>
-          </select>
-
-          {previewUrl && (
-            <div className="assessment-preview">
-              <img
-                key={previewUrl}
-                src={previewUrl}
-                alt="Selected assessment image"
-                onLoad={(event) => setImageElement(event.currentTarget)}
+            {media.previewUrl ? (
+              <ImagePreview />
+            ) : (
+              <div className="drop-empty">
+                <svg className="upload-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <rect x="5" y="8" width="38" height="32" rx="5" />
+                  <circle cx="16" cy="18" r="3" />
+                  <path d="m7 34 11-11 8 8 6-6 9 10" />
+                </svg>
+                <h2>Drop a full-body photo</h2>
+                <p>JPEG or PNG · up to 10 MiB · 25 megapixels</p>
+                <p className="field-help">Video assessment is not available yet.</p>
+              </div>
+            )}
+            <div className="upload-actions">
+              <input
+                ref={input}
+                id="assessment-file"
+                className="sr-only"
+                type="file"
+                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                aria-label="Choose a JPEG or PNG image"
+                onChange={(e) => {
+                  media.chooseFile(e.target.files?.[0] ?? null);
+                  e.target.value = '';
+                }}
               />
-              <PoseOverlay frame={pose.frame} mirrored={false} />
+              <button
+                className="button primary"
+                type="button"
+                onClick={() => input.current?.click()}
+              >
+                {media.file ? 'Change file' : 'Choose file'}
+              </button>
+              <a className="button secondary" href="#camera">
+                Use live camera
+              </a>
             </div>
-          )}
-
-          <p role="status">{personMessage}</p>
-
-          <label className="consent-row">
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(event) => {
-                if (!event.target.checked) request.cancel();
-                setConsent(event.target.checked);
-              }}
-            />
-            <span>I agree to send this selected image to the server for processing.</span>
-          </label>
-
-          <button
-            className="button primary"
-            type="submit"
-            disabled={!file || !consent || submitting}
-          >
-            {submitting ? 'Checking image…' : 'Submit image'}
-          </button>
-
-          {requestError && (
-            <p className="error-message" role="alert">
-              {requestError}
+            {media.file && (
+              <p className="file-summary">
+                Selected: {media.file.name} · {(media.file.size / (1024 * 1024)).toFixed(1)} MB
+              </p>
+            )}
+          </div>
+          <section className="card view-card">
+            <h2 className="eyebrow">View</h2>
+            <label className="sr-only" htmlFor="assessment-view">
+              Image view
+            </label>
+            <select
+              id="assessment-view"
+              value={media.view}
+              onChange={(e) => media.setView(e.target.value as View)}
+            >
+              <option value="front">Front</option>
+              <option value="side">Side</option>
+            </select>
+            <span className="field-help">
+              Front-view measurements are planned. Back view is not supported yet.
+            </span>
+          </section>
+          {media.inputError && (
+            <p className="notice error-message" role="alert">
+              {media.inputError}
             </p>
           )}
-        </form>
-
-        <section className="assessment-card" aria-live="polite">
-          <p className="eyebrow">ASSESSMENT RESULT</p>
-          <h2>{result ? 'Initial result' : 'Results will appear here.'}</h2>
-
-          {!result && <p>Posture measurements are not connected in this scaffold.</p>}
-
-          {result && (
-            <>
-              <p>Analysis state: {result.state}</p>
-              <p>Image quality: {result.quality.imageStatus}</p>
-              <p>Server person-visibility check: {result.quality.personVisibility}</p>
-              <p>
-                Image size: {result.quality.metrics.width} × {result.quality.metrics.height}
-              </p>
-              <ul>
-                {result.quality.reasons.map((reason) => (
-                  <li key={reason}>{reason.replaceAll('_', ' ').toLowerCase()}</li>
-                ))}
-              </ul>
-              <p>Posture measurements are unavailable until the assessment model is connected.</p>
-            </>
+        </div>
+        <aside className="upload-sidebar">
+          <section className="card">
+            <h2 className="eyebrow">Framing checklist</h2>
+            <dl className="measurement-list">
+              <div>
+                <dt>Whole body in frame</dt>
+                <dd>Recommended</dd>
+              </div>
+              <div>
+                <dt>Distance about 2–3 m</dt>
+                <dd>Guidance</dd>
+              </div>
+              <div>
+                <dt>Even light, plain background</dt>
+                <dd>Recommended</dd>
+              </div>
+            </dl>
+            <p className="field-help">
+              Position the camera to fit your body. Distance is guidance, not a measured quality
+              result.
+            </p>
+          </section>
+          <p className="notice privacy-notice">
+            <strong>Preview stays on this device.</strong> Only the selected image is sent to the
+            API after consent and submission. Live video is not uploaded.
+          </p>
+          <section className="card">
+            <label className="toggle-row disabled-control">
+              <input type="checkbox" disabled />
+              <span>Save measurements to history</span>
+            </label>
+            <p className="field-help">Off. Saved history is not available yet.</p>
+          </section>
+          <section className="card consent-card">
+            <label className="consent-row">
+              <input
+                type="checkbox"
+                checked={media.consent}
+                onChange={(e) => media.setConsent(e.target.checked)}
+              />
+              <span>I agree to send this selected image to the server for processing.</span>
+            </label>
+            <p className="field-help">
+              The current API checks image quality. Posture measurements are not connected yet.
+            </p>
+          </section>
+          <button
+            className="button primary wide"
+            type="submit"
+            disabled={!media.file || !media.consent || media.submitting || !!media.inputError}
+          >
+            {media.submitting ? 'Checking image…' : 'Analyze image'}
+          </button>
+          {media.error && (
+            <p className="notice error-message" role="alert">
+              {media.error}
+            </p>
           )}
-        </section>
-      </div>
+          {media.result && (
+            <a className="button secondary wide" href="#results">
+              View results
+            </a>
+          )}
+        </aside>
+      </form>
     </section>
   );
 }

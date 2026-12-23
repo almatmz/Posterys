@@ -28,7 +28,7 @@ async function createWindow() {
     height: 900,
     minWidth: 820,
     minHeight: 640,
-    backgroundColor: '#f4f5ef',
+    backgroundColor: '#f5f7f5',
     title: 'Posterys',
     show: false,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },

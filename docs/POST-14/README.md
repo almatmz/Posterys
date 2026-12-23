@@ -1,6 +1,6 @@
 # POST-14 — Live posture assessment
 
-Owner: Zhanel Samatova. This increment adds experimental front-view calibration and posture comparison to Camera lab. It uses the local MediaPipe pose stream from POST-15. The result describes a change from the user's chosen reference; it is not a diagnosis or a validated measure of posture health.
+Owner: Zhanel Samatova. This increment adds experimental front-view calibration and posture comparison to Monitor. It uses the local MediaPipe pose stream from POST-15. The result describes a change from the user's chosen reference; it is not a diagnosis or a validated measure of posture health.
 
 ## What works
 
@@ -8,8 +8,8 @@ Owner: Zhanel Samatova. This increment adds experimental front-view calibration 
 2. `geometry.ts` uses the nose and both shoulders to calculate the shoulder-line angle and the horizontal and vertical nose offsets relative to the shoulder midpoint. Offsets are divided by the shoulder span.
 3. `CalibrationCollector` accepts complete, stable observations. The initial settings require at least 15 observations over 3 seconds; invalid or unstable observations reset the candidate. The reference uses medians.
 4. `analyzePosture` compares each front-view frame with the reference and returns `WITHIN_REFERENCE`, `DEVIATION` or `NO_DATA`, with measurements and a reason when applicable.
-5. `useAssessment` connects calibration and analysis to the Camera lab controls and status display.
-6. Start camera creates a local session and calls `POST /sessions` after permission succeeds. Pause/Resume retain the session ID and reference. Stop, camera disconnect, switching to the sample or leaving Camera lab end the session and clear the reference.
+5. `useAssessment` connects calibration and analysis to the Monitor controls and status display.
+6. Start camera creates a local session and calls `POST /sessions` after permission succeeds. Pause/Resume retain the session ID and reference. Stop, camera disconnect, switching to the sample or leaving Monitor end the session and clear the reference.
 7. The Assessment session panel displays the server ID, counters, synchronization errors and a retry control. Local monitoring continues when the API is offline.
 
 ## Geometry units
@@ -33,10 +33,10 @@ npm run dev
 
 Open <http://127.0.0.1:5173/#camera>. Asset setup downloads the model and sample image and checks their SHA-256 hashes; it also copies the local WASM files. The camera requires browser permission. `Try sample image` demonstrates pose detection only; live calibration requires **Start camera**.
 
-1. Select **Front view**, start the camera and keep your face and both shoulders visible.
+1. Start the camera and keep your face and both shoulders visible. The current Monitor flow uses a front view.
 2. Wait for **Pose detected**, then select **Calibrate**. Sit in your usual position until **Reference ready** appears.
-3. Observe **Within your reference** or **Change from your reference detected** as you move. **NO DATA** means the required input is unavailable or the reference is not ready.
-4. Use **Pause** and **Resume camera** to retain the session and reference. Use **Calibrate again** to replace the reference.
+3. Observe **GOOD POSTURE** (Within the reference range) or **POSTURE CHANGED** as you move. Before calibration, the status is **REFERENCE NEEDED**; unreliable or stale input produces **NO DATA**. Measurements show signed changes from your reference.
+4. Use **Pause** and **Resume camera** to retain the session and reference. Use **Renew reference** to replace the reference.
 5. Use **Stop** to release the camera and submit the summary. Starting again creates a new session and requires a new reference.
 
 For session synchronization, start the API from the repository root in another terminal:
@@ -64,7 +64,7 @@ The pipeline identity includes `posterys-reference@0.2.0` (pixel-space geometry)
 - [Geometry](../../apps/client/src/features/assessment/geometry.ts): front-view measurements and visibility checks.
 - [Calibration](../../apps/client/src/features/assessment/calibration.ts): stable observations and reference construction.
 - [Analyzer](../../apps/client/src/features/assessment/analyzer.ts): per-frame comparison and reason codes.
-- [React hook](../../apps/client/src/features/assessment/useAssessment.ts) and [Camera lab](../../apps/client/src/pages/CameraPage.tsx): UI integration.
+- [React hook](../../apps/client/src/features/assessment/useAssessment.ts) and [Monitor](../../apps/client/src/pages/CameraPage.tsx): UI integration. [POST-18](../web-desktop-scaffold.md#post-18-camera-integration-and-interface) adds device selection and interruption handling without changing these CV rules.
 - [Shared types](../../contracts/types.ts): draft `PoseFrame` and `AssessmentResult` contracts.
 - [Session API scaffold](../../apps/api/app/sessions/README.md): local create, read and finish endpoints with in-memory storage.
 - [Session controller](../../apps/client/src/features/session/live-session.ts): lifecycle, timing, pending summaries and retry handling.

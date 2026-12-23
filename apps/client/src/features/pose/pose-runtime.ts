@@ -60,6 +60,8 @@ export class PoseRuntime {
       try {
         this.worker.postMessage({ ...message, id }, transfer);
       } catch (error) {
+        // A failed transfer leaves ownership with this thread.
+        (message.bitmap as ImageBitmap | undefined)?.close();
         this.fail(
           error instanceof Error ? error : new Error('Could not send frame to pose worker'),
         );

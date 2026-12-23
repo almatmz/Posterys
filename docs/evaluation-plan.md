@@ -353,7 +353,7 @@ npm run test:desktop
 Remove-Item Env:POSTERYS_SMOKE_API
 ```
 
-This run used Python 3.12.14 in `.tools/pa2/api-venv` because the old local environment referenced a removed interpreter. To reproduce that workaround from the root, set `$env:UV_PROJECT_ENVIRONMENT = Join-Path (Get-Location) '.tools/pa2/api-venv'`, then `uv sync --project apps/api --python 3.12 --locked`; retain the variable in terminals using that environment. No lockfile/runtime changes were made.
+This run used an isolated Python 3.12.14 environment with the committed API dependencies. Reproduce the setup using the [shared installation instructions](../README.md#first-time-setup); virtual environments are generated locally rather than copied between machines. No lockfile/runtime changes were made.
 
 The run emitted Starlette/httpx deprecation and pytest cache-permission warnings; assertions passed. Pending acceptance remains visible in [AT-01–AT-18](requirements.md#8-acceptance-test-traceability): physical camera/OS notifications, independent clean setup, offline/storage inspection, performance/endurance, held-out evaluation and connected image visibility/measurements. No numerical accuracy or clinical benefit has been measured.
 

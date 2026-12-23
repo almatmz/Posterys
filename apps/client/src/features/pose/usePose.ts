@@ -24,6 +24,10 @@ export function usePose(
     let animation = 0;
     let lastVideoTime = -1;
     let lastInference = -Infinity;
+    let failed = false;
+    let readyAt = 0;
+    let lastMediaTime = -1;
+    let lastMediaProgress = 0;
     let runtime: PoseRuntime;
     try {
       runtime = new PoseRuntime();
@@ -38,6 +42,8 @@ export function usePose(
     }
     setState({ phase: 'loading', frame: null, error: null });
     const fail = (error: unknown) => {
+      if (failed) return;
+      failed = true;
       if (!cancelled)
         setState({
           phase: 'error',
@@ -58,13 +64,17 @@ export function usePose(
         view,
         mode as 'camera' | 'sample',
       );
-      if (!cancelled) setState({ phase: 'running', frame, error: null });
+      if (!cancelled && !failed) {
+        setState({ phase: 'running', frame, error: null });
+      }
     }
     async function tick(now: number) {
-      if (cancelled) return;
+      if (cancelled || failed) return;
       const video = source as HTMLVideoElement;
       if (
         video.readyState >= 2 &&
+        video.videoWidth > 0 &&
+        video.videoHeight > 0 &&
         video.currentTime !== lastVideoTime &&
         now - lastInference >= 1000 / 12
       ) {
@@ -84,6 +94,7 @@ export function usePose(
       try {
         await runtime.init();
         if (cancelled) return;
+        readyAt = performance.now();
         if (mode === 'sample') {
           await (source as HTMLImageElement).decode();
           if (!cancelled) await infer();
@@ -94,8 +105,34 @@ export function usePose(
         fail(error);
       }
     })();
+    const freshness =
+      mode === 'camera'
+        ? setInterval(() => {
+            if (cancelled || failed || !readyAt) return;
+            const now = performance.now();
+            const video = source as HTMLVideoElement;
+            if (video.readyState >= 2 && video.currentTime !== lastMediaTime) {
+              lastMediaTime = video.currentTime;
+              lastMediaProgress = now;
+            }
+            if (now - (lastMediaProgress || readyAt) > 5_000) {
+              fail(
+                new Error(
+                  'Camera frames stopped arriving. Stop the camera, check the device and try again.',
+                ),
+              );
+              return;
+            }
+            setState((current) =>
+              current.frame && now - current.frame.timestampMs > 1_000
+                ? { ...current, frame: null }
+                : current,
+            );
+          }, 250)
+        : undefined;
     return () => {
       cancelled = true;
+      clearInterval(freshness);
       cancelAnimationFrame(animation);
       runtime.dispose();
     };

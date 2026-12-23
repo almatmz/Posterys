@@ -1,32 +1,30 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { AssessmentResult, View } from '../../../../contracts/types';
+import type { AssessmentResult } from '../../../../contracts/types';
 import { useCamera } from '../features/camera/useCamera';
 import { CameraPreview } from '../features/camera/CameraPreview';
+import { CameraSelector } from '../features/camera/CameraSelector';
 import { PoseOverlay } from '../features/pose/PoseOverlay';
 import { usePose } from '../features/pose/usePose';
 import { useAssessment } from '../features/assessment/useAssessment';
+import { compareMeasurements } from '../features/assessment/measurement-comparison';
 import { useSessionController } from '../features/session/SessionProvider';
 import { SessionPanel } from '../features/session/SessionPanel';
 
-function assessmentMessage(source: 'camera' | 'sample', result: AssessmentResult | null): string {
-  if (source === 'sample') return 'Start the live camera for posture assessment.';
-  if (!result) return 'Calibrate first; then live frames can be compared with your reference.';
-  if (result.state === 'WITHIN_REFERENCE') {
-    return 'The current measurements are within the initial experimental thresholds.';
-  }
-  if (result.state === 'DEVIATION') {
-    return 'This is an approximate posture signal, not a medical assessment.';
-  }
-
-  switch (result.reasons[0]) {
+function feedback(result: AssessmentResult | null) {
+  if (result?.state === 'WITHIN_REFERENCE') return 'Within the reference range';
+  switch (result?.reasons[0]) {
+    case 'SHOULDER_ANGLE_EXCEEDED':
+      return 'Your shoulder angle changed from your reference.';
+    case 'HEAD_HORIZONTAL_OFFSET_EXCEEDED':
+      return 'Your head shifted sideways from your reference.';
+    case 'HEAD_VERTICAL_GAP_EXCEEDED':
+      return 'Your head-to-shoulder position changed from your reference.';
     case 'POSE_NOT_DETECTED':
       return 'Keep your face and both shoulders in view.';
     case 'REQUIRED_MEASUREMENTS_MISSING':
       return 'Improve lighting and keep your face and both shoulders visible.';
-    case 'FRONT_VIEW_REQUIRED':
-      return 'Select Front view to see the current assessment.';
     default:
-      return 'Calibrate first; then live frames can be compared with your reference.';
+      return 'Calibrate your starting position to begin comparison.';
   }
 }
 
@@ -37,8 +35,8 @@ export function CameraPage() {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [sampleVersion, setSampleVersion] = useState(0);
-  const [view, setView] = useState<View>('front');
   const [playbackError, setPlaybackError] = useState<string | null>(null);
+  const [capturedAt, setCapturedAt] = useState<string | null>(null);
   const onPlaybackError = useCallback(
     (message: string) => {
       setPlaybackError(message);
@@ -49,30 +47,33 @@ export function CameraPage() {
   const mode =
     source === 'sample'
       ? 'sample'
-      : camera.status === 'streaming' && !playbackError
+      : camera.status === 'streaming' && !camera.interrupted && !playbackError
         ? 'camera'
         : 'idle';
-  const pose = usePose(source === 'sample' ? image : video, mode, view);
+  const pose = usePose(source === 'sample' ? image : video, mode, 'front');
   const assessment = useAssessment(
-    mode === 'camera' && pose.phase === 'running' && pose.frame?.view === view ? pose.frame : null,
+    mode === 'camera' && pose.phase === 'running' ? pose.frame : null,
   );
   const { resetCalibration } = assessment;
   useEffect(() => {
-    const synchronizeCamera = () => {
-      const { status } = camera.service.getSnapshot();
+    let previousEvent: ReturnType<typeof camera.service.getSnapshot>['lastEvent'] = null;
+    const synchronize = () => {
+      const { status, lastEvent } = camera.service.getSnapshot();
+      // Device-list and interruption updates must not create/resume API sessions.
+      if (lastEvent === previousEvent) return;
+      previousEvent = lastEvent;
       if (status === 'streaming') {
         const activity = session.getSnapshot().activity;
         if (activity !== 'running' && activity !== 'paused') resetCalibration();
         void session.start();
-      } else if (status === 'paused') {
-        session.pause();
-      } else if (status === 'idle' || status === 'error') {
+      } else if (status === 'paused') session.pause();
+      else if (status === 'idle' || status === 'error') {
         void session.stop();
         resetCalibration();
       }
     };
-    const unsubscribe = camera.service.subscribe(synchronizeCamera);
-    synchronizeCamera();
+    const unsubscribe = camera.service.subscribe(synchronize);
+    synchronize();
     return () => {
       unsubscribe();
       void session.stop();
@@ -81,30 +82,71 @@ export function CameraPage() {
   useEffect(() => {
     session.observe(assessment.result);
   }, [session, assessment.result]);
+  useEffect(() => {
+    setCapturedAt(assessment.reference ? new Date().toISOString() : null);
+  }, [assessment.reference]);
   const active = camera.status === 'streaming' || camera.status === 'paused';
   const hasMedia = active || source === 'sample';
-  const canCalibrate =
-    source === 'camera' &&
-    camera.status === 'streaming' &&
-    pose.phase === 'running' &&
-    view === 'front';
+  const canCalibrate = mode === 'camera' && pose.phase === 'running' && !!pose.frame;
   const error = camera.error?.message || playbackError || pose.error;
-  const status =
+  const currentResult =
+    mode === 'camera' && pose.phase === 'running' && pose.frame ? assessment.result : null;
+  const measurements = compareMeasurements(currentResult, assessment.reference);
+  const poseStatus =
     camera.status === 'paused'
       ? 'Paused'
-      : pose.phase === 'loading'
-        ? 'Loading pose model'
-        : pose.phase === 'error'
-          ? 'Pose unavailable'
-          : pose.frame?.status === 'detected'
-            ? 'Pose detected'
-            : pose.frame?.status === 'no_pose'
-              ? 'NO DATA'
-              : camera.status === 'requesting'
-                ? 'Waiting for permission'
-                : camera.status === 'streaming'
-                  ? 'Camera active'
-                  : 'Ready when you are';
+      : camera.interrupted
+        ? 'Camera interrupted'
+        : pose.phase === 'loading'
+          ? 'Loading pose model'
+          : pose.phase === 'error'
+            ? 'Pose unavailable'
+            : pose.frame?.status === 'detected'
+              ? 'Pose detected'
+              : pose.phase === 'running'
+                ? 'NO DATA'
+                : camera.status === 'requesting'
+                  ? 'Waiting for permission'
+                  : camera.status === 'streaming'
+                    ? 'Camera active'
+                    : 'Camera off';
+  const headline = error
+    ? 'UNAVAILABLE'
+    : camera.status === 'paused'
+      ? 'PAUSED'
+      : camera.interrupted
+        ? 'CAMERA INTERRUPTED'
+        : source === 'sample'
+          ? 'SAMPLE PREVIEW'
+          : camera.status === 'requesting'
+            ? 'ALLOW CAMERA ACCESS'
+            : !active
+              ? 'CAMERA OFF'
+              : assessment.isCalibrating
+                ? 'CALIBRATING'
+                : currentResult?.state === 'WITHIN_REFERENCE'
+                  ? 'GOOD POSTURE'
+                  : currentResult?.state === 'DEVIATION'
+                    ? 'POSTURE CHANGED'
+                    : assessment.reference
+                      ? 'NO DATA'
+                      : 'REFERENCE NEEDED';
+  const tone =
+    headline === 'GOOD POSTURE' ? 'good' : headline === 'POSTURE CHANGED' ? 'deviation' : 'neutral';
+  const explanation =
+    camera.status === 'paused'
+      ? 'Resume to continue with the same reference.'
+      : camera.interrupted
+        ? 'Waiting for camera input. Stop or restart if the interruption continues.'
+        : source === 'sample'
+          ? 'Landmark preview only. Start the camera to calibrate.'
+          : !active
+            ? 'Start your camera when you are ready.'
+            : pose.phase === 'loading'
+              ? 'Preparing local pose detection…'
+              : assessment.isCalibrating
+                ? 'Hold your usual position. Keep your face and shoulders visible.'
+                : feedback(currentResult);
   function start() {
     setSource('camera');
     setPlaybackError(null);
@@ -119,31 +161,19 @@ export function CameraPage() {
     camera.service.stop();
     setPlaybackError(null);
     setSource('sample');
-    setSampleVersion((value) => value + 1);
+    setSampleVersion((n) => n + 1);
   }
+  function restart() {
+    stop();
+    start();
+  }
+
   return (
-    <div className="camera-page">
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">YOUR LOCAL WORKSPACE</p>
-          <h1>
-            Camera lab<span>.</span>
-          </h1>
-          <p>Find your frame. Explore the landmarks. Keep your video local.</p>
-        </div>
-        <span className="local-badge">
-          <span className="status-dot" /> ON-DEVICE PROCESSING
-        </span>
-      </div>
+    <section className="monitor-page">
+      <h1 className="sr-only">Monitor</h1>
       <div className="camera-layout">
         <section className="camera-panel" aria-label="Camera workspace">
           <div className="preview-stage">
-            <div className="stage-top">
-              <span>{source === 'sample' ? 'SAMPLE IMAGE' : 'LOCAL CAMERA'}</span>
-              <span className={active ? 'live-indicator' : ''}>
-                {source === 'sample' ? 'STILL' : camera.status.toUpperCase()}
-              </span>
-            </div>
             <CameraPreview
               stream={camera.stream}
               video={video}
@@ -168,61 +198,145 @@ export function CameraPage() {
             <PoseOverlay frame={pose.frame} mirrored={source === 'camera'} />
             {!hasMedia && (
               <div className="preview-empty">
-                <div className="camera-glyph" aria-hidden="true">
-                  <svg viewBox="0 0 48 48" fill="none">
-                    <rect
-                      x="6"
-                      y="13"
-                      width="36"
-                      height="27"
-                      rx="7"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    />
-                    <path d="M16 13l3-5h10l3 5" stroke="currentColor" strokeWidth="1.5" />
-                    <circle cx="24" cy="26" r="8" stroke="currentColor" strokeWidth="1.5" />
-                  </svg>
-                </div>
-                <h2>Your camera, your space.</h2>
-                <p>
-                  Start your camera to see a live preview.
-                  <br />
-                  You choose when it starts and stops.
-                </p>
-                <span className="empty-detail">No camera? Try the sample image below.</span>
+                <svg viewBox="0 0 600 650" className="posture-placeholder" aria-hidden="true">
+                  <circle cx="300" cy="220" r="65" />
+                  <path d="M135 650v-90c0-170 40-220 165-220s165 50 165 220v90" />
+                  <circle className="placeholder-point" cx="300" cy="220" r="8" />
+                  <path className="placeholder-line" d="M190 390h220" />
+                  <circle className="placeholder-point" cx="190" cy="390" r="8" />
+                  <circle className="placeholder-point" cx="410" cy="390" r="8" />
+                </svg>
+                <p>Start your camera to begin</p>
               </div>
             )}
+            <span className={`stage-label ${tone}`}>{headline}</span>
             {camera.status === 'paused' && (
               <div className="pause-overlay">
                 <strong>Camera paused</strong>
                 <span>Resume to continue, or Stop to release the device.</span>
               </div>
             )}
-            <div className="stage-bottom">
-              <span>
-                <span className="status-dot" /> {status}
-              </span>
-              <span>
-                {pose.frame
-                  ? `${pose.frame.imageSize.width} × ${pose.frame.imageSize.height}`
-                  : 'VIDEO STAYS ON THIS DEVICE'}
-              </span>
-            </div>
+            <p className="stage-privacy">
+              {active
+                ? 'Camera active · frames are processed on this device and not uploaded'
+                : source === 'sample'
+                  ? 'Sample image · processed locally, camera is off'
+                  : 'Camera off · you choose when capture starts'}
+            </p>
           </div>
-          <div className="camera-toolbar">
-            <div className="camera-buttons">
+          <div className="preview-meta">
+            <span data-testid="pose-status" role="status">
+              {poseStatus}
+            </span>
+            <span>
+              <span data-testid="landmark-count">{pose.frame?.landmarks.length ?? '—'}</span>{' '}
+              landmarks
+              {pose.frame
+                ? ` · ${pose.frame.imageSize.width} × ${pose.frame.imageSize.height}`
+                : ''}
+            </span>
+            <button className="text-button" type="button" onClick={sample}>
+              Try sample image
+            </button>
+          </div>
+          {error && (
+            <div className="notice error-message" role="alert">
+              <strong>Camera or pose processing needs attention.</strong>
+              <p>{error}</p>
               <button
-                className="button primary"
-                onClick={start}
-                disabled={camera.status === 'requesting' || camera.status === 'streaming'}
+                className="button secondary small"
+                onClick={source === 'sample' ? sample : restart}
               >
-                {camera.status === 'paused'
-                  ? 'Resume camera'
-                  : camera.status === 'requesting'
-                    ? 'Requesting access…'
-                    : 'Start camera'}
-                <span aria-hidden="true">↗</span>
+                {source === 'sample' ? 'Retry sample' : 'Retry camera'}
               </button>
+            </div>
+          )}
+          {camera.interrupted && !error && (
+            <div className="notice quality-notice" role="status">
+              Camera input was interrupted. Waiting for it to return.{' '}
+              <button className="text-button" onClick={restart}>
+                Restart camera
+              </button>
+            </div>
+          )}
+        </section>
+        <aside className="camera-sidebar">
+          <section className={`card status-card ${tone}`} aria-label="Posture assessment">
+            <h2 className="eyebrow">Status</h2>
+            <p className="status-title" aria-live="polite" data-testid="assessment-state">
+              {headline}
+            </p>
+            <p>{explanation}</p>
+          </section>
+          <section className="card">
+            <h2 className="eyebrow">Measurements vs reference</h2>
+            <dl className="measurement-list">
+              {measurements.map((item) => (
+                <div key={item.key}>
+                  <dt>{item.label}</dt>
+                  <dd data-testid={`measurement-${item.key}`}>
+                    {item.delta === null
+                      ? '—'
+                      : `${item.delta > 0 ? '+' : ''}${item.delta.toFixed(item.unit ? 1 : 2)}${item.unit}`}{' '}
+                    <span className="measurement-limit">
+                      (limit {item.limit}
+                      {item.unit})
+                    </span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="field-help">
+              Changes from your reference. Head offsets use shoulder widths; limits are
+              experimental.
+            </p>
+          </section>
+          <section className="card reference-card">
+            <h2 className="eyebrow">Reference</h2>
+            <p className="field-help">
+              {capturedAt
+                ? `User-selected · captured ${new Date(capturedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
+                : 'No reference captured yet.'}
+            </p>
+            <button
+              className="button secondary"
+              disabled={!canCalibrate && !assessment.isCalibrating}
+              onClick={() => {
+                session.clearAssessment();
+                if (assessment.isCalibrating) assessment.resetCalibration();
+                else assessment.startCalibration();
+              }}
+            >
+              {assessment.isCalibrating
+                ? 'Cancel calibration'
+                : assessment.reference
+                  ? 'Renew reference'
+                  : 'Calibrate'}
+            </button>
+            <p className="field-help" role="status">
+              {assessment.calibration.status === 'collecting'
+                ? `Calibrating: ${assessment.calibration.validSamples} / ${assessment.calibrationConfig.minimumSamples} stable frames, ${(assessment.calibration.elapsedMs / 1000).toFixed(1)} / ${assessment.calibrationConfig.minimumDurationMs / 1000} sec.`
+                : assessment.calibration.status === 'ready'
+                  ? `Reference ready (${assessment.calibration.validSamples} frames).`
+                  : 'Start the camera, then calibrate your usual position.'}
+            </p>
+            <p className="field-help">
+              GOOD POSTURE means within your selected reference range, not a medical assessment.
+            </p>
+          </section>
+          <div className="monitor-controls">
+            <button
+              className="button primary"
+              onClick={start}
+              disabled={camera.status === 'requesting' || camera.status === 'streaming'}
+            >
+              {camera.status === 'paused'
+                ? 'Resume camera'
+                : camera.status === 'requesting'
+                  ? 'Requesting access…'
+                  : 'Start camera'}
+            </button>
+            {camera.status !== 'paused' && (
               <button
                 className="button secondary"
                 onClick={() => camera.service.pause()}
@@ -230,166 +344,29 @@ export function CameraPage() {
               >
                 Pause
               </button>
-              <button
-                className="button secondary"
-                onClick={stop}
-                disabled={!hasMedia && camera.status !== 'requesting' && !error}
-              >
-                Stop
-              </button>
-            </div>
-            <button className="text-button" onClick={sample}>
-              Try sample image <span aria-hidden="true">↗</span>
+            )}
+            <button
+              className="button danger"
+              onClick={stop}
+              disabled={!hasMedia && camera.status !== 'requesting' && !error}
+            >
+              Stop
             </button>
           </div>
-          {error && (
-            <div className="error-message" role="alert">
-              <strong>Something needs attention.</strong>
-              <span>{error}</span>
-            </div>
-          )}
-          {pose.frame?.status === 'no_pose' && (
-            <div className="info-message" role="status">
-              NO DATA — no person was detected. Improve lighting and keep your body in view.
-            </div>
-          )}
-        </section>
-        <aside className="camera-sidebar">
-          <SessionPanel />
-          <section className="sidebar-card">
-            <p className="eyebrow">FRAME SETUP</p>
-            <h2>A clear starting point.</h2>
-            <label className="field-label" htmlFor="view">
-              Assessment view
-            </label>
-            <select
-              id="view"
-              value={view}
-              onChange={(event) => setView(event.target.value as View)}
-            >
-              <option value="front">Front view</option>
-              <option value="side">Side view</option>
-            </select>
+          <section className="card camera-options">
+            <CameraSelector camera={camera} />
             <p className="field-help">
-              Calibration and measurements currently support the front view. Side-view analysis is
-              not implemented yet.
-            </p>
-            <ol className="setup-steps">
-              <li>
-                <span>01</span>
-                <div>
-                  <strong>Find good light</strong>
-                  <p>Face a light source and avoid a bright background.</p>
-                </div>
-              </li>
-              <li>
-                <span>02</span>
-                <div>
-                  <strong>Leave some room</strong>
-                  <p>Keep your body visible and the camera steady.</p>
-                </div>
-              </li>
-              <li>
-                <span>03</span>
-                <div>
-                  <strong>Make it yours</strong>
-                  <p>Camera preview is mirrored. The sample is shown as provided.</p>
-                </div>
-              </li>
-            </ol>
-          </section>
-          <section className="sidebar-card" aria-label="Posture assessment">
-            <p className="eyebrow">LIVE ASSESSMENT</p>
-            <h2>Compare with your starting point.</h2>
-            <p className="field-help">
-              Sit in your usual position and keep your face and shoulders visible while the camera
-              collects a short reference.
-            </p>
-            <div className="camera-buttons assessment-buttons">
-              <button
-                className="button primary"
-                onClick={() => {
-                  session.clearAssessment();
-                  if (assessment.isCalibrating) assessment.resetCalibration();
-                  else assessment.startCalibration();
-                }}
-                disabled={!canCalibrate && !assessment.isCalibrating}
-              >
-                {assessment.isCalibrating
-                  ? 'Cancel calibration'
-                  : assessment.reference
-                    ? 'Calibrate again'
-                    : 'Calibrate'}
-              </button>
-            </div>
-            <p className="assessment-status" role="status">
-              {assessment.calibration.status === 'collecting'
-                ? `Calibrating: ${assessment.calibration.validSamples} / ${assessment.calibrationConfig.minimumSamples} stable frames, ${(
-                    assessment.calibration.elapsedMs / 1000
-                  ).toFixed(
-                    1,
-                  )} / ${(assessment.calibrationConfig.minimumDurationMs / 1000).toFixed(0)} sec.`
-                : assessment.calibration.status === 'ready'
-                  ? `Reference ready (${assessment.calibration.validSamples} frames).`
-                  : source === 'sample'
-                    ? 'Start the live camera to calibrate.'
-                    : view !== 'front'
-                      ? 'Select Front view to calibrate.'
-                      : 'Start the camera, then calibrate your usual position.'}
-            </p>
-            <div className="assessment-result" aria-live="polite">
-              <strong>
-                {assessment.result?.state === 'WITHIN_REFERENCE'
-                  ? 'Within your reference'
-                  : assessment.result?.state === 'DEVIATION'
-                    ? 'Change from your reference detected'
-                    : 'No assessment yet'}
-              </strong>
-              <span>{assessmentMessage(source, assessment.result)}</span>
-            </div>
-          </section>
-          <section className="runtime-card" aria-label="Pose runtime status">
-            <div className="runtime-heading">
-              <span className="eyebrow">POSE RUNTIME</span>
-              <span className="runtime-symbol">⌁</span>
-            </div>
-            <h2>
-              Landmarks,
-              <br />
-              before conclusions.
-            </h2>
-            <dl>
-              <div>
-                <dt>Model</dt>
-                <dd>MediaPipe Pose Lite</dd>
-              </div>
-              <div>
-                <dt>Runtime</dt>
-                <dd>Web Worker · CPU</dd>
-              </div>
-              <div>
-                <dt>Landmarks</dt>
-                <dd data-testid="landmark-count">{pose.frame?.landmarks.length ?? '—'}</dd>
-              </div>
-              <div>
-                <dt>Frame scheduling</dt>
-                <dd>Up to 12 fps</dd>
-              </div>
-            </dl>
-            <p role="status" data-testid="pose-status">
-              {status}
-            </p>
-            <p className="runtime-footnote">
-              The score is an experimental comparison with your own reference, not a diagnosis.
+              Front-view seated monitoring. Keep your face and both shoulders visible.
             </p>
           </section>
         </aside>
       </div>
-      <details className="contract-details">
+      <SessionPanel />
+      <details className="diagnostics">
         <summary>Integration details</summary>
         <p>
-          Draft contract v0.1.0 · Live frames are not sent to the API. Coordinates describe the
-          original, unmirrored image.
+          PoseFrame v0.1.0-draft · coordinates use the original unmirrored image. Live frames are
+          not sent to the API.
         </p>
         <pre>
           {JSON.stringify(
@@ -398,9 +375,6 @@ export function CameraPage() {
               pose: pose.frame
                 ? {
                     timestampMs: pose.frame.timestampMs,
-                    view: pose.frame.view,
-                    source: pose.frame.source,
-                    status: pose.frame.status,
                     imageSize: pose.frame.imageSize,
                     landmarkCount: pose.frame.landmarks.length,
                     pipeline: pose.frame.pipeline,
@@ -412,6 +386,6 @@ export function CameraPage() {
           )}
         </pre>
       </details>
-    </div>
+    </section>
   );
 }

@@ -17,6 +17,19 @@ afterEach(() => {
 });
 
 describe('pose lifecycle', () => {
+  it('closes a bitmap when transfer fails before the worker takes ownership', async () => {
+    vi.stubGlobal('Worker', FakeWorker);
+    const runtime = new PoseRuntime();
+    FakeWorker.latest.postMessage.mockImplementation(() => {
+      throw new Error('Transfer failed');
+    });
+    const close = vi.fn();
+    await expect(
+      runtime.detect({ close } as unknown as ImageBitmap, 100, 'front', 'camera'),
+    ).rejects.toThrow('Transfer failed');
+    expect(close).toHaveBeenCalledOnce();
+    expect(FakeWorker.latest.terminate).toHaveBeenCalledOnce();
+  });
   it('rejects in-flight inference when the camera page is closed', async () => {
     vi.stubGlobal('Worker', FakeWorker);
     const runtime = new PoseRuntime();

@@ -16,6 +16,5 @@ The following are condensed English translations of requests from the developmen
 | Cancel stale uploads, reject late responses and add a timeout and file-change test.                                                                                                 | Upload lifecycle and browser/unit checks                                                              |
 | Draft PA1 document                                                                                                                                                                  | Charter, research synthesis,and task/contribution record                                              |
 | Make targeted PA2 updates, consolidate extra files                                                                                                                                  | Original structure/prose retained; scope/status corrections and compact PA2 sections; `.puml`diagrams |
-| Finalise PA2 ; verify domestic tests.                                                                                                                                               | source-based Standards check, pilot preparation, UX consolidation and verification evidence           |
 
 [Implementation evidence](pa1/task-board.md) · [Shared research and references](pa1/shared-research.md)

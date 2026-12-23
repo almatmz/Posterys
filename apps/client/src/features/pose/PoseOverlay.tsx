@@ -51,8 +51,8 @@ export function PoseOverlay({ frame, mirrored }: { frame: PoseFrame | null; mirr
     canvas.width = frame.imageSize.width;
     canvas.height = frame.imageSize.height;
     const visible = (i: number) => frame.landmarks[i]?.visibility >= 0.5;
-    context.strokeStyle = '#bbf77c';
-    context.fillStyle = '#e5ffcb';
+    context.strokeStyle = '#57e5d1';
+    context.fillStyle = '#57e5d1';
     context.lineWidth = Math.max(2, canvas.width / 350);
     for (const [a, b] of connections) {
       if (!visible(a) || !visible(b)) continue;

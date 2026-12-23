@@ -30,6 +30,8 @@ The session UI currently creates `seated` sessions only. `full_body` is accepted
 
 Camera states are `idle`, `requesting`, `streaming`, `paused`, `error`. Pause disables video tracks and terminates pose processing, but keeps the camera stream allocated. Stop releases every track. A permission prompt cannot be dismissed programmatically; if it resolves after Stop or navigation, its stream is immediately released. A new Start supersedes older pending requests.
 
+POST-18 device selection, enumeration and temporary-interruption flags are client state only; the wire formats above are unchanged. Switching devices requires Stop and a new Start/reference. A muted track retains the existing session/reference but supplies no usable observation until input returns. Ended or removed active devices end the session; no fallback device is opened automatically. See the [POST-18 handoff and checks](../docs/web-desktop-scaffold.md#post-18-camera-integration-and-interface).
+
 ## Pose adapter input and output
 
 Worker input: a transferred `ImageBitmap`, increasing `timestampMs`, source (`camera` or `sample`), and view (`front` or `side`). The bitmap is released after detection. Only one frame is processed at once; camera processing is capped at 12 fps and skips intermediate frames.
@@ -48,7 +50,7 @@ Worker output: a `poseFrame` with original `imageSize`, capture state, detection
 
 Zhanel's analyzer accepts landmarks, image size, view, reference and settings. It returns `WITHIN_REFERENCE`, `DEVIATION` or `NO_DATA`, measurements and reason codes. Diana and Zhanel must agree the quality/coverage rules before that gate is connected. Unknown measurements use `available: false` and `value: null`; zero is a real measurement, not a missing value.
 
-`fixtures/assessment-no-data.json` is explicitly an unconnected-analyzer example. Camera lab now shows experimental front-view comparison after calibration. The sample does not represent a medical assessment.
+`fixtures/assessment-no-data.json` is explicitly an unconnected-analyzer example. Monitor shows experimental front-view comparison after calibration. The sample does not represent a medical assessment.
 
 ## HTTP implemented now
 
