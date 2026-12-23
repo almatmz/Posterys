@@ -1,6 +1,6 @@
 # Architecture diagrams
 
-Current course views and locally generated SVG/PNG exports are in [pa2/README.md](pa2/README.md). The original sources and exports below remain unchanged as earlier-stage design evidence.
+The implementation views, editable PlantUML sources and matching PNG exports are indexed in [pa2/README.md](pa2/README.md). These views originated in PA2 and also document the application. Read the [current architecture overview](../docs/architecture-draft.md#architecture-at-a-glance) first for deployment boundaries and implemented/planned status.
 
 The original PlantUML sources and PNG exports in this directory are preserved from the previous research/design stage. They describe planned system scope, not a completed integrated product.
 
@@ -8,4 +8,4 @@ The original PlantUML sources and PNG exports in this directory are preserved fr
 - [Use cases source](use_case_diagram.puml)
 - [Draft component source](component_diagram.puml)
 
-The current POST-15 implementation is described in [ADR 0001](../docs/adr/0001-web-desktop-scaffold.md). Existing source diagrams, exported images and filenames have not been replaced or moved.
+The current runtime choices and processing/storage boundaries are recorded in [ADR 0001](../docs/adr/0001-web-desktop-scaffold.md), [ADR 0002](../docs/adr/0002-local-live-consented-media.md) and [ADR 0003](../docs/adr/0003-session-lifecycle-memory.md). The original proposal's database, account, server-CV and tray boxes do not establish that those components are implemented. Existing diagram sources, exports and filenames are preserved.

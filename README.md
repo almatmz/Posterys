@@ -26,7 +26,7 @@ legacy/
 README.md
 ```
 
-The client and API are separate applications. The API is one server organized into feature modules. Live inference/calibration run in the client; the API receives session summaries and explicitly submitted images. See the [architecture description](docs/architecture-draft.md#8-current-course-implementation-and-design-rationale).
+The client and API are separate applications. The API is a modular monolith: one FastAPI application containing session and media modules. Live inference/calibration run in the client; the API receives session summaries and explicitly submitted images. See the [architecture overview](docs/architecture-draft.md#architecture-at-a-glance).
 
 ## Run the current application
 
@@ -80,7 +80,7 @@ On later launches, repeat only the start commands. The API is needed for session
 
 1. On **Monitor**, Start camera, allow access and Calibrate with your face and shoulders visible. Pause/Resume retain the reference; Stop releases the camera and clears it. Stop before changing devices and collect a new reference afterward. **Try sample image** demonstrates landmark detection, not a correct posture or a live reference.
 2. On **Photo / video**, select one JPEG/PNG, choose its view, consent and Analyze image. **Results** shows actual image-quality checks; posture measurements remain unavailable.
-3. **Results ? Sessions** shows the latest in-memory summary. Reloading the client or restarting the API does not provide durable history. Pending uploads are cancelled on departure; completed image results remain available during navigation in the same app run.
+3. **Results → Sessions** shows the latest in-memory summary. Reloading the client or restarting the API does not provide durable history. Pending uploads are cancelled on departure; completed image results remain available during navigation in the same app run.
 
 See the [complete run instructions and troubleshooting](docs/web-desktop-scaffold.md) for environment configuration, building Desktop and camera/runtime limitations.
 

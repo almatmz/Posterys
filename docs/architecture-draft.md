@@ -1,161 +1,139 @@
 # Posterys — Architecture Description
 
-> **Product architecture and course implementation.** The original structure and diagrams are retained. The December technical concept updates the processing boundary: all live inference is local; only selected media goes to the API. Section 8 maps the bounded course MVP to code and current views.
+**Version:** 0.4
 
-**Version:** 0.3
-**Date:** 20 December 2026 (updated from the 19 October baseline)
-**Status:** Product architecture with the current implementation mapped in section 8
+**Updated:** 24 December 2026
+
+**Status:** Current implementation, with planned extensions explicitly separated.
+
+## Architecture at a glance
+
+Posterys uses a client-server architecture: a shared Web/Desktop client with local computer vision and a single FastAPI backend organized into feature modules. The backend is a small modular monolith: `sessions` and `media` are registered in the same application and deployed together. A client Web Worker is a local processing context, not a server microservice.
+
+```mermaid
+flowchart LR
+  subgraph Device[Client device - browser or Electron renderer]
+    Camera[Camera service] --> Worker[Local MediaPipe worker]
+    Worker --> Client[React client - calibration and feedback]
+  end
+  Client -->|HTTP - aggregate session requests or consented selected image| API[One FastAPI application - sessions and media]
+  API --> Memory[Process-memory session records]
+```
+
+The image-quality checks run inside the FastAPI media module. The diagram shows application/process boundaries, not every internal call. No live camera frames or per-frame landmarks are uploaded.
+
+One backend deployment fits the current responsibilities: session and image-request modules share API configuration and error handling; live inference already runs on the device. There is no current requirement for independently deployed session/media servers. Keep their responsibilities and contracts separate inside the application; consider a separate processing worker if measured image/video workload later requires independent capacity. This rationale follows the processing requirements, not the academic submission format or development deadline.
 
 ## 1. Scope and implementation status
 
-The proposed system combines shared web/desktop interfaces, local live posture processing and server processing of explicitly submitted media.
+The current application provides camera selection and lifecycle controls, local MediaPipe inference, explicit front-view reference calibration, reference-relative feedback, session synchronization, and JPEG/PNG upload with image-quality results. Web and Electron use the same React code. Windows is the native target checked by automated Desktop smoke tests; physical-camera/platform acceptance and native macOS validation remain separate work.
 
-Desktop targets are Windows and macOS.
+The API stores sessions and retry keys in process memory. It has no database, authentication, saved history or connected server posture model. Image responses intentionally return `NO_DATA`, unavailable posture measurements and `NOT_EVALUATED` server person visibility. The Settings/Sessions layouts expose planned controls as unavailable rather than simulating completed features.
 
-The earlier standalone Python/OpenCV/MediaPipe prototype remains available. The current shared React/Electron client provides camera controls, local MediaPipe inference, reference-relative seated feedback and session/image API integration.
-
-FastAPI currently provides process-memory sessions and JPEG/PNG quality responses. Connected server pose measurements and active-desktop reminders remain pending; database storage, hidden/tray monitoring and PDF are outside the course MVP.
-
-React, Electron, FastAPI and local MediaPipe Tasks Vision are implemented choices. PostgreSQL and the broader services below remain product proposals; Windows is the native course acceptance target and macOS validation is deferred. The active POST-21/22/23/24/25 plan includes jobs/video sampling, persistent history and agreed desktop/privacy work. These are planned extensions, not implemented components; the minimum course diagrams do not cancel their tracker scope.
+The [legacy Python prototype](../legacy/python-prototype/README.md) is a separate reference implementation with its own dependencies. It is not embedded into the React/Electron runtime. Broader image metrics, media jobs, durable history, reminders, desktop release/privacy work and reports remain in the [team plan](project-plan.md#8-ten-week-project-plan); their presence in the plan does not imply implementation.
 
 ## 2. Architecture views
 
-The three original October views remain design history; their server-live arrows are superseded by the local-live boundary. Current course views are mapped in section 8.
+Use the [implementation view index](../diagrams/pa2/README.md) for context, components, deployment, camera state, live/image sequences and data contracts. It links each PlantUML source to its PNG export and code responsibilities. The `pa2` directory identifies where those views originated; the files also document the application.
 
-- [System Context](../diagrams/system_context_diagram.puml): users, external camera/OS and the overall system boundary.
-- [Use Cases](../diagrams/use_case_diagram.puml): planned user scenarios and desktop-only background operation.
-- [Component Diagram](../diagrams/component_diagram.puml): client, backend and storage responsibilities.
+The original October diagrams are retained as earlier product proposals:
 
-Component arrows represent calls/dependencies. Returned results are omitted. The arrows do not show a chronological sequence of every camera frame.
+- [System Context](../diagrams/system_context_diagram.puml).
+- [Use Cases](../diagrams/use_case_diagram.puml).
+- [Draft Component Diagram](../diagrams/component_diagram.puml).
+
+Their PostgreSQL, account, tray and full-body server components are proposed scope. In particular, any earlier server-live interpretation is superseded by the local-live boundary in [ADR 0002](adr/0002-local-live-consented-media.md). Component arrows show dependencies; sequence views show scenarios.
 
 ## 3. Component responsibilities
 
-| Component               | Responsibility                                                                                                                                                                          |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Shared User Interface   | React screens for camera controls, feedback, media selection and results; history and broader settings remain planned.                                                                  |
-| Camera and Media Access | Permissions, camera lifecycle and selected files. Coordinates capture ownership between foreground and background modes.                                                                |
-| Local Posture Engine    | Local live landmark inference, quality checks, reference capture and reference-relative measurements/feedback. The TypeScript client is separate from the earlier Python demonstration. |
-| Desktop Agent           | Proposed Electron tray/menu-bar operation, periodic local checks and native reminders. Desktop only.                                                                                    |
-| HTTP API                | FastAPI boundary for explicit media requests and session summaries; accounts, synchronisation, saved results and reports remain planned. Validates requests and enforces limits.        |
-| Full-body CV Pipeline   | Selected-model inference, landmark quality checks and view-appropriate measurements. Returns results, unavailable metrics and explanations.                                             |
-| Application Services    | Accounts, consent settings, saved sessions, statistics, preventive information, PDF generation and deletion.                                                                            |
-| PostgreSQL              | Proposed persistent storage for accounts, settings and consented structured measurements.                                                                                               |
+| Implemented area       | Location                                                 | Responsibility                                                                                            |
+| ---------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Shared UI              | `apps/client/src/pages/`, `App.tsx`                      | Monitor, upload, results, latest-session and settings layouts; explicit loading/error/unavailable states. |
+| Camera access          | `apps/client/src/features/camera/`                       | Permission, device selection, capture ownership, Pause/Resume/Stop and interrupted/ended streams.         |
+| Local CV               | `apps/client/src/features/pose/`, `features/assessment/` | Local worker inference, geometry, stable reference, freshness and reference-relative feedback.            |
+| Client API controllers | `apps/client/src/features/session/`, `features/media/`   | Session requests/counters/retries and consented-image request identity, cancellation and timeout.         |
+| Desktop shell          | `apps/client/electron/main.cjs`                          | Shared renderer, application lifecycle, secure local scheme and video-only permission handling.           |
+| FastAPI sessions       | `apps/api/app/sessions/`                                 | Validated create/read/finish routes, idempotency/conflicts and process-memory records.                    |
+| FastAPI media          | `apps/api/app/media/`                                    | Consented JPEG/PNG validation and image-quality heuristics; no connected pose measurements.               |
+| Integration formats    | `contracts/`, `fixtures/`                                | Draft schemas/types, OpenAPI snapshot and test/integration examples.                                      |
 
-The camera and operating system are external dependencies.
-
-Camera permission and native-notification availability depend on the platform and user settings.
+`apps/api/app/main.py` assembles the backend modules and common CORS/error handling. UI code and local CV do not require the legacy Python runtime. The camera and OS permissions are external dependencies, not repository services.
 
 ## 4. Main data flows
 
 ### 4.1 Seated foreground monitoring
 
-1. The user starts monitoring and grants camera access.
-2. Camera and Media Access supplies frames to the Local Posture Engine.
-3. The engine checks required landmarks and establishes a stable reference.
-4. Supported head/shoulder measurements are compared with the reference.
-5. The interface displays setup, within-reference, deviation or insufficient-data feedback.
-6. Stopping ends processing and releases camera access.
+1. Start requests the selected camera. Denial produces a recoverable message and no session.
+2. Successful capture starts a local session/controller and an asynchronous API create request. Local inference remains usable when the API is offline.
+3. Unmirrored frames enter the MediaPipe worker; it returns original dimensions and landmarks. Preview and overlay are mirrored together for display.
+4. Explicit calibration collects stable face/shoulder observations for a median reference. Fresh frames are compared with that user-selected reference.
+5. The UI shows `GOOD POSTURE` with "Within the reference range", deviation, calibration or unavailable input. The status does not establish that the chosen reference is healthy.
+6. Pause disables video tracks and inference while retaining allocation, session and reference. Resume continues them. Stop, navigation, sample switching or an ended capture releases the stream, clears the reference and freezes a finish summary for the original session.
 
-Camera frames remain local.
-
-Optional consented measurement synchronisation uses the API.
-
-Local desktop monitoring does not require a remote account or an available server after installation with required assets.
-
-The reference is user-selected. Frontal 2D observations do not directly measure muscle strain or establish spinal diagnoses.
+Camera results expire after 1,000 ms. Temporary mute clears usable feedback while retaining the session/reference. Five seconds without video-time progress after model initialization stops the worker with a recoverable error; Stop remains available. Selecting a different device requires Stop and a new calibration. Aggregate counters distinguish assessed, unknown and paused time; no raw live frames/landmarks are sent to the API.
 
 ### 4.2 Desktop background monitoring
 
-The user explicitly enables background mode.
+**Planned.** The current foreground monitor runs while its screen is mounted; leaving it releases capture. Background sampling, active-desktop notifications, tray/hidden-window operation and their settings require their planned implementations and platform tests. The existing Electron shell alone does not supply those features.
 
-The Desktop Agent requests checks from the same Local Posture Engine at interval N while the main window is hidden.
-
-Valid sustained deviations may produce native reminders according to configured duration and repeat limits.
-
-Invalid tracking does not trigger posture reminders.
-
-This hidden/tray workflow is deferred. In the current foreground client, Pause disables tracks/inference but retains allocation, session and reference; Stop releases tracks and resets reference. Capture ownership must be coordinated before background modes are added.
-
-The web version provides foreground monitoring. Browser background monitoring is outside this proposal.
+A future reminder controller must use valid sustained deviations, duration/cooldown settings and explicit user controls. Unknown input, Pause, mute and Stop must suppress reminders. Capture ownership must be coordinated with foreground monitoring. These are design constraints, not completed behaviour.
 
 ### 4.3 Full-body assessment
 
-1. For live assessment, the client explains the view/framing and runs inference locally; Stop ends local capture/inference. Full-body live is deferred in the course.
-2. For selected media, the interface explains server processing and obtains explicit consent plus Submit.
-3. The API validates the file and invokes the media CV pipeline; the current JPEG/PNG endpoint returns quality only.
-4. The planned connected pipeline returns supported measurements, landmarks, quality warnings and explanations.
-5. With future storage consent, structured results may be passed to Application Services; persistent storage and video remain deferred.
+The implemented media slice is a JPEG/PNG quality flow:
 
-Media limits must be enforced server-side.
+1. File selection displays the image and local landmark preview without uploading it.
+2. Analyze image requires explicit processing consent and sends a multipart file/view request.
+3. FastAPI enforces byte/type/signature/decoding/pixel limits and computes quality metrics.
+4. Results displays the quality response and explicit unavailable posture values. Completed results remain in client memory during navigation; file/view/consent changes invalidate them and pending navigation cancels the request.
 
-Unsupported or inadequately visible measurements remain unavailable.
-
-Raw media are temporary processing inputs under a documented cleanup policy. Indefinite raw-media storage is outside this design.
+Connected server person visibility, body measurements, MP4/jobs and full-body live remain planned. Future full-body live inference follows the same local-processing boundary. File cancellation cannot undo server work already received or completed.
 
 ### 4.4 History, statistics and reports
 
-An authenticated user requests their own saved sessions through the API.
+**Planned durable workflow.** The current Sessions view shows only the latest client-session summary; API records live in memory. It is not a saved-history service.
 
-Application Services verifies ownership and reads PostgreSQL.
-
-Statistics separate assessed time from unknown time.
-
-PDF output uses the same values and definitions as the interface.
-
-Deletion follows the same ownership checks.
-
-Revoking future storage consent prevents subsequent session saves. Existing records remain available for explicit deletion.
+Persistent history, user identity/ownership, consented storage, deletion, statistics and PDF need explicit data models, APIs and tests. PostgreSQL is an earlier proposal, not a running dependency. Persistence work must define recovery and compatibility for the existing session counters and retry semantics.
 
 ## 5. Data handling and failure behaviour
 
-| Data / condition         | Intended handling                                                                                                              |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| All live camera frames   | Local processing memory; no automatic server upload or raw-media recording.                                                    |
-| Selected uploaded media  | Explicit server request; close handles after processing/errors. Client cancellation does not retract already received bytes.   |
-| Measurements and history | Persistent storage/synchronisation under corresponding user controls. Include timestamps, view, quality and pipeline version.  |
-| Accounts and settings    | Protected remote records; credentials/secrets excluded from public source and application logs.                                |
-| Invalid tracking         | NO DATA/unavailable measurements; no stale valid assessment or posture reminder.                                               |
-| Camera unavailable       | Explain the state and preserve usable exit/stop controls.                                                                      |
-| Server unavailable       | Show a selected-media/session error; local live monitoring remains independent. Future remote history has the same separation. |
+| Data / condition          | Implemented handling or current limit                                                                                                               |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Live frames and landmarks | Client processing memory; no live-frame upload or recording. Prepared model/WASM assets load locally.                                               |
+| Consented selected image  | API upload validation and quality check. Upload handles close after success/errors; framework temporary spooling may occur before route processing. |
+| Client media result       | In-memory file/result and managed preview URL; pending changes cancel/invalidate old requests. No durable result store.                             |
+| Session records           | One API process-memory store; restart loses sessions and idempotency keys. Client pending summaries survive navigation, not reload/exit.            |
+| Missing/stale tracking    | Clear valid feedback and count unknown time; unavailable measurements are null rather than false zeroes.                                            |
+| Camera/runtime failure    | Clear feedback, show recovery/Stop controls and release ended captures. Runtime failure can leave capture allocated until Stop.                     |
+| API failure               | Visible session/upload error and explicit retry; local camera processing remains usable.                                                            |
 
-Access control, HTTPS deployment, cleanup and privacy behaviour require implementation and testing.
-
-The diagram does not establish that these requirements have passed validation.
+The server currently has no authentication or durable multi-user store. Loopback development CORS is explicit. Public hosting, ownership/access control, storage/cleanup and native-platform guarantees require separate implementation and verification; they are not established by the diagrams.
 
 ## 6. Requirement traceability
 
-| Requirements | Responsible architecture area                                         |
-| ------------ | --------------------------------------------------------------------- |
-| FR-01–FR-04  | Shared UI, Camera and Media Access, Local Posture Engine.             |
-| FR-05, FR-06 | Desktop Agent, Local Posture Engine, OS integration.                  |
-| FR-07–FR-09  | Shared UI and local CV for live; HTTP API/media CV for uploads.       |
-| FR-10–FR-13  | HTTP API, Application Services, PostgreSQL.                           |
-| FR-14, FR-15 | Capture/consent controls, HTTP API, Application Services, PostgreSQL. |
+| Requirements | Architecture area and status                                                                                            |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| FR-01–FR-04  | Shared UI, camera and local CV: implemented reference/capture slice, with physical and accuracy evaluation pending.     |
+| FR-05, FR-06 | Desktop/background/reminder requirements: Electron shell exists; background/reminder controllers remain planned.        |
+| FR-07–FR-09  | Local live boundary and consented-media API: JPEG/PNG quality slice implemented; full-body metrics/jobs remain planned. |
+| FR-10–FR-13  | Durable history/statistics/reporting and related application services: planned.                                         |
+| FR-14, FR-15 | Explicit transmission consent is implemented; persistent storage/ownership/deletion controls remain planned.            |
 
-Detailed acceptance criteria:
-
-- [Requirements](requirements.md)
-
-Platform, reliability, performance, privacy and reporting checks:
-
-- [Evaluation plan](evaluation-plan.md)
+Use the [requirements and acceptance cases](requirements.md#8-acceptance-test-traceability) for detailed coverage and the [evaluation plan](evaluation-plan.md) for recorded results and remaining physical/performance work. A component's existence does not prove that every associated requirement is complete.
 
 ## 7. Open architectural decisions
 
-- Remaining server image-pose integration and deferred full-body model coverage; the local Tasks Vision/Pose Lite runtime is selected.
-- Supported landmarks, assessment views and measurement definitions.
-- Review of draft API contracts and future durable-storage schema; current sessions are process-memory only.
-- Media limits and temporary-file cleanup policy.
-- Desktop packaging and native permissions/notifications on Windows and macOS.
-- Background scheduling, inference/UI isolation and measured hardware requirements.
+- Connect reviewed server image-pose/measurement and shared frame-quality rules without changing the no-live-upload boundary.
+- Evaluate detector coverage, geometry thresholds and model/device performance using the agreed test conditions.
+- Define durable storage, ownership/deletion and recovery before adding history; preserve or explicitly version existing contracts.
+- Define video/job resource limits and cleanup before media-processing extensions.
+- Implement notification/settings and capture ownership, then validate native permissions, packaging and target platforms.
 
-Resolve these through technology comparison and integration experiments.
-
-Update related requirements, diagrams and evaluation cases together.
+The module split permits these increments without requiring a service per feature. Deployment changes should follow measured workload or an independent deployment need. Update affected requirements, contracts, diagrams and acceptance evidence together.
 
 ## 8. Current course implementation and design rationale
 
-The [confirmed charter](pa1/charter.md) bounds its ten-week subset. The proposed separate web/desktop/packages layout is adapted to the existing shared `apps/client/` and `apps/api/`; no directory migration is needed. Proposed seconds-based `/api/v1` session fields do not replace the implemented millisecond `/sessions` contract. Calibration uses a median reference; the current TypeScript analyser is unsmoothed. EMA is a future comparison candidate.
+The implementation uses the shared `apps/client/` and `apps/api/` layout. The earlier standalone prototype is isolated in `legacy/python-prototype/`. The [charter](pa1/charter.md) and [team plan](project-plan.md#8-ten-week-project-plan) describe delivery priorities; they do not make planned components part of the running application. Proposed seconds-based `/api/v1` session fields do not replace the implemented millisecond `/sessions` contract. Calibration uses a median reference; the current TypeScript analyser is unsmoothed. EMA is a future comparison candidate.
 
 Users need consent, clear quality states and Stop; Almat's client/runtime concerns are lifecycle and permissions; Zhanel's geometry/session concerns are units and reference consistency; Diana's media/quality concerns are rejection and availability. The assessor needs traceable, reproducible evidence. The views below address these concerns.
 
@@ -172,15 +150,14 @@ Users need consent, clear quality states and Stop; Almat's client/runtime concer
 | FastAPI sessions: `apps/api/app/sessions/`            | Create/read/finish requests validated by Pydantic                                                                   | Process-memory SessionSummary; idempotency/conflict behaviour, no authentication or durable store |
 | FastAPI media: `apps/api/app/media/`                  | Consented JPEG/PNG; byte, signature, decoding and pixel validation                                                  | Image quality and structured reasons; server pose/measurement module is still planned             |
 | Electron main: `apps/client/electron/main.cjs`        | App lifecycle, custom secure scheme and video-only permission                                                       | Sandboxed/context-isolated renderer; notification-only bridge is planned, no current preload      |
-| Active-desktop reminders, planned                     | Fresh sustained deviation plus settings and lifecycle                                                               | OS notification after T with cooldown C; mute/pause/Stop/unknown suppress it                      |
 
-`contracts/types.ts`, `contracts/posterys.schema.json` and `fixtures/` define the draft wire formats. `poseFrame.imageSize` is the unmirrored source size. Normalised x/y are multiplied by width/height before angles/ratios; z and model-estimated world coordinates do not establish calibrated clinical distances. Missing values are null with `available: false`. Capture timestamps use performance.now(); session start/end timestamps are UTC.
+`features/` paths in the table are relative to `apps/client/src/`. `contracts/types.ts`, `contracts/posterys.schema.json` and `fixtures/` define the draft wire formats. Python/Pydantic models are maintained in the API modules; contract/fixture checks help keep the representations aligned. `poseFrame.imageSize` is the unmirrored source size. Normalised x/y are multiplied by width/height before angles/ratios; z and model-estimated world coordinates do not establish calibrated clinical distances. Missing values are null with `available: false`. Capture timestamps use performance.now(); session start/end timestamps are UTC.
 
 Implemented routes are `GET /health`, `POST /sessions`, `GET /sessions/{id}`, `POST /sessions/{id}/finish`, and `POST /api/v1/assessments/images`. Errors use top-level `code`, `message`, `details`. Current session durations are milliseconds, not the technical concept's future seconds fields. OpenAPI is served at `/openapi.json`; interactive docs are `/docs` while the API runs.
 
 ### Views and implementation links
 
-Each view is an editable PlantUML source with PNG exports. The [diagram index](../diagrams/pa2/README.md) explains the elements and export guidance.
+Each detailed view is an editable PlantUML source with a matching PNG export. These describe logical components and scenario boundaries; each component box is not a separately deployed service. The [diagram index](../diagrams/pa2/README.md) explains the elements and export guidance.
 
 | View                                                          | Purpose / model kind                                                | Requirement and implementation link                       |
 | ------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------- |
@@ -197,14 +174,15 @@ The domain view is a data-contract model, not an ER schema. No database is requi
 
 ### Local and API processing boundary
 
-| Input | Where processing happens | Current output / transmission |
-| --- | --- | --- |
-| Live camera or supplied sample | Local client worker with prepared MediaPipe/WASM assets | Landmarks and reference-relative analysis stay on-device; no live frames or per-frame landmarks go to the session API. |
-| Selected-image preview | Local client worker | Person-visibility preview only; choosing a file does not submit it. |
+| Input                           | Where processing happens                                       | Current output / transmission                                                                                                                                                             |
+| ------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Live camera                     | Local pose worker and client assessment module                 | Landmarks, calibration and comparison stay on-device; no live frames or per-frame landmarks go to the session API.                                                                        |
+| Supplied sample image           | Local client worker with prepared MediaPipe/WASM assets        | Landmark demonstration only; the sample does not establish a live reference or a correct posture.                                                                                         |
+| Selected-image preview          | Local client worker                                            | Person-visibility preview only; choosing a file does not submit it.                                                                                                                       |
 | Consented JPEG/PNG after Submit | FastAPI service; loopback `127.0.0.1:8000` in the course setup | Receives the selected file, validates it and calculates image quality. Posture is NO_DATA and server person visibility is NOT_EVALUATED until the planned image-pose module is connected. |
-| Session create/finish | Local FastAPI service | Receives settings and aggregate counters; records are process-memory only. |
+| Session create/finish           | Local FastAPI service                                          | Create receives mode, pipeline identity and request key; finish receives aggregate counters. Records and retry keys are process-memory only.                                              |
 
-The [supervisor feedback and response](pa2/README.md#supervisor-feedback-and-response) support the local-live approach and request this image clarification. Public hosting and pilot collection are separate later decisions. The [original UX mockups](ux/README.md) guide the later visual alignment; the current PoC does not claim to match them yet.
+The [supervisor feedback and response](pa2/README.md#supervisor-feedback-and-response) support the local-live approach and request this image clarification. Public hosting and pilot collection are separate later decisions. The [original UX mockups](ux/README.md) now guide the layouts of Monitor, Photo / video, Results, Sessions and Settings. The client exposes only implemented behaviour; broader-product controls remain disabled. See the [POST-18 integration and checks](web-desktop-scaffold.md#post-18-camera-integration-and-interface).
 
 ### Decisions and limitations
 
