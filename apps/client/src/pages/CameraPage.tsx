@@ -145,7 +145,7 @@ export function CameraPage() {
             : pose.phase === 'loading'
               ? 'Preparing local pose detection…'
               : assessment.isCalibrating
-                ? 'Hold your usual position. Keep your face and shoulders visible.'
+                ? 'Hold still with your face and shoulders visible.'
                 : feedback(currentResult);
   function start() {
     setSource('camera');
@@ -217,12 +217,46 @@ export function CameraPage() {
               </div>
             )}
             <p className="stage-privacy">
-              {active
-                ? 'Camera active · frames are processed on this device and not uploaded'
-                : source === 'sample'
-                  ? 'Sample image · processed locally, camera is off'
-                  : 'Camera off · you choose when capture starts'}
+              {camera.status === 'paused'
+                ? 'Camera paused · reference kept on this device'
+                : active
+                  ? 'Camera active · video stays on this device'
+                  : source === 'sample'
+                    ? 'Demo image · camera off, processed locally'
+                    : 'Camera off · start when ready'}
             </p>
+          </div>
+          <div className="camera-toolbar">
+            <CameraSelector camera={camera} />
+            <div className="monitor-controls" aria-label="Camera controls">
+              <button
+                className="button primary"
+                onClick={start}
+                disabled={camera.status === 'requesting' || camera.status === 'streaming'}
+              >
+                {camera.status === 'paused'
+                  ? 'Resume camera'
+                  : camera.status === 'requesting'
+                    ? 'Requesting access…'
+                    : 'Start camera'}
+              </button>
+              {camera.status !== 'paused' && (
+                <button
+                  className="button secondary"
+                  onClick={() => camera.service.pause()}
+                  disabled={camera.status !== 'streaming'}
+                >
+                  Pause
+                </button>
+              )}
+              <button
+                className="button danger"
+                onClick={stop}
+                disabled={!hasMedia && camera.status !== 'requesting' && !error}
+              >
+                Stop
+              </button>
+            </div>
           </div>
           <div className="preview-meta">
             <span data-testid="pose-status" role="status">
@@ -286,78 +320,48 @@ export function CameraPage() {
                 </div>
               ))}
             </dl>
-            <p className="field-help">
-              Changes from your reference. Head offsets use shoulder widths; limits are
-              experimental.
-            </p>
+            <p className="field-help">Head offsets use shoulder widths. Limits are experimental.</p>
           </section>
           <section className="card reference-card">
-            <h2 className="eyebrow">Reference</h2>
-            <p className="field-help">
-              {capturedAt
-                ? `User-selected · captured ${new Date(capturedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
-                : 'No reference captured yet.'}
-            </p>
-            <button
-              className="button secondary"
-              disabled={!canCalibrate && !assessment.isCalibrating}
-              onClick={() => {
-                session.clearAssessment();
-                if (assessment.isCalibrating) assessment.resetCalibration();
-                else assessment.startCalibration();
-              }}
-            >
-              {assessment.isCalibrating
-                ? 'Cancel calibration'
-                : assessment.reference
-                  ? 'Renew reference'
-                  : 'Calibrate'}
-            </button>
+            <div className="reference-heading">
+              <div>
+                <h2 className="eyebrow">Reference</h2>
+                <p className="field-help">
+                  {capturedAt
+                    ? `Captured ${new Date(capturedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
+                    : 'Not calibrated'}
+                </p>
+              </div>
+              <button
+                className="button secondary"
+                disabled={!canCalibrate && !assessment.isCalibrating}
+                onClick={() => {
+                  session.clearAssessment();
+                  if (assessment.isCalibrating) assessment.resetCalibration();
+                  else assessment.startCalibration();
+                }}
+              >
+                {assessment.isCalibrating
+                  ? 'Cancel calibration'
+                  : assessment.reference
+                    ? 'Renew reference'
+                    : 'Calibrate'}
+              </button>
+            </div>
             <p className="field-help" role="status">
               {assessment.calibration.status === 'collecting'
                 ? `Calibrating: ${assessment.calibration.validSamples} / ${assessment.calibrationConfig.minimumSamples} stable frames, ${(assessment.calibration.elapsedMs / 1000).toFixed(1)} / ${assessment.calibrationConfig.minimumDurationMs / 1000} sec.`
                 : assessment.calibration.status === 'ready'
                   ? `Reference ready (${assessment.calibration.validSamples} frames).`
-                  : 'Start the camera, then calibrate your usual position.'}
+                  : 'Start the camera, then hold your position for 3 seconds.'}
             </p>
-            <p className="field-help">
-              GOOD POSTURE means within your selected reference range, not a medical assessment.
-            </p>
-          </section>
-          <div className="monitor-controls">
-            <button
-              className="button primary"
-              onClick={start}
-              disabled={camera.status === 'requesting' || camera.status === 'streaming'}
-            >
-              {camera.status === 'paused'
-                ? 'Resume camera'
-                : camera.status === 'requesting'
-                  ? 'Requesting access…'
-                  : 'Start camera'}
-            </button>
-            {camera.status !== 'paused' && (
-              <button
-                className="button secondary"
-                onClick={() => camera.service.pause()}
-                disabled={camera.status !== 'streaming'}
-              >
-                Pause
-              </button>
-            )}
-            <button
-              className="button danger"
-              onClick={stop}
-              disabled={!hasMedia && camera.status !== 'requesting' && !error}
-            >
-              Stop
-            </button>
-          </div>
-          <section className="card camera-options">
-            <CameraSelector camera={camera} />
-            <p className="field-help">
-              Front-view seated monitoring. Keep your face and both shoulders visible.
-            </p>
+            <details className="help-details">
+              <summary>About calibration</summary>
+              <p>
+                Keep your face and shoulders visible. GOOD POSTURE means within your chosen
+                reference range; it does not establish that the reference is healthy.
+              </p>
+            </details>
           </section>
         </aside>
       </div>

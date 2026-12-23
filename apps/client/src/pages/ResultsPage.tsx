@@ -79,16 +79,13 @@ export function ResultsPage() {
                 </ul>
               )}
             </section>
-            <section className="card">
-              <h2 className="eyebrow">What this means</h2>
+            <details className="card help-details">
+              <summary>About this result</summary>
               <p>
-                The file passed through the image-quality check. This does not establish that the
-                person is fully visible or that their posture has been assessed.
+                This result checks image quality. Person visibility and posture have not been
+                assessed on the server. It is not a diagnosis or a measure of muscle tension.
               </p>
-            </section>
-            <p className="notice privacy-notice">
-              Preliminary feedback only. Not a diagnosis or a measure of muscle tension.
-            </p>
+            </details>
             <div className="result-actions" aria-label="Saved result actions">
               <button className="button primary" disabled title="PDF export is not available yet">
                 Export PDF
@@ -109,8 +106,7 @@ export function ResultsPage() {
               </button>
             </div>
             <p className="field-help">
-              Export and saved-history actions are not available yet. This result is kept only while
-              this app is open.
+              Export and saved history are not available yet. Results stay in memory while open.
             </p>
             <a href="#assessment" className="text-link">
               Choose another image

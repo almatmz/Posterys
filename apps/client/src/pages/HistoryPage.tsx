@@ -45,8 +45,7 @@ export function HistoryPage({ desktop }: { desktop: boolean }) {
             <h2 className="eyebrow">Saved sessions</h2>
             <p>No saved history is available yet.</p>
             <p className="field-help">
-              The current session summary lives in memory. Reloading the app or restarting the API
-              does not provide durable history.
+              Summaries are held in memory, not saved across app or API restarts.
             </p>
             {session.summary && (
               <div className="latest-session">
@@ -84,10 +83,7 @@ export function HistoryPage({ desktop }: { desktop: boolean }) {
           <button className="button primary wide" disabled>
             Export assessment PDF
           </button>
-          <p className="notice privacy-notice">
-            Only valid observations count as assessed time. Unknown and paused time are shown
-            separately.
-          </p>
+          <p className="notice privacy-notice">Assessed time excludes unknown input and pauses.</p>
         </aside>
       </div>
     </section>

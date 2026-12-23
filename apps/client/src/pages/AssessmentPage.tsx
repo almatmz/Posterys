@@ -91,9 +91,7 @@ export function AssessmentPage() {
               <option value="front">Front</option>
               <option value="side">Side</option>
             </select>
-            <span className="field-help">
-              Front-view measurements are planned. Back view is not supported yet.
-            </span>
+            <span className="field-help">Posture measurements are not available yet.</span>
           </section>
           {media.inputError && (
             <p className="notice error-message" role="alert">
@@ -118,21 +116,18 @@ export function AssessmentPage() {
                 <dd>Recommended</dd>
               </div>
             </dl>
-            <p className="field-help">
-              Position the camera to fit your body. Distance is guidance, not a measured quality
-              result.
-            </p>
+            <p className="field-help">Framing guidance, not an automatic quality check.</p>
           </section>
           <p className="notice privacy-notice">
-            <strong>Preview stays on this device.</strong> Only the selected image is sent to the
-            API after consent and submission. Live video is not uploaded.
+            <strong>Preview stays on this device.</strong> The selected image is uploaded only after
+            you consent and submit.
           </p>
           <section className="card">
             <label className="toggle-row disabled-control">
               <input type="checkbox" disabled />
               <span>Save measurements to history</span>
             </label>
-            <p className="field-help">Off. Saved history is not available yet.</p>
+            <p className="field-help">Not available yet.</p>
           </section>
           <section className="card consent-card">
             <label className="consent-row">
@@ -144,7 +139,7 @@ export function AssessmentPage() {
               <span>I agree to send this selected image to the server for processing.</span>
             </label>
             <p className="field-help">
-              The current API checks image quality. Posture measurements are not connected yet.
+              Checks image quality only. Posture analysis is not connected yet.
             </p>
           </section>
           <button

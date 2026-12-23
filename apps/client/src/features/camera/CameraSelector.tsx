@@ -36,8 +36,8 @@ export function CameraSelector({ camera }: { camera: CameraState & { service: Ca
       </div>
       <p className="field-help">
         {locked
-          ? 'Stop the camera before switching. A new camera needs a new reference.'
-          : 'Camera names may appear after you allow access.'}
+          ? 'Stop before switching; calibrate again after.'
+          : 'Camera names appear after permission.'}
       </p>
       {camera.deviceListError && <p className="field-help">{camera.deviceListError}</p>}
     </div>

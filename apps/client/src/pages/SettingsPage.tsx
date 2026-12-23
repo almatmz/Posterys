@@ -29,15 +29,14 @@ export function SettingsPage({ desktop }: { desktop: boolean }) {
           </div>
           <p className="field-help">
             {desktop
-              ? 'Monitoring currently runs in the open Monitor screen. Leaving it releases the camera.'
-              : 'Background monitoring and native reminders are planned for Desktop.'}
+              ? 'Use Monitor for live feedback. Leaving it stops the camera.'
+              : 'Background monitoring is planned for Desktop.'}
           </p>
         </section>
         <section className="card background-settings">
           <h2 className="eyebrow">Background settings</h2>
           <p className="field-help">
-            These controls show the planned Desktop workflow. They do not enable background capture
-            or notifications.
+            Planned controls. Background capture and reminders are not connected yet.
           </p>
           <fieldset disabled>
             <legend className="sr-only">Planned background monitoring settings</legend>
@@ -76,12 +75,14 @@ export function SettingsPage({ desktop }: { desktop: boolean }) {
               <input className="setting-toggle" type="checkbox" aria-label="Mute reminders" />
             </label>
           </fieldset>
-          <p className="notice privacy-notice">
-            For current live monitoring, Pause disables video tracks and inference but retains
-            camera allocation and your reference. Stop releases the camera. Background settings are
-            not active.
-          </p>
-          <a className="text-link" href="#history">
+          <details className="help-details">
+            <summary>How live monitoring works</summary>
+            <p>
+              Pause retains the camera and reference while suspending video and inference. Stop
+              releases the camera. These background settings are not active.
+            </p>
+          </details>
+          <a className="text-link settings-summary-link" href="#history">
             View session summary
           </a>
         </section>

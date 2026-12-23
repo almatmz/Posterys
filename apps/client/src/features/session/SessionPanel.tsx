@@ -59,8 +59,7 @@ export function SessionPanel() {
         </div>
       )}
       <p className="field-help">
-        Only summary counters are sent to the local API. Sessions are kept in memory until it
-        restarts.
+        Video stays local. Session summaries reset when the API restarts.
       </p>
     </section>
   );

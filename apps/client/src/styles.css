@@ -1,5 +1,6 @@
 :root {
   font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 14px;
   color: #1d2924;
   background: #f5f7f5;
   font-synthesis: none;
@@ -62,16 +63,16 @@ dl {
   margin: 0;
 }
 h2 {
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.3;
 }
 h3 {
-  font-size: 21px;
+  font-size: 18px;
   line-height: 1.3;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 p {
-  line-height: 1.55;
+  line-height: 1.45;
 }
 fieldset {
   border: 0;
@@ -115,13 +116,13 @@ fieldset:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 0 32px;
-  min-height: 78px;
+  gap: 20px;
+  padding: 0 max(24px, calc((100% - 1280px) / 2));
+  min-height: 58px;
 }
 .brand {
   color: #1b2822;
-  font-size: 23px;
+  font-size: 20px;
   font-weight: 750;
   text-decoration: none;
   white-space: nowrap;
@@ -133,16 +134,16 @@ fieldset:disabled {
   display: flex;
   align-self: stretch;
   align-items: stretch;
-  gap: 28px;
+  gap: 24px;
 }
 .site-header nav a {
   color: var(--muted);
   text-decoration: none;
   display: flex;
   align-items: center;
-  padding: 20px 0;
+  padding: 16px 0;
   border-bottom: 3px solid transparent;
-  font-size: 17px;
+  font-size: 14px;
   white-space: nowrap;
 }
 .site-header nav a[aria-current='page'] {
@@ -151,8 +152,8 @@ fieldset:disabled {
   font-weight: 650;
 }
 .app-main {
-  width: min(100% - 64px, 1824px);
-  margin: 28px auto;
+  width: min(100% - 48px, 1280px);
+  margin: 18px auto;
   flex: 1;
   outline: none;
 }
@@ -161,7 +162,9 @@ fieldset:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 32px 20px;
+  width: min(100% - 48px, 1280px);
+  margin-inline: auto;
+  padding: 8px 0 14px;
   color: var(--muted);
   font-size: 12px;
 }
@@ -189,43 +192,43 @@ fieldset:disabled {
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 22px;
+  border-radius: 12px;
+  padding: 16px;
   min-width: 0;
 }
 .eyebrow {
   color: var(--muted);
   text-transform: uppercase;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 450;
   letter-spacing: 0.07em;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 .field-label {
   display: block;
   font-weight: 600;
-  font-size: 14px;
-  margin-bottom: 8px;
+  font-size: 12px;
+  margin-bottom: 6px;
 }
 .field-help {
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.55;
-  margin-top: 9px;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-top: 7px;
 }
 .button {
   border: 1px solid transparent;
-  border-radius: 10px;
-  padding: 13px 19px;
+  border-radius: 8px;
+  padding: 10px 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 650;
   text-decoration: none;
   line-height: 1.3;
-  min-height: 46px;
+  min-height: 40px;
   transition: background 0.15s;
 }
 .button.primary {
@@ -265,7 +268,7 @@ fieldset:disabled {
   gap: 10px;
 }
 .button-row {
-  margin-top: 20px;
+  margin-top: 14px;
 }
 .button-row .button {
   flex: 1;
@@ -303,10 +306,10 @@ input[type='checkbox'] {
   flex-shrink: 0;
 }
 .notice {
-  padding: 17px 19px;
-  border-radius: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
   line-height: 1.5;
-  font-size: 14px;
+  font-size: 13px;
 }
 .notice p {
   margin-top: 6px;
@@ -337,8 +340,8 @@ input[type='checkbox'] {
   align-items: baseline;
   gap: 14px;
   border-bottom: 1px solid #e2e7e4;
-  padding: 12px 0;
-  font-size: 15px;
+  padding: 9px 0;
+  font-size: 14px;
 }
 .measurement-list > div:first-child {
   padding-top: 2px;
@@ -362,9 +365,9 @@ input[type='checkbox'] {
 }
 .camera-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr);
-  gap: 26px;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 20px;
+  align-items: start;
 }
 .camera-panel {
   min-width: 0;
@@ -374,10 +377,12 @@ input[type='checkbox'] {
 .preview-stage {
   position: relative;
   background: #1e2e27;
-  border-radius: 18px;
+  border-radius: 12px;
   overflow: hidden;
-  min-height: clamp(470px, 70vh, 880px);
-  flex: 1;
+  width: 100%;
+  aspect-ratio: 16/10;
+  min-height: 250px;
+  max-height: min(48dvh, 440px);
 }
 .camera-media,
 .pose-overlay {
@@ -398,14 +403,14 @@ input[type='checkbox'] {
 }
 .stage-label {
   position: absolute;
-  top: 18px;
-  left: 18px;
+  top: 12px;
+  left: 12px;
   background: white;
   color: #1d2b24;
   border-radius: 7px;
   font-size: 13px;
   font-weight: 750;
-  padding: 11px 15px;
+  padding: 8px 11px;
   z-index: 2;
   max-width: calc(100% - 36px);
 }
@@ -415,10 +420,10 @@ input[type='checkbox'] {
 }
 .stage-privacy {
   position: absolute;
-  bottom: 15px;
-  left: 15px;
-  right: 15px;
-  padding: 10px 13px;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  padding: 8px 10px;
   border-radius: 7px;
   background: #0b1711e8;
   color: white;
@@ -435,8 +440,8 @@ input[type='checkbox'] {
   overflow: hidden;
 }
 .posture-placeholder {
-  width: min(90%, 650px);
-  height: 95%;
+  width: min(75%, 400px);
+  height: 88%;
   fill: #3d5146;
 }
 .posture-placeholder .placeholder-point {
@@ -449,9 +454,9 @@ input[type='checkbox'] {
 }
 .preview-empty > p {
   position: absolute;
-  top: 17%;
+  top: 16%;
   color: #c2d2c9;
-  font-size: 15px;
+  font-size: 14px;
 }
 .pause-overlay {
   position: absolute;
@@ -471,7 +476,7 @@ input[type='checkbox'] {
   font-size: 26px;
 }
 .preview-meta {
-  padding: 13px 2px 0;
+  padding: 8px 2px 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -483,21 +488,21 @@ input[type='checkbox'] {
 .camera-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
 }
 .status-card .eyebrow {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 .status-title {
-  font-size: clamp(22px, 2.1vw, 32px);
+  font-size: 23px;
   font-weight: 750;
   line-height: 1.2;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 .status-card p:not(.status-title) {
   color: var(--muted);
-  font-size: 15px;
+  font-size: 13px;
 }
 .status-card.good .status-title {
   color: var(--primary);
@@ -509,19 +514,41 @@ input[type='checkbox'] {
 .status-title.neutral {
   color: #61736a;
 }
-.reference-card .button {
-  margin-top: 13px;
+.reference-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.reference-heading .eyebrow {
+  margin-bottom: 0;
+}
+.reference-heading .field-help {
+  font-size: 11px;
+}
+.reference-heading .button {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+.camera-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  margin-top: 12px;
+  align-items: start;
+}
+.camera-selector {
+  min-width: 0;
 }
 .monitor-controls {
   display: flex;
-  gap: 9px;
+  gap: 8px;
+  margin-top: 21px;
 }
 .monitor-controls .button {
   flex: 1;
-  padding: 12px 10px;
-}
-.camera-options {
-  padding: 17px 20px;
+  padding: 10px 12px;
+  white-space: nowrap;
 }
 .device-controls {
   display: flex;
@@ -535,8 +562,8 @@ input[type='checkbox'] {
   flex-shrink: 0;
 }
 .session-card {
-  margin-top: 24px;
-  padding: 17px 22px;
+  margin-top: 16px;
+  padding: 12px 16px;
 }
 .session-heading {
   display: flex;
@@ -546,18 +573,19 @@ input[type='checkbox'] {
   flex-wrap: wrap;
 }
 .session-heading h2 {
-  font-size: 16px;
+  font-size: 14px;
 }
 .session-id {
   font-size: 11px;
   color: var(--muted);
   overflow-wrap: anywhere;
+  max-width: 240px;
 }
 .session-counters {
   display: flex;
   gap: 28px;
   flex-wrap: wrap;
-  margin-top: 12px;
+  margin-top: 8px;
 }
 .session-counters > div {
   display: flex;
@@ -581,9 +609,21 @@ input[type='checkbox'] {
   margin-top: 8px;
 }
 .diagnostics {
-  margin-top: 20px;
+  margin-top: 12px;
   color: var(--muted);
   font-size: 12px;
+}
+.help-details {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 10px;
+}
+.help-details summary {
+  width: fit-content;
+  line-height: 1.8;
+}
+.help-details p {
+  margin-top: 8px;
 }
 .diagnostics > p {
   margin-top: 8px;
@@ -600,8 +640,8 @@ input[type='checkbox'] {
 }
 .upload-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(330px, 1fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr);
+  gap: 20px;
 }
 .upload-main,
 .upload-sidebar,
@@ -610,20 +650,20 @@ input[type='checkbox'] {
 .history-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
   min-width: 0;
 }
 .drop-zone {
   border: 2px dashed #8a9d91;
-  border-radius: 18px;
-  padding: 28px;
+  border-radius: 12px;
+  padding: 20px;
   background: white;
-  min-height: min(64vh, 640px);
+  min-height: min(45dvh, 360px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   transition:
     border-color 0.15s,
     background 0.15s;
@@ -634,18 +674,18 @@ input[type='checkbox'] {
 }
 .drop-empty {
   text-align: center;
-  padding: 22px 0;
+  padding: 12px 0;
 }
 .drop-empty h2 {
-  margin-top: 14px;
-  margin-bottom: 12px;
+  margin-top: 10px;
+  margin-bottom: 8px;
 }
 .drop-empty > p {
   color: var(--muted);
 }
 .upload-icon {
-  width: 52px;
-  height: 52px;
+  width: 40px;
+  height: 40px;
   stroke: #71877b;
   stroke-width: 1.4;
 }
@@ -668,6 +708,7 @@ input[type='checkbox'] {
   position: relative;
   width: 100%;
   aspect-ratio: 16/10;
+  max-height: 320px;
   background: #1e2e27;
   border-radius: 10px;
   overflow: hidden;
@@ -712,7 +753,7 @@ input[type='checkbox'] {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 15px;
+  font-size: 14px;
 }
 .toggle-row input {
   appearance: none;
@@ -739,7 +780,7 @@ input[type='checkbox'] {
 .results-tabs {
   display: flex;
   gap: 24px;
-  margin-bottom: 22px;
+  margin-bottom: 16px;
   border-bottom: 1px solid var(--border);
 }
 .results-tabs a {
@@ -755,35 +796,38 @@ input[type='checkbox'] {
   font-weight: 650;
 }
 .empty-state {
-  min-height: 55vh;
+  min-height: min(40dvh, 320px);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
   text-align: center;
-  gap: 18px;
+  gap: 12px;
 }
 .empty-state p {
   color: var(--muted);
   max-width: 460px;
 }
 .empty-symbol {
-  font-size: 50px;
+  font-size: 38px;
   color: var(--primary);
 }
 .results-layout {
   display: grid;
   grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-  gap: 28px;
+  gap: 20px;
+  align-items: start;
 }
 .result-preview {
   min-width: 0;
 }
 .result-image-stage {
   position: relative;
+  width: 100%;
   aspect-ratio: 3/4;
+  max-height: min(62dvh, 520px);
   background: #1e2e27;
-  border-radius: 18px;
+  border-radius: 12px;
   overflow: hidden;
 }
 .result-image-stage img {
@@ -796,36 +840,39 @@ input[type='checkbox'] {
 .results-sidebar .diagnostics {
   margin-top: 0;
 }
+.results-sidebar .help-details {
+  margin-top: 0;
+}
 .result-actions .button {
   min-width: 100px;
 }
 .settings-layout {
   display: grid;
   grid-template-columns: minmax(280px, 0.7fr) minmax(0, 1.3fr);
-  gap: 28px;
+  gap: 20px;
   align-items: start;
 }
 .desktop-summary h2 {
   margin-bottom: 8px;
 }
 .desktop-summary .status-title {
-  font-size: 22px;
-  margin: 22px 0;
+  font-size: 20px;
+  margin: 16px 0;
 }
 .background-settings {
-  min-height: 520px;
+  min-height: 0;
 }
 .background-settings > .field-help {
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 .setting-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  padding: 19px 0;
+  padding: 12px 0;
   border-bottom: 1px solid #e0e6e2;
-  font-size: 16px;
+  font-size: 14px;
 }
 .setting-row input[type='number'] {
   width: 72px;
@@ -859,20 +906,24 @@ input[type='checkbox'] {
   white-space: nowrap;
 }
 .background-settings .notice {
-  margin: 24px 0;
+  margin: 16px 0;
+}
+.settings-summary-link {
+  display: inline-block;
+  margin-top: 16px;
 }
 .history-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
-  gap: 28px;
+  gap: 20px;
 }
 .session-duration {
   color: var(--muted);
-  font-size: 24px;
-  margin-bottom: 16px;
+  font-size: 20px;
+  margin-bottom: 12px;
 }
 .time-bar {
-  height: 32px;
+  height: 24px;
   border-radius: 8px;
   overflow: hidden;
   background: #e5ebe7;
@@ -883,7 +934,7 @@ input[type='checkbox'] {
   height: 100%;
 }
 .history-main .measurement-list {
-  margin-top: 18px;
+  margin-top: 12px;
 }
 .latest-session {
   border-top: 1px solid var(--border);
@@ -896,36 +947,13 @@ input[type='checkbox'] {
   margin-top: 6px;
   color: var(--muted);
 }
-@media (min-width: 1550px) {
-  .site-header {
-    min-height: 92px;
-    padding-inline: 48px;
+@media (max-width: 1100px) {
+  .camera-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
-  .brand {
-    font-size: 27px;
-  }
-  .site-header nav a {
-    font-size: 21px;
-  }
-  .site-header nav {
-    gap: 38px;
-  }
-  .app-main {
-    width: min(100% - 96px, 1824px);
-    margin-top: 34px;
-  }
-  .card {
-    padding: 26px;
-  }
-  .camera-layout {
-    gap: 32px;
-  }
-  .measurement-list > div {
-    font-size: 17px;
-    padding-block: 15px;
-  }
-  .stage-label {
-    font-size: 16px;
+  .monitor-controls {
+    margin-top: 0;
   }
 }
 @media (max-width: 1000px) {
@@ -933,7 +961,7 @@ input[type='checkbox'] {
     padding-inline: 22px;
   }
   .brand {
-    font-size: 21px;
+    font-size: 20px;
   }
   .site-header nav {
     gap: 20px;
@@ -943,14 +971,14 @@ input[type='checkbox'] {
   }
   .app-main {
     width: calc(100% - 44px);
-    margin-block: 22px;
+    margin-block: 16px;
   }
   .camera-layout {
-    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-columns: minmax(0, 1fr) 310px;
     gap: 18px;
   }
   .card {
-    padding: 18px;
+    padding: 16px;
   }
   .measurement-list > div {
     font-size: 13px;
@@ -973,10 +1001,10 @@ input[type='checkbox'] {
 }
 @media (max-width: 740px) {
   .site-header {
-    padding: 16px 16px 0;
+    padding: 12px 16px 0;
     flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
+    gap: 4px;
   }
   .site-header nav {
     align-self: stretch;
@@ -985,11 +1013,11 @@ input[type='checkbox'] {
   }
   .site-header nav a {
     font-size: 14px;
-    padding: 13px 0;
+    padding: 12px 0;
   }
   .app-main {
     width: calc(100% - 32px);
-    margin-block: 18px;
+    margin-block: 14px;
   }
   .camera-layout,
   .upload-layout,
@@ -997,26 +1025,22 @@ input[type='checkbox'] {
   .settings-layout,
   .history-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
+    gap: 16px;
   }
   .preview-stage {
-    min-height: clamp(300px, 44vh, 470px);
+    aspect-ratio: 4/3;
+    min-height: 220px;
+    max-height: min(40dvh, 320px);
   }
   .camera-sidebar {
     gap: 12px;
   }
   .monitor-controls {
-    order: -1;
-    position: sticky;
-    top: 8px;
-    z-index: 5;
-    padding: 6px;
-    margin-inline: -6px;
-    background: #f5f7f5f5;
-    border-radius: 12px;
+    gap: 8px;
   }
   .monitor-controls .button {
     font-size: 13px;
+    min-height: 44px;
   }
   .stage-label {
     top: 12px;
@@ -1035,10 +1059,10 @@ input[type='checkbox'] {
     top: 22%;
   }
   .status-title {
-    font-size: 25px;
+    font-size: 22px;
   }
   .measurement-list > div {
-    font-size: 15px;
+    font-size: 14px;
   }
   .session-card {
     padding: 16px;
@@ -1048,14 +1072,15 @@ input[type='checkbox'] {
     row-gap: 10px;
   }
   .drop-zone {
-    min-height: 390px;
+    min-height: 280px;
+    padding: 16px;
   }
   .drop-empty h2 {
-    font-size: 21px;
+    font-size: 20px;
   }
   .upload-icon {
-    width: 45px;
-    height: 45px;
+    width: 38px;
+    height: 38px;
   }
   .results-layout .result-image-stage {
     aspect-ratio: 4/3;
@@ -1068,7 +1093,7 @@ input[type='checkbox'] {
     gap: 12px;
   }
   .site-footer {
-    padding-inline: 16px;
+    width: calc(100% - 32px);
     align-items: flex-start;
     font-size: 11px;
   }
@@ -1076,7 +1101,15 @@ input[type='checkbox'] {
     max-width: 190px;
   }
   .notice {
-    padding: 15px;
+    padding: 12px;
+  }
+  .button,
+  .button.small {
+    min-height: 44px;
+  }
+  select {
+    min-height: 44px;
+    font-size: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
