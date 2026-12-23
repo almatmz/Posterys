@@ -4,7 +4,15 @@ The [current team delivery plan](project-plan.md#8-ten-week-project-plan) follow
 
 ## Current application
 
-[POST-18 camera integration and interface](web-desktop-scaffold.md#post-18-camera-integration-and-interface) documents camera selection/errors, the local frame contract, all five mockup-based screens and the manual acceptance checklist. Historical PA1/PA2 evidence below retains its dated verification status.
+Start with the [project overview and quick start](../README.md#run-the-current-application). The guides below describe the current application; PA1/PA2 sections retain their dated assignment evidence.
+
+| Guide                                                                                                                              | Contents                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [Web/Desktop setup](web-desktop-scaffold.md)                                                                                       | Prerequisites, API/Web/Desktop commands, configuration and automated checks     |
+| [Camera integration and interface](web-desktop-scaffold.md#post-18-camera-integration-and-interface)                               | Device lifecycle, local frame contract, mockup-based screens and manual checks  |
+| [Architecture](architecture-draft.md#8-current-course-implementation-and-design-rationale) and [contracts](../contracts/README.md) | Client/API boundaries, responsibilities and data formats                        |
+| [Live assessment](POST-14/README.md) and [image assessment](POST-16/README.md)                                                     | Calibration/session flow, consent, image-quality checks and current limitations |
+| [Legacy Python prototype](../legacy/python-prototype/README.md)                                                                    | Separate Python 3.10 setup, configuration and prototype tests                   |
 
 ## PA2 requirements and design
 
@@ -43,11 +51,11 @@ The linked report contains the October 2026 predefence material. The current cou
 
 | Material                    | Location                                                | Status                                                                              |
 | --------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Architecture                | [Architecture draft](architecture-draft.md)             | Product structure retained; current client/API mapped in section 8.                    |
-| Requirements                | [Requirements and acceptance criteria](requirements.md) | Original IDs plus course priorities, linked cases and Standards check.                               |
+| Architecture                | [Architecture draft](architecture-draft.md)             | Product structure retained; current client/API mapped in section 8.                 |
+| Requirements                | [Requirements and acceptance criteria](requirements.md) | Original IDs plus course priorities, linked cases and Standards check.              |
 | Functional prototype        | [Prototype description](prorotype-notes.md)             | Describes the earlier local Python webcam application and its limitations.          |
 | Verification and evaluation | [Evaluation plan](evaluation-plan.md)                   | Defines planned checks, metrics, measurement conditions and comparison baseline.    |
-| UX design                   | [Mockups and scenario mapping](ux/README.md)            | Five original designs plus current course scenarios; usability evaluation pending.                |
+| UX design                   | [Mockups and scenario mapping](ux/README.md)            | Five original designs plus current course scenarios; usability evaluation pending.  |
 | POST-16 media assessment    | [Upload and results scaffold](POST-16/README.md)        | Initial JPEG/PNG upload flow, API contract and experimental image-quality baseline. |
 
 ## UX mockups

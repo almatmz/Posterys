@@ -31,5 +31,5 @@ camera startup. These options do not change the experimental assessment threshol
 or establish clinical accuracy. Camera frames remain local and are not recorded.
 
 Install runtime dependencies with `python -m pip install -r requirements.txt` in
-the Python 3.10 environment described in the [main README](../../../README.md#platforms-and-prerequisites). The prototype's
+the Python 3.10 environment described in the [prototype README](../README.md#platforms-and-prerequisites). The prototype's
 `requirements.txt` contains its existing pinned versions.
