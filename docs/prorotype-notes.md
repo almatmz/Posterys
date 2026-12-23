@@ -2,7 +2,7 @@
 
 **Version:** 0.1
 **Date:** 19 October 2026
-**Implementation:** [src/prototype.py](../src/prototype.py)
+**Implementation:** [legacy/python-prototype/src/prototype.py](../legacy/python-prototype/src/prototype.py)
 
 ## 1. Purpose
 
@@ -146,7 +146,7 @@ Clinical effectiveness and recognition accuracy have not been established.
 
 ## 7. Verification evidence
 
-The team supplied Windows output showing nine passing [core tests](../tests/test_prototype.py) using synthetic inputs.
+The team supplied Windows output showing nine passing [core tests](../legacy/python-prototype/tests/test_prototype.py) using synthetic inputs.
 
 Successful Windows operation was also reported.
 

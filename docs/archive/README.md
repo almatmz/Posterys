@@ -1,12 +1,12 @@
 # Previous stage material index
 
-The project continues in the same repository. Earlier files are preserved at their existing paths, rather than moved, so prototype commands and document links remain useful. New application code is in `apps/`.
+The project continues in the same repository. On 24 December 2026, the earlier Python prototype was moved into `legacy/python-prototype/` with its tests, configuration and dependencies. New application code is in `apps/`. Existing documents, diagrams and mockups retain their paths. Commands and links have been updated; dated evidence describes the paths used at the time of each run.
 
 | Preserved material | Location | Interpretation |
 | --- | --- | --- |
-| Python/OpenCV/MediaPipe prototype | `src/prototype.py`, `src/posterys/` | Earlier standalone reference implementation |
-| Prototype tests | `tests/` | Existing synthetic core/configuration checks |
-| Prototype dependencies and settings | `requirements.txt`, `config/` | Python legacy runtime, independent of new client |
+| Python/OpenCV/MediaPipe prototype | `legacy/python-prototype/src/prototype.py`, `legacy/python-prototype/src/posterys/` | Earlier standalone reference implementation |
+| Prototype tests | `legacy/python-prototype/tests/` | Existing synthetic core/configuration checks |
+| Prototype dependencies and settings | `legacy/python-prototype/requirements.txt`, `legacy/python-prototype/config/` | Python legacy runtime, independent of new client |
 | Research, requirements and initial plan | Earlier files in `docs/` | Historical stage and proposed functionality |
 | Architecture diagrams and exports | `diagrams/` | Original PlantUML sources and PNGs; preserved unchanged |
 | Static UX mockups | `docs/ux/` | Design references, not proof of implementation |

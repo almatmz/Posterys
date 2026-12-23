@@ -28,8 +28,8 @@ The earlier Python prototype and current seated analyser compare selected 2D hea
 Related materials:
 
 - [Requirements](requirements.md)
-- [Prototype](../src/prototype.py)
-- [Automated tests](../tests/test_prototype.py)
+- [Prototype](../legacy/python-prototype/src/prototype.py)
+- [Automated tests](../legacy/python-prototype/tests/test_prototype.py)
 
 ## 2. Test conditions
 
@@ -72,13 +72,13 @@ Covered behaviour:
 
 Run from the project root:
 
-    uv run --project apps/api python -m unittest discover -s tests -v
+    uv run --project apps/api python -m unittest discover -s legacy/python-prototype/tests -v
 
 ### macOS command
 
 Run from the project root:
 
-    uv run --project apps/api python -m unittest discover -s tests -v
+    uv run --project apps/api python -m unittest discover -s legacy/python-prototype/tests -v
 
 The macOS command is an instruction, not evidence of an executed macOS test.
 
@@ -340,7 +340,7 @@ From the root:
 
 ```text
 uv run --project apps/api pytest
-uv run --project apps/api python -m unittest discover -s tests -v
+uv run --project apps/api python -m unittest discover -s legacy/python-prototype/tests -v
 ```
 
 For Windows E2E, prestart the documented API and Web terminals; with CI unset Playwright reuses them. The normal prestarted-server run finished with 13 passing cases. A CI-mode attempt passed assertions but needed manual server cleanup on this host; hosted CI uses Linux. Stop the development terminals after testing.
@@ -356,6 +356,8 @@ Remove-Item Env:POSTERYS_SMOKE_API
 This run used an isolated Python 3.12.14 environment with the committed API dependencies. Reproduce the setup using the [shared installation instructions](../README.md#first-time-setup); virtual environments are generated locally rather than copied between machines. No lockfile/runtime changes were made.
 
 The run emitted Starlette/httpx deprecation and pytest cache-permission warnings; assertions passed. Pending acceptance remains visible in [AT-01–AT-18](requirements.md#8-acceptance-test-traceability): physical camera/OS notifications, independent clean setup, offline/storage inspection, performance/endurance, held-out evaluation and connected image visibility/measurements. No numerical accuracy or clinical benefit has been measured.
+
+Repository relocation note, 24 December 2026: the prototype now lives in `legacy/python-prototype/`. Reproduction commands above use its current path; dated command/results records below retain the paths used during those runs.
 
 ### 20 December 2026 regression check
 

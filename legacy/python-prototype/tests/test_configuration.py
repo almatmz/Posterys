@@ -1,7 +1,12 @@
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
+
+PROTOTYPE_ROOT = Path(__file__).resolve().parents[1]
+if str(PROTOTYPE_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROTOTYPE_ROOT))
 
 from src.posterys.configuration import DEFAULT_CONFIG, load_config
 

@@ -56,9 +56,9 @@ Wait for `Uvicorn running on http://127.0.0.1:8000` and leave this terminal runn
 
 In terminal 2, also from the repository root, start **one** client:
 
-| Client | Command | Where it opens |
-| --- | --- | --- |
-| Web | `node scripts/dev.mjs web` | Open `http://127.0.0.1:5173` in a browser. |
+| Client  | Command                        | Where it opens                                |
+| ------- | ------------------------------ | --------------------------------------------- |
+| Web     | `node scripts/dev.mjs web`     | Open `http://127.0.0.1:5173` in a browser.    |
 | Desktop | `node scripts/dev.mjs desktop` | Opens a separate Electron application window. |
 
 Both development modes use port 5173. Close Desktop or stop Web with Ctrl+C before switching. A browser can also open the same URL while Desktop development is running. Keep the API terminal running for either client; stop it with Ctrl+C when finished.
@@ -82,7 +82,7 @@ For Desktop, stop the Web development server first and run `npm run dev:desktop`
 
 ## Previous stage Python prototype and research
 
-The remaining sections describe the earlier Python prototype and research/design stage. They are preserved as historical context; their planned implementation status and feature assignments do not describe the new scaffold. See the current-stage links above for the new runtime and handoffs. Original source, tests, configuration, PlantUML diagrams, image exports and UX mockups remain available at their existing paths.
+The remaining sections describe the earlier Python prototype and research/design stage. They are preserved as historical context; their planned implementation status and feature assignments do not describe the new scaffold. See the current-stage links above for the new runtime and handoffs. The prototype source, tests, configuration and dependencies are now isolated in `legacy/python-prototype/`. PlantUML diagrams, image exports and UX mockups remain at their existing paths.
 
 **Diploma topic:** Development of an Integrated Software System for Primary Comprehensive Body Posture Analysis and Muscle Strain Prevention Based on Computer Vision.
 
@@ -129,7 +129,7 @@ GOOD POSTURE means within the chosen reference thresholds; the prototype does no
 
 ## Technologies
 
-**Current prototype:** Python, MediaPipe Pose 0.10.21, OpenCV, NumPy and standard-library unittest. Dependency versions are recorded in requirements.txt; the prototype uses the legacy mp.solutions.pose API.
+**Current prototype:** Python, MediaPipe Pose 0.10.21, OpenCV, NumPy and standard-library unittest. Dependency versions are recorded in `legacy/python-prototype/requirements.txt`; the prototype uses the legacy mp.solutions.pose API.
 
 **Draft target stack:** React, Electron, local MediaPipe inference for seated monitoring, Python/FastAPI for user-requested full-body analysis, and PostgreSQL. Alternatives and rationale are documented in the technology comparison; this target stack is not yet the implemented integrated product.
 
@@ -156,6 +156,7 @@ cd Posterys
 ### Windows - PowerShell
 
 ```powershell
+cd legacy/python-prototype
 py -3.10 -m venv venv
 .\venv\Scripts\python.exe -m pip install --upgrade pip
 .\venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -167,6 +168,7 @@ py -3.10 -m venv venv
 Install Python 3.10 first, then run:
 
 ```bash
+cd legacy/python-prototype
 python3.10 -m venv venv
 ./venv/bin/python -m pip install --upgrade pip
 ./venv/bin/python -m pip install -r requirements.txt
@@ -179,7 +181,7 @@ Keep the camera fixed, use sufficient light, and include the face and both shoul
 
 ## Testing
 
-Run the core tests from the project root.
+Run the core tests from `legacy/python-prototype/`, using the prototype environment created above. From the repository root, change to that directory first with `cd legacy/python-prototype`.
 
 Windows:
 
@@ -218,7 +220,7 @@ Record the OS, CPU architecture, Python version, camera/setup conditions, expect
 
 ## Source code and configuration
 
-The implemented Python webcam prototype is organised by component:
+The implemented Python webcam prototype is organised by component. The paths below are relative to `legacy/python-prototype/`:
 
 - `src/prototype.py`: compatible launch entry point and command-line options.
 - `src/posterys/app.py`: camera capture, MediaPipe inference and OpenCV display.
@@ -229,6 +231,6 @@ The implemented Python webcam prototype is organised by component:
 - `requirements.txt`: pinned runtime dependencies.
 - `config/prototype.example.json`: runnable configuration example.
 
-The existing launch and test commands remain valid. See
-[configuration instructions](config/README.md) for optional settings. The planned
+Use the updated launch and test commands above. See
+[configuration instructions](legacy/python-prototype/config/README.md) for optional settings. The planned
 web, backend and desktop integration components are not implemented by this change.

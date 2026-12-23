@@ -6,7 +6,7 @@ For the course baseline, see the [local/API processing boundary](architecture-dr
 
 ## Scope and structure
 
-`apps/client/` contains a shared React/TypeScript interface, a camera service, a MediaPipe adapter and an Electron shell. POST-14 now adds local reference comparison and session integration; POST-16 adds an image-upload scaffold. `apps/api/` exposes health, session and media endpoints with generated OpenAPI documentation. `contracts/` and `fixtures/` contain provisional cross-feature formats. The earlier Python prototype, tests, documents and diagrams remain at their original paths; see [the preserved-material index](archive/README.md).
+`apps/client/` contains a shared React/TypeScript interface, a camera service, a MediaPipe adapter and an Electron shell. POST-14 now adds local reference comparison and session integration; POST-16 adds an image-upload scaffold. `apps/api/` exposes health, session and media endpoints with generated OpenAPI documentation. `contracts/` and `fixtures/` contain provisional cross-feature formats. The earlier Python prototype and its tests, configuration and dependencies are in `legacy/python-prototype/`; documents and diagrams retain their paths. See [the preserved-material index](archive/README.md).
 
 ```mermaid
 flowchart LR
@@ -111,7 +111,7 @@ From the repository root:
 
 ```text
 uv run --directory apps/api pytest
-uv run --project apps/api python -m unittest discover -s tests -v
+uv run --project apps/api python -m unittest discover -s legacy/python-prototype/tests -v
 ```
 
 From `apps/client`:

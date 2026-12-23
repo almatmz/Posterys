@@ -2,6 +2,8 @@
 
 Date: 12 December 2026. Implementation: POST-15. Status: implemented proposal, **pending team review**.
 
+Repository organisation update, 24 December 2026: the prototype's `src/`, `tests/`, `config/` and `requirements.txt` now live under `legacy/python-prototype/`. The original decision below records their placement on 12 December. Runtime choices and the local-live processing boundary are unchanged.
+
 ## Context
 
 The existing repository contains a Python/OpenCV prototype and earlier analysis/design materials. The next stage needs a common Web/Desktop shell, reliable local camera lifecycle and a MediaPipe runtime proof of concept. POST-14 owns assessment/session integration. A server must not receive the live camera stream to perform local monitoring.
