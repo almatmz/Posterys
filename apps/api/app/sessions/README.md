@@ -13,3 +13,7 @@ The server assigns the ID and UTC timestamps. The client supplies aggregate coun
 The API is intended for local integration only. Sessions and request keys disappear on restart and are not shared across workers. Authentication, durable storage and ownership remain future work. A delayed creation is completed with the original frozen summary after Stop; retries use the same request key and finish payload. The client retains pending summaries only during the current app run.
 
 The draft wire definitions are in `contracts/types.ts` and `contracts/posterys.schema.json`. Review changes with the team before treating the draft as approved.
+
+## POST-17 settings
+
+`GET /sessions/{sessionId}/settings` returns `{"sensitivity":"normal"}` initially. `PUT` to the same path accepts `low`, `normal` or `high` in the `sensitivity` field. Unknown sessions return 404, invalid payloads 422 and updates after finish 409. Settings are process-local and never include frames.

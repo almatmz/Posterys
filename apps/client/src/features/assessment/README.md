@@ -12,3 +12,7 @@ This is the home for local posture analysis and calibration. Front-view geometry
 Use shared types from `contracts/types.ts`; do not create competing copies of `PoseFrame` or `AssessmentResult`. Input fixtures are in `fixtures/`. Keep live frames and per-frame landmarks on-device; this module must not upload them.
 
 Before coding, agree with Almat on the detector output and with Diana on quality/coverage rules. Keep missing or unreliable measurements as unavailable and return `NO_DATA` when required input is insufficient.
+
+## POST-17 live processing
+
+`smoothing.ts` contains the time-based live filter and sensitivity presets. The original `analyzePosture` remains the unsmoothed baseline. `useAssessment` resets filter history on reference or sensitivity changes and on missing camera input. Session sensitivity synchronization is in `features/session/useSensitivitySync.ts`. See [POST-17](../../../../../docs/POST-17/README.md) for behaviour and verification.
