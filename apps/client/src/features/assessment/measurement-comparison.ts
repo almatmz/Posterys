@@ -1,29 +1,30 @@
 import type { AssessmentResult } from '../../../../../contracts/types';
-import { DEFAULT_ASSESSMENT_THRESHOLDS } from './analyzer';
+import { DEFAULT_ASSESSMENT_THRESHOLDS, type AssessmentThresholds } from './analyzer';
 import type { CalibrationReference } from './calibration';
 import { unorientedAngleDifferenceDeg } from './geometry';
 
 export function compareMeasurements(
   result: AssessmentResult | null,
   reference: CalibrationReference | null,
+  thresholds: AssessmentThresholds = DEFAULT_ASSESSMENT_THRESHOLDS,
 ) {
   const definitions = [
     {
       key: 'shoulderLineAngleDeg' as const,
       label: 'Shoulder angle',
-      limit: DEFAULT_ASSESSMENT_THRESHOLDS.shoulderAngleChangeDeg,
+      limit: thresholds.shoulderAngleChangeDeg,
       unit: '°',
     },
     {
       key: 'headHorizontalOffset' as const,
       label: 'Head offset',
-      limit: DEFAULT_ASSESSMENT_THRESHOLDS.headHorizontalChange,
+      limit: thresholds.headHorizontalChange,
       unit: '',
     },
     {
       key: 'headVerticalGap' as const,
       label: 'Head gap',
-      limit: DEFAULT_ASSESSMENT_THRESHOLDS.headVerticalChange,
+      limit: thresholds.headVerticalChange,
       unit: '',
     },
   ];

@@ -1,5 +1,5 @@
 {
   "mode": "seated",
-  "pipelineVersion": "posterys-reference@0.2.0:mediapipe-pose-landmarker@1.4.0:pose_landmarker_lite/float16/1",
+  "pipelineVersion": "posterys-reference@0.3.0:mediapipe-pose-landmarker@1.4.0:pose_landmarker_lite/float16/1",
   "clientRequestId": "9365f78b-1f87-428a-b0ac-dba61d79d5b8"
 }
