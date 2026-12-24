@@ -1,5 +1,6 @@
 import { useMediaAssessment } from '../features/media/MediaAssessmentProvider';
 import { ImagePreview } from '../features/media/ImagePreview';
+import { describeQualityReason } from '../features/quality/frame-quality';
 
 export function ResultsTabs({ history = false }: { history?: boolean }) {
   return (
@@ -66,16 +67,22 @@ export function ResultsPage() {
               </p>
             </section>
             <section
-              className={`notice ${result.quality.imageStatus === 'USABLE' ? 'privacy-notice' : 'quality-notice'}`}
+              className={`notice ${result.quality.imageStatus === 'USABLE' ? 'privacy-notice' : result.quality.imageStatus === 'UNUSABLE' ? 'quality-blocking-notice' : 'quality-notice'}`}
               aria-label="Image quality"
             >
               <strong>Image quality: {result.quality.imageStatus}</strong>
               <p>Server person-visibility check: {result.quality.personVisibility}</p>
               {result.quality.reasons.length > 0 && (
-                <ul>
-                  {result.quality.reasons.map((reason) => (
-                    <li key={reason}>{reason.replaceAll('_', ' ').toLowerCase()}</li>
-                  ))}
+                <ul className="quality-warning-list">
+                  {result.quality.reasons.map((reason) => {
+                    const detail = describeQualityReason(reason);
+                    return (
+                      <li key={reason}>
+                        <span className="quality-warning-message">{detail.message}</span>{' '}
+                        <span className="quality-warning-hint">{detail.recoveryHint}</span>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </section>

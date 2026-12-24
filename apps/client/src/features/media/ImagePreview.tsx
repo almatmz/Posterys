@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { usePose } from '../pose/usePose';
 import { PoseOverlay } from '../pose/PoseOverlay';
+import { evaluateFrameQuality } from '../quality/frame-quality';
+import { QualityPanel } from '../quality/QualityPanel';
 import { useMediaAssessment } from './MediaAssessmentProvider';
 
 export function ImagePreview({ result = false }: { result?: boolean }) {
@@ -8,6 +10,16 @@ export function ImagePreview({ result = false }: { result?: boolean }) {
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const currentImage = image?.src === media.previewUrl ? image : null;
   const pose = usePose(currentImage, currentImage ? 'sample' : 'idle', media.view);
+  const previewQuality = useMemo(
+    () =>
+      currentImage && pose.frame && pose.phase === 'running'
+        ? evaluateFrameQuality(pose.frame, {
+            mode: 'full_body',
+            lighting: pose.lighting,
+          })
+        : null,
+    [currentImage, pose.frame, pose.lighting, pose.phase],
+  );
   if (!media.previewUrl) return null;
   const visibility = pose.frame?.landmarks.length
     ? Math.round(
@@ -52,6 +64,7 @@ export function ImagePreview({ result = false }: { result?: boolean }) {
                 ? 'No person detected in this image.'
                 : 'Person visibility check is waiting for an image.'}
       </p>
+      {!result && previewQuality && <QualityPanel quality={previewQuality} compact />}
     </>
   );
 }

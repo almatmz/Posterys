@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
-import type { PoseFrame, View } from '../../../../../contracts/types';
+import type { FrameLightingMetrics, PoseFrame, View } from '../../../../../contracts/types';
+import { sampleFrameLighting } from '../quality/lighting-sampler';
 import { PoseRuntime } from './pose-runtime';
 
 interface PoseState {
   phase: 'idle' | 'loading' | 'running' | 'error';
   frame: PoseFrame | null;
+  lighting: FrameLightingMetrics | null;
   error: string | null;
 }
-const idle: PoseState = { phase: 'idle', frame: null, error: null };
+const idle: PoseState = { phase: 'idle', frame: null, lighting: null, error: null };
 
 export function usePose(
   source: HTMLVideoElement | HTMLImageElement | null,
@@ -35,12 +37,13 @@ export function usePose(
       setState({
         phase: 'error',
         frame: null,
+        lighting: null,
         error:
           error instanceof Error ? error.message : 'Web Workers are unavailable in this browser',
       });
       return;
     }
-    setState({ phase: 'loading', frame: null, error: null });
+    setState({ phase: 'loading', frame: null, lighting: null, error: null });
     const fail = (error: unknown) => {
       if (failed) return;
       failed = true;
@@ -48,11 +51,13 @@ export function usePose(
         setState({
           phase: 'error',
           frame: null,
+          lighting: null,
           error: error instanceof Error ? error.message : 'Pose processing failed',
         });
       runtime.dispose();
     };
     async function infer() {
+      const lighting = sampleFrameLighting(source);
       const bitmap = await createImageBitmap(source!);
       if (cancelled) {
         bitmap.close();
@@ -65,7 +70,7 @@ export function usePose(
         mode as 'camera' | 'sample',
       );
       if (!cancelled && !failed) {
-        setState({ phase: 'running', frame, error: null });
+        setState({ phase: 'running', frame, lighting, error: null });
       }
     }
     async function tick(now: number) {
@@ -125,7 +130,7 @@ export function usePose(
             }
             setState((current) =>
               current.frame && now - current.frame.timestampMs > 1_000
-                ? { ...current, frame: null }
+                ? { ...current, frame: null, lighting: null }
                 : current,
             );
           }, 250)
