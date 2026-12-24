@@ -76,3 +76,29 @@ def test_create_without_a_request_id_remains_independent():
         assert first["sessionId"] != second["sessionId"]
         for request_id in ("", "a" * 129, 12):
             assert client.post("/sessions", json={**CREATE, "clientRequestId": request_id}).status_code == 422
+
+
+def test_session_settings_are_validated_and_frozen_after_finish():
+    with TestClient(create_app()) as client:
+        session_id = client.post("/sessions", json=CREATE).json()["sessionId"]
+        url = f"/sessions/{session_id}/settings"
+        assert client.get(url).json() == {"sensitivity": "normal"}
+        assert client.put(url, json={"sensitivity": "high"}).json() == {"sensitivity": "high"}
+        assert client.get(url).json() == {"sensitivity": "high"}
+        assert client.put(url, json={"sensitivity": "invalid"}).status_code == 422
+        assert client.put(url, json={"sensitivity": "low", "frame": "forbidden"}).status_code == 422
+        assert client.get("/sessions/missing/settings").status_code == 404
+        assert client.put("/sessions/missing/settings", json={"sensitivity": "low"}).status_code == 404
+        client.post(f"/sessions/{session_id}/finish", json=FINISH)
+        assert client.put(url, json={"sensitivity": "low"}).status_code == 409
+        assert client.get(url).json() == {"sensitivity": "high"}
+
+
+def test_settings_cors_preflight():
+    with TestClient(create_app()) as client:
+        response = client.options(
+            "/sessions/example/settings",
+            headers={"Origin": "http://127.0.0.1:5173", "Access-Control-Request-Method": "PUT",
+                     "Access-Control-Request-Headers": "content-type"},
+        )
+        assert response.status_code == 200
