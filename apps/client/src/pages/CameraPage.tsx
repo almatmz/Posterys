@@ -7,7 +7,9 @@ import { PoseOverlay } from '../features/pose/PoseOverlay';
 import { usePose } from '../features/pose/usePose';
 import { useAssessment } from '../features/assessment/useAssessment';
 import { compareMeasurements } from '../features/assessment/measurement-comparison';
-import { useSessionController } from '../features/session/SessionProvider';
+import { useSessionController, useSessionState } from '../features/session/SessionProvider';
+import { useSensitivitySync } from '../features/session/useSensitivitySync';
+import { thresholdsFor, type Sensitivity } from '../features/assessment/smoothing';
 import { SessionPanel } from '../features/session/SessionPanel';
 
 function feedback(result: AssessmentResult | null) {
@@ -31,6 +33,14 @@ function feedback(result: AssessmentResult | null) {
 export function CameraPage() {
   const camera = useCamera();
   const session = useSessionController();
+  const sessionState = useSessionState();
+  const [sensitivity, setSensitivity] = useState<Sensitivity>('normal');
+  const settingsSync = useSensitivitySync(
+    sessionState.activity === 'running' || sessionState.activity === 'paused'
+      ? (sessionState.summary?.sessionId ?? null)
+      : null,
+    sensitivity,
+  );
   const [source, setSource] = useState<'camera' | 'sample'>('camera');
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
@@ -53,6 +63,7 @@ export function CameraPage() {
   const pose = usePose(source === 'sample' ? image : video, mode, 'front');
   const assessment = useAssessment(
     mode === 'camera' && pose.phase === 'running' ? pose.frame : null,
+    sensitivity,
   );
   const { resetCalibration } = assessment;
   useEffect(() => {
@@ -91,7 +102,11 @@ export function CameraPage() {
   const error = camera.error?.message || playbackError || pose.error;
   const currentResult =
     mode === 'camera' && pose.phase === 'running' && pose.frame ? assessment.result : null;
-  const measurements = compareMeasurements(currentResult, assessment.reference);
+  const measurements = compareMeasurements(
+    currentResult,
+    assessment.reference,
+    thresholdsFor(sensitivity),
+  );
   const poseStatus =
     camera.status === 'paused'
       ? 'Paused'
@@ -321,6 +336,32 @@ export function CameraPage() {
               ))}
             </dl>
             <p className="field-help">Head offsets use shoulder widths. Limits are experimental.</p>
+          </section>
+          <section className="card" aria-label="Assessment settings">
+            <h2 className="eyebrow">Assessment settings</h2>
+            <label>
+              Sensitivity{' '}
+              <select
+                value={sensitivity}
+                onChange={(event) => setSensitivity(event.target.value as Sensitivity)}
+              >
+                <option value="low">Low</option>
+                <option value="normal">Normal</option>
+                <option value="high">High</option>
+              </select>
+            </label>
+            <p className="field-help">
+              Higher sensitivity uses smaller experimental change thresholds. Feedback is relative
+              to your reference.
+            </p>
+            {settingsSync.error && (
+              <p role="alert">
+                {settingsSync.error}{' '}
+                <button className="text-button" onClick={settingsSync.retry}>
+                  Retry
+                </button>
+              </p>
+            )}
           </section>
           <section className="card reference-card">
             <div className="reference-heading">

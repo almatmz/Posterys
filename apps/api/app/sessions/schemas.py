@@ -30,3 +30,7 @@ class SessionSummary(SessionModel):
     unknownMs: float = Field(default=0, ge=0)
     deviationCount: int = Field(default=0, ge=0, strict=True)
     pipelineVersion: str = Field(min_length=1)
+
+
+class SessionSettings(SessionModel):
+    sensitivity: Literal["low", "normal", "high"] = "normal"

@@ -79,8 +79,16 @@ export function analyzePosture(
   reference: CalibrationReference | null,
   thresholds: AssessmentThresholds = DEFAULT_ASSESSMENT_THRESHOLDS,
 ): AssessmentResult {
-  const geometry = calculatePostureGeometry(frame);
+  return analyzeGeometry(frame, reference, calculatePostureGeometry(frame), thresholds);
+}
 
+/** Classify supplied geometry; the live path may use temporally filtered values. */
+export function analyzeGeometry(
+  frame: PoseFrame,
+  reference: CalibrationReference | null,
+  geometry: PostureGeometry,
+  thresholds: AssessmentThresholds = DEFAULT_ASSESSMENT_THRESHOLDS,
+): AssessmentResult {
   if (frame.status !== 'detected') {
     return makeResult(frame, 'NO_DATA', geometry, ['POSE_NOT_DETECTED']);
   }
