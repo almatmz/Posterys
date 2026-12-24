@@ -6,6 +6,8 @@ These fixtures allow parallel work before the full camera/analyzer/session pipel
 - `camera-events.json`: the ordered start, pause, resume, stop and denial handoff.
 - `assessment-no-data.json`: an unavailable analyzer result; missing measurements stay null.
 - `session-summary.json`: an example with only unknown time and no fabricated assessment.
+- `frame-quality-usable.json`: an acceptable seated camera quality response with all four checks passing.
+- `frame-quality-unusable.json`: an unsuitable camera quality response with blocking/warning reasons, recovery hints, and the non-medical disclaimer.
 
 The camera screen's **Try sample image** action is different: it runs the real MediaPipe model against Google's downloaded sample. It does not load these JSON fixtures.
 
