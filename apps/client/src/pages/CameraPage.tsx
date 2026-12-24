@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { AssessmentResult } from '../../../../contracts/types';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { AssessmentResult, FrameQualityAssessment } from '../../../../contracts/types';
 import { useCamera } from '../features/camera/useCamera';
 import { CameraPreview } from '../features/camera/CameraPreview';
 import { CameraSelector } from '../features/camera/CameraSelector';
@@ -11,9 +11,14 @@ import { useSessionController, useSessionState } from '../features/session/Sessi
 import { useSensitivitySync } from '../features/session/useSensitivitySync';
 import { thresholdsFor, type Sensitivity } from '../features/assessment/smoothing';
 import { SessionPanel } from '../features/session/SessionPanel';
+import { evaluateFrameQuality } from '../features/quality/frame-quality';
+import { QualityPanel } from '../features/quality/QualityPanel';
 
-function feedback(result: AssessmentResult | null) {
+function feedback(result: AssessmentResult | null, quality: FrameQualityAssessment | null) {
   if (result?.state === 'WITHIN_REFERENCE') return 'Within the reference range';
+  if (quality && !quality.suitableForAssessment && quality.warnings[0]) {
+    return `${quality.warnings[0].message} ${quality.warnings[0].recoveryHint}`;
+  }
   switch (result?.reasons[0]) {
     case 'SHOULDER_ANGLE_EXCEEDED':
       return 'Your shoulder angle changed from your reference.';
@@ -61,9 +66,20 @@ export function CameraPage() {
         ? 'camera'
         : 'idle';
   const pose = usePose(source === 'sample' ? image : video, mode, 'front');
+  const frameQuality = useMemo(
+    () =>
+      pose.frame && pose.phase === 'running' && (mode === 'camera' || mode === 'sample')
+        ? evaluateFrameQuality(pose.frame, {
+            mode: 'seated',
+            lighting: pose.lighting,
+          })
+        : null,
+    [mode, pose.frame, pose.lighting, pose.phase],
+  );
   const assessment = useAssessment(
     mode === 'camera' && pose.phase === 'running' ? pose.frame : null,
     sensitivity,
+    mode === 'camera' && pose.phase === 'running' ? frameQuality : null,
   );
   const { resetCalibration } = assessment;
   useEffect(() => {
@@ -160,8 +176,10 @@ export function CameraPage() {
             : pose.phase === 'loading'
               ? 'Preparing local pose detection…'
               : assessment.isCalibrating
-                ? 'Hold still with your face and shoulders visible.'
-                : feedback(currentResult);
+                ? frameQuality && !frameQuality.suitableForAssessment && frameQuality.warnings[0]
+                  ? `Waiting for a suitable view: ${frameQuality.warnings[0].recoveryHint}`
+                  : 'Hold still with your face and shoulders visible.'
+                : feedback(currentResult, frameQuality);
   function start() {
     setSource('camera');
     setPlaybackError(null);
@@ -308,6 +326,7 @@ export function CameraPage() {
               </button>
             </div>
           )}
+          {!error && !camera.interrupted && frameQuality && <QualityPanel quality={frameQuality} />}
         </section>
         <aside className="camera-sidebar">
           <section className={`card status-card ${tone}`} aria-label="Posture assessment">
@@ -423,6 +442,15 @@ export function CameraPage() {
                     imageSize: pose.frame.imageSize,
                     landmarkCount: pose.frame.landmarks.length,
                     pipeline: pose.frame.pipeline,
+                  }
+                : null,
+              frameQuality: frameQuality
+                ? {
+                    status: frameQuality.status,
+                    suitableForAssessment: frameQuality.suitableForAssessment,
+                    reasons: frameQuality.reasons,
+                    checks: frameQuality.checks,
+                    metrics: frameQuality.metrics,
                   }
                 : null,
             },

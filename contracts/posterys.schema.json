@@ -173,7 +173,11 @@
       "properties": {
         "mode": { "enum": ["seated", "full_body"] },
         "pipelineVersion": { "type": "string", "minLength": 1 },
-        "clientRequestId": { "type": ["string", "null"], "minLength": 1, "maxLength": 128 }
+        "clientRequestId": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 128
+        }
       }
     },
     "sessionFinish": {
@@ -211,6 +215,155 @@
         "deviationCount": { "type": "integer", "minimum": 0 },
         "pipelineVersion": { "type": "string", "minLength": 1 }
       }
+    },
+    "qualityIssue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "category", "severity", "message", "recoveryHint"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "category": {
+          "enum": [
+            "person_visibility",
+            "frame_coverage",
+            "lighting",
+            "camera_position"
+          ]
+        },
+        "severity": { "enum": ["warning", "blocking"] },
+        "message": { "type": "string", "minLength": 1 },
+        "recoveryHint": { "type": "string", "minLength": 1 }
+      }
+    },
+    "qualityCheckSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "status", "codes"],
+      "properties": {
+        "category": {
+          "enum": [
+            "person_visibility",
+            "frame_coverage",
+            "lighting",
+            "camera_position"
+          ]
+        },
+        "status": { "enum": ["PASS", "WARN", "FAIL", "NOT_EVALUATED"] },
+        "codes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "frameQualityAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "timestampMs",
+        "mode",
+        "view",
+        "status",
+        "suitableForAssessment",
+        "personVisibility",
+        "visibleLandmarkRatio",
+        "checks",
+        "metrics",
+        "reasons",
+        "warnings",
+        "disclaimer"
+      ],
+      "properties": {
+        "schemaVersion": { "const": "0.1.0-draft" },
+        "timestampMs": { "type": "number", "minimum": 0 },
+        "mode": { "enum": ["seated", "full_body"] },
+        "view": { "enum": ["front", "side"] },
+        "status": { "enum": ["USABLE", "DEGRADED", "UNUSABLE"] },
+        "suitableForAssessment": { "type": "boolean" },
+        "personVisibility": {
+          "enum": [
+            "DETECTED",
+            "NOT_DETECTED",
+            "CHECKING",
+            "NOT_EVALUATED",
+            "ERROR"
+          ]
+        },
+        "visibleLandmarkRatio": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "personVisibility",
+            "frameCoverage",
+            "lighting",
+            "cameraPosition"
+          ],
+          "properties": {
+            "personVisibility": { "$ref": "#/definitions/qualityCheckSummary" },
+            "frameCoverage": { "$ref": "#/definitions/qualityCheckSummary" },
+            "lighting": { "$ref": "#/definitions/qualityCheckSummary" },
+            "cameraPosition": { "$ref": "#/definitions/qualityCheckSummary" }
+          }
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height",
+            "meanBrightness",
+            "contrastStdDev",
+            "shoulderSpanRatio",
+            "horizontalCenterOffset",
+            "noseY",
+            "shoulderMidY"
+          ],
+          "properties": {
+            "width": { "type": "integer", "minimum": 0 },
+            "height": { "type": "integer", "minimum": 0 },
+            "meanBrightness": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 255
+            },
+            "contrastStdDev": { "type": ["number", "null"], "minimum": 0 },
+            "shoulderSpanRatio": { "type": ["number", "null"], "minimum": 0 },
+            "horizontalCenterOffset": { "type": ["number", "null"] },
+            "noseY": { "type": ["number", "null"] },
+            "shoulderMidY": { "type": ["number", "null"] }
+          }
+        },
+        "reasons": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "warnings": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/qualityIssue" }
+        },
+        "disclaimer": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "UNUSABLE" } } },
+          "then": {
+            "properties": { "suitableForAssessment": { "const": false } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "status": { "enum": ["USABLE", "DEGRADED"] } }
+          },
+          "then": {
+            "properties": { "suitableForAssessment": { "const": true } }
+          }
+        }
+      ]
     },
     "apiError": {
       "type": "object",

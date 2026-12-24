@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "0.1.0-draft",
+  "timestampMs": 2000,
+  "mode": "seated",
+  "view": "front",
+  "status": "UNUSABLE",
+  "suitableForAssessment": false,
+  "personVisibility": "DETECTED",
+  "visibleLandmarkRatio": 0.67,
+  "checks": {
+    "personVisibility": {
+      "category": "person_visibility",
+      "status": "FAIL",
+      "codes": ["REQUIRED_LANDMARKS_OCCLUDED"]
+    },
+    "frameCoverage": {
+      "category": "frame_coverage",
+      "status": "FAIL",
+      "codes": ["SUBJECT_TOO_FAR"]
+    },
+    "lighting": {
+      "category": "lighting",
+      "status": "FAIL",
+      "codes": ["TOO_DARK"]
+    },
+    "cameraPosition": {
+      "category": "camera_position",
+      "status": "WARN",
+      "codes": ["SUBJECT_OFF_CENTER"]
+    }
+  },
+  "metrics": {
+    "width": 640,
+    "height": 480,
+    "meanBrightness": 14,
+    "contrastStdDev": 30,
+    "shoulderSpanRatio": 0.08,
+    "horizontalCenterOffset": 0.26,
+    "noseY": 0.28,
+    "shoulderMidY": 0.42
+  },
+  "reasons": [
+    "REQUIRED_LANDMARKS_OCCLUDED",
+    "SUBJECT_TOO_FAR",
+    "TOO_DARK",
+    "SUBJECT_OFF_CENTER"
+  ],
+  "warnings": [
+    {
+      "code": "REQUIRED_LANDMARKS_OCCLUDED",
+      "category": "person_visibility",
+      "severity": "blocking",
+      "message": "Your face or shoulders are partially hidden.",
+      "recoveryHint": "Remove obstructions and keep your face and both shoulders clearly visible."
+    },
+    {
+      "code": "SUBJECT_TOO_FAR",
+      "category": "frame_coverage",
+      "severity": "blocking",
+      "message": "You appear too far from the camera.",
+      "recoveryHint": "Move closer to the camera so your head and shoulders fill more of the frame."
+    },
+    {
+      "code": "TOO_DARK",
+      "category": "lighting",
+      "severity": "blocking",
+      "message": "The camera view is too dark for reliable landmark tracking.",
+      "recoveryHint": "Turn on a light in front of you or increase room lighting."
+    },
+    {
+      "code": "SUBJECT_OFF_CENTER",
+      "category": "camera_position",
+      "severity": "warning",
+      "message": "You are positioned off to one side of the frame.",
+      "recoveryHint": "Center yourself in front of the camera or adjust the camera angle."
+    }
+  ],
+  "disclaimer": "Camera quality checks evaluate visibility, framing, lighting, and position for reference-based posture tracking only. They do not provide a medical diagnosis."
+}

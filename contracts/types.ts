@@ -79,8 +79,67 @@ export interface SessionFinish {
   deviationCount: number;
 }
 
-export type ImageQualityStatus = 'USABLE' | 'DEGRADED' | 'UNUSABLE';
-export type PersonVisibilityStatus = 'DETECTED' | 'NOT_DETECTED' | 'CHECKING' | 'NOT_EVALUATED' | 'ERROR';
+export type ImageQualityStatus = "USABLE" | "DEGRADED" | "UNUSABLE";
+export type PersonVisibilityStatus =
+  "DETECTED" | "NOT_DETECTED" | "CHECKING" | "NOT_EVALUATED" | "ERROR";
+
+export type QualityCheckCategory =
+  "person_visibility" | "frame_coverage" | "lighting" | "camera_position";
+
+export type QualityCheckStatus = "PASS" | "WARN" | "FAIL" | "NOT_EVALUATED";
+
+export type QualityIssueSeverity = "warning" | "blocking";
+
+export interface QualityIssue {
+  code: string;
+  category: QualityCheckCategory;
+  severity: QualityIssueSeverity;
+  message: string;
+  recoveryHint: string;
+}
+
+export interface QualityCheckSummary {
+  category: QualityCheckCategory;
+  status: QualityCheckStatus;
+  codes: string[];
+}
+
+export interface FrameLightingMetrics {
+  meanBrightness: number;
+  contrastStdDev: number;
+}
+
+export interface FrameQualityMetrics {
+  width: number;
+  height: number;
+  meanBrightness: number | null;
+  contrastStdDev: number | null;
+  shoulderSpanRatio: number | null;
+  horizontalCenterOffset: number | null;
+  noseY: number | null;
+  shoulderMidY: number | null;
+}
+
+export interface FrameQualityAssessment {
+  schemaVersion: "0.1.0-draft";
+  timestampMs: number;
+  mode: SessionSummary["mode"];
+  view: View;
+  status: ImageQualityStatus;
+  suitableForAssessment: boolean;
+  personVisibility: PersonVisibilityStatus;
+  visibleLandmarkRatio: number | null;
+  checks: {
+    personVisibility: QualityCheckSummary;
+    frameCoverage: QualityCheckSummary;
+    lighting: QualityCheckSummary;
+    cameraPosition: QualityCheckSummary;
+  };
+  metrics: FrameQualityMetrics;
+  reasons: string[];
+  warnings: QualityIssue[];
+  disclaimer: string;
+}
 
 export interface ImageQualityMetrics {
   width: number;
@@ -99,11 +158,11 @@ export interface FrameQuality {
 }
 
 export interface MediaAssessmentResult {
-  schemaVersion: '0.1.0-draft';
+  schemaVersion: "0.1.0-draft";
   assessmentId: string;
   createdAt: string;
   view: View;
-  state: 'NO_DATA';
+  state: "NO_DATA";
   quality: FrameQuality;
   measurements: [];
   reasons: string[];

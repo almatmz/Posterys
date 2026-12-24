@@ -13,10 +13,11 @@ Status: **0.1.0-draft; pending team review**. These files propose the POST-15 ha
 | Definition         | Producer                                     | Consumer                                          | Scope                                                          |
 | ------------------ | -------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------- |
 | `cameraEvent`      | Almat, camera lifecycle                      | Zhanel, live sessions                             | Start request, start, pause, resume, stop, failure, disconnect |
-| `poseFrame`        | Almat, MediaPipe adapter                     | Zhanel, pose analysis; Diana, shared media format | One person, 33 points or no detected person                    |
-| `assessmentResult` | Zhanel, live analysis; Diana, media analysis | Client result views                               | Experimental live analyser implemented in POST-14; server image measurements pending         |
-| `sessionSummary`   | Zhanel, session API                          | Camera/session integration and history            | Local POST-14 session scaffold; no durable persistence          |
-| `apiError`         | API                                          | Client                                            | `code`, `message`, `details`                                   |
+| `poseFrame`              | Almat, MediaPipe adapter                     | Zhanel, pose analysis; Diana, quality & media     | One person, 33 points or no detected person                                            |
+| `frameQualityAssessment` | Diana, POST-19 quality gate                  | Client Monitor/Photo UI, Zhanel, live assessment  | Person visibility, frame coverage, lighting, camera position, warnings & recovery hints |
+| `assessmentResult`       | Zhanel, live analysis; Diana, media analysis | Client result views                               | Experimental live analyser implemented in POST-14; server image measurements pending   |
+| `sessionSummary`         | Zhanel, session API                          | Camera/session integration and history            | Local POST-14 session scaffold; no durable persistence                                 |
+| `apiError`               | API                                          | Client                                            | `code`, `message`, `details`                                                           |
 
 ## Camera and timestamp semantics
 

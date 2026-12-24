@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "0.1.0-draft",
+  "timestampMs": 1500,
+  "mode": "seated",
+  "view": "front",
+  "status": "USABLE",
+  "suitableForAssessment": true,
+  "personVisibility": "DETECTED",
+  "visibleLandmarkRatio": 1,
+  "checks": {
+    "personVisibility": {
+      "category": "person_visibility",
+      "status": "PASS",
+      "codes": []
+    },
+    "frameCoverage": {
+      "category": "frame_coverage",
+      "status": "PASS",
+      "codes": []
+    },
+    "lighting": {
+      "category": "lighting",
+      "status": "PASS",
+      "codes": []
+    },
+    "cameraPosition": {
+      "category": "camera_position",
+      "status": "PASS",
+      "codes": []
+    }
+  },
+  "metrics": {
+    "width": 1280,
+    "height": 720,
+    "meanBrightness": 128,
+    "contrastStdDev": 42,
+    "shoulderSpanRatio": 0.24,
+    "horizontalCenterOffset": 0,
+    "noseY": 0.13,
+    "shoulderMidY": 0.28
+  },
+  "reasons": [],
+  "warnings": [],
+  "disclaimer": "Camera quality checks evaluate visibility, framing, lighting, and position for reference-based posture tracking only. They do not provide a medical diagnosis."
+}
