@@ -6,8 +6,11 @@ import noData from '../../../../fixtures/assessment-no-data.json';
 import session from '../../../../fixtures/session-summary.json';
 import sessionCreate from '../../../../fixtures/session-create.json';
 import pose from '../../../../fixtures/pose-front.json';
+import qualityUsable from '../../../../fixtures/frame-quality-usable.json';
+import qualityUnusable from '../../../../fixtures/frame-quality-unusable.json';
 import { makePoseFrame } from '../features/pose/pose-frame';
-import type { Landmark } from '../../../../contracts/types';
+import { evaluateFrameQuality } from '../features/quality/frame-quality';
+import type { Landmark, PoseFrame } from '../../../../contracts/types';
 
 const ajv = new Ajv({ allErrors: true, strict: false, strictNumbers: true });
 ajv.addSchema(schema);
@@ -23,6 +26,8 @@ describe('shared draft contracts', () => {
     expect(validate('assessmentResult', noData)).toBe(true);
     expect(validate('sessionSummary', session)).toBe(true);
     expect(validate('sessionCreate', sessionCreate)).toBe(true);
+    expect(validate('frameQualityAssessment', qualityUsable)).toBe(true);
+    expect(validate('frameQualityAssessment', qualityUnusable)).toBe(true);
   });
   it('validates the actual inference adapter output', () => {
     const result = {
@@ -38,6 +43,25 @@ describe('shared draft contracts', () => {
         makePoseFrame({ landmarks: [], worldLandmarks: [] }, 200, 1280, 720, 'side', 'sample'),
       ),
     ).toBe(true);
+  });
+  it('validates frame-quality evaluator output and rejects inconsistent suitability flags', () => {
+    const evaluated = evaluateFrameQuality(pose as PoseFrame, {
+      mode: 'seated',
+      lighting: { meanBrightness: 128, contrastStdDev: 42 },
+    });
+    expect(validate('frameQualityAssessment', evaluated)).toBe(true);
+    expect(
+      validate('frameQualityAssessment', {
+        ...qualityUnusable,
+        suitableForAssessment: true,
+      }),
+    ).toBe(false);
+    expect(
+      validate('frameQualityAssessment', {
+        ...qualityUsable,
+        suitableForAssessment: false,
+      }),
+    ).toBe(false);
   });
   it('rejects missing points, non-finite coordinates and false zero measurements', () => {
     expect(validate('poseFrame', { ...pose, landmarks: pose.landmarks.slice(1) })).toBe(false);

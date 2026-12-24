@@ -11,7 +11,7 @@ Start with the [project overview and quick start](../README.md#run-the-current-a
 | [Web/Desktop setup](web-desktop-scaffold.md)                                                           | Prerequisites, API/Web/Desktop commands, configuration and automated checks                          |
 | [Camera integration and interface](web-desktop-scaffold.md#post-18-camera-integration-and-interface)   | Device lifecycle, local frame contract, mockup-based screens and manual checks                       |
 | [Architecture](architecture-draft.md#architecture-at-a-glance) and [contracts](../contracts/README.md) | Current client/modular-backend structure, processing boundaries, planned extensions and data formats |
-| [Live assessment](POST-14/README.md) and [image assessment](POST-16/README.md)                         | Calibration/session flow, consent, image-quality checks and current limitations                      |
+| [Live assessment](POST-14/README.md), [calibration](POST-17/README.md), [image assessment](POST-16/README.md), and [frame-quality gate](POST-19/README.md) | Calibration/session flow, consent, frame-quality checks, recovery hints and current limitations |
 | [Legacy Python prototype](../legacy/python-prototype/README.md)                                        | Separate Python 3.10 setup, configuration and prototype tests                                        |
 
 ## PA2 requirements and design
