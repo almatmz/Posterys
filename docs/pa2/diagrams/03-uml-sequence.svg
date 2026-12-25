@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="920" viewBox="0 0 1280 920">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1280" height="920" fill="#ffffff"/>
+  <rect x="0" y="0" width="1280" height="64" fill="#0f172a"/>
+  <text x="24" y="29" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="bold" fill="#ffffff">Posterys — Core User Workflow Sequence Diagram</text>
+  <text x="24" y="50" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#cbd5e1">Notation: UML 2.5 Sequence Diagram  |  Scenario: Quality-Gated Seated Monitoring, Calibration &amp; Consented Photo Check</text>
+  <rect x="32.0" y="82" width="120" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="92" y="101" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1e3a8a">User</text>
+  <text x="92" y="117" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="9.5" fill="#0f766e">Student / Worker</text>
+  <line x1="92" y1="128" x2="92" y2="835" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,4"/>
+  <rect x="178.0" y="82" width="152" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="254" y="101" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1e3a8a">React Pages</text>
+  <text x="254" y="117" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="9.5" fill="#0f766e">src/pages/</text>
+  <line x1="254" y1="128" x2="254" y2="835" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,4"/>
+  <rect x="348.0" y="82" width="152" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="424" y="101" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1e3a8a">Camera Service</text>
+  <text x="424" y="117" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="9.5" fill="#0f766e">features/camera/</text>
+  <line x1="424" y1="128" x2="424" y2="835" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,4"/>
+  <rect x="518.0" y="82" width="152" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="594" y="101" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1e3a8a">Pose Worker</text>
+  <text x="594" y="117" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="9.5" fill="#0f766e">pose.worker.ts</text>
+  <line x1="594" y1="128" x2="594" y2="835" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,4"/>
+  <rect x="692.0" y="82" width="152" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="768" y="101" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1e3a8a">Frame-Quality Gate</text>
+  <text x="768" y="117" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="9.5" fill="#0f766e">features/quality/</text>
+  <line x1="768" y1="128" x2="768" y2="835" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,4"/>
+  <rect x="876.0" y="82" width="152" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="952" y="101" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1e3a8a">Posture Assessment</text>
+  <text x="952" y="117" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="9.5" fill="#0f766e">features/assessment/</text>
+  <line x1="952" y1="128" x2="952" y2="835" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,4"/>
+  <rect x="1072.0" y="82" width="152" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="1148" y="101" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1e3a8a">FastAPI Backend</text>
+  <text x="1148" y="117" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="9.5" fill="#0f766e">app/sessions &amp; media</text>
+  <line x1="1148" y1="128" x2="1148" y2="835" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,4"/>
+  <line x1="92" y1="156" x2="254" y2="156" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="105.0" y="140" width="136.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="173.0" y="151" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="bold" fill="#0f172a">1. Click Start Camera</text>
+  <line x1="254" y1="184" x2="424" y2="184" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="265.0" y="168" width="148.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="339.0" y="179" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="bold" fill="#0f172a">2. start() [video-only]</text>
+  <line x1="424" y1="212" x2="254" y2="212" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-open)" stroke-dasharray="5,4"/>
+  <rect x="271.0" y="196" width="136.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="339.0" y="207" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="normal" fill="#475569">3. MediaStream active</text>
+  <line x1="254" y1="240" x2="1148" y2="240" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="543.0" y="224" width="316.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="701.0" y="235" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="bold" fill="#0f172a">4. POST /sessions (clientRequestId; NO live frames)</text>
+  <line x1="1148" y1="268" x2="254" y2="268" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-open)" stroke-dasharray="5,4"/>
+  <rect x="588.0" y="252" width="226.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="701.0" y="263" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="normal" fill="#475569">5. 201 SessionSummary (ephemeral ID)</text>
+  <rect x="196" y="286" width="844" height="270" rx="5" fill="#f8fafc" fill-opacity="0.55" stroke="#2563eb" stroke-width="1.5"/>
+  <rect x="196" y="286" width="235" height="22" fill="#2563eb"/>
+  <text x="206" y="301" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="bold" fill="#ffffff">loop [active local monitoring &lt;=12 FPS]</text>
+  <line x1="424" y1="332" x2="594" y2="332" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="396.0" y="316" width="226.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="509.0" y="327" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="bold" fill="#0f172a">6. transfer ImageBitmap (local only)</text>
+  <line x1="594" y1="362" x2="768" y2="362" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="562.0" y="346" width="238.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="681.0" y="357" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="bold" fill="#0f172a">7. PoseFrame (33 landmarks) + Rec. 601</text>
+  <rect x="214" y="378" width="808" height="164" rx="4" fill="#ffffff" fill-opacity="0.74" stroke="#d97706" stroke-width="1.4"/>
+  <rect x="214" y="378" width="205" height="20" fill="#d97706"/>
+  <text x="222" y="392" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#ffffff">alt [status == UNUSABLE]</text>
+  <line x1="768" y1="422" x2="254" y2="422" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-open)" stroke-dasharray="5,4"/>
+  <rect x="320.0" y="406" width="382.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="511.0" y="417" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="normal" fill="#475569">8a. Clear GOOD -&gt; NO_DATA + recovery hints (block calibration)</text>
+  <line x1="214" y1="444" x2="1022" y2="444" stroke="#d97706" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <text x="222" y="460" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#92400e">[else status == USABLE or DEGRADED]</text>
+  <line x1="768" y1="482" x2="952" y2="482" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="765.0" y="466" width="190.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="860.0" y="477" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="bold" fill="#0f172a">8b. Valid PoseFrame + warnings</text>
+  <line x1="952" y1="514" x2="254" y2="514" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-open)" stroke-dasharray="5,4"/>
+  <rect x="418.0" y="498" width="370.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="603.0" y="509" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="normal" fill="#475569">9. Calibrate (3s/15f) or 250ms EMA -&gt; WITHIN_REF / DEVIATION</text>
+  <line x1="92" y1="584" x2="254" y2="584" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="126.0" y="568" width="94.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="173.0" y="579" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="bold" fill="#0f172a">10. Click Stop</text>
+  <line x1="254" y1="612" x2="424" y2="612" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="244.0" y="596" width="220.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="354" y="607" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="bold" fill="#0f172a">11. stop() -&gt; release tracks (&lt;=2s)</text>
+  <line x1="254" y1="642" x2="1148" y2="642" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="477.0" y="626" width="448.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="701.0" y="637" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="bold" fill="#0f172a">12. POST /sessions/{id}/finish (frozen assessedMs, unknownMs, deviations)</text>
+  <line x1="1148" y1="670" x2="254" y2="670" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-open)" stroke-dasharray="5,4"/>
+  <rect x="528.0" y="654" width="346.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="701.0" y="665" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="normal" fill="#475569">13. 200 Finalized SessionSummary (idempotent retry safe)</text>
+  <rect x="30" y="690" width="1200" height="132" rx="5" fill="#fff7ed" fill-opacity="0.55" stroke="#ea580c" stroke-width="1.5"/>
+  <rect x="30" y="690" width="320" height="22" fill="#ea580c"/>
+  <text x="40" y="705" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="bold" fill="#ffffff">opt [Consented Photo Check — AssessmentPage]</text>
+  <line x1="92" y1="738" x2="254" y2="738" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="68.0" y="722" width="220.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="178" y="733" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="bold" fill="#0f172a">14. Select photo + consent + Submit</text>
+  <line x1="254" y1="766" x2="1148" y2="766" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="465.0" y="750" width="472.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="701.0" y="761" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="bold" fill="#0f172a">15. POST /api/v1/assessments/images (multipart, AbortController, 30s timeout)</text>
+  <line x1="1148" y1="796" x2="254" y2="796" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-open)" stroke-dasharray="5,4"/>
+  <rect x="453.0" y="780" width="496.0" height="14" rx="2" fill="#ffffff" fill-opacity="0.94"/>
+  <text x="701.0" y="791" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="10.8" font-weight="normal" fill="#475569">16. 200 MediaAssessmentResult (validation, Rec. 601 quality, reasons, disclaimer)</text>
+  <rect x="24" y="852" width="1232" height="52" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="40" y="874" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#0f172a">Legend (UML 2.5 Sequence):</text>
+  <line x1="215" y1="870" x2="265" y2="870" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="275" y="874" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11" fill="#334155">Synchronous / Request Call</text>
+  <line x1="445" y1="870" x2="495" y2="870" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+  <text x="505" y="874" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11" fill="#334155">Return / Async Response</text>
+  <text x="40" y="894" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif" font-size="11" fill="#475569">Note: Pause/Resume (omitted for brevity) retains session ID and calibration reference while excluding paused time from counters. Changing file/consent aborts step 15.</text>
+</svg>
