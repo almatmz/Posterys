@@ -219,11 +219,11 @@ export function CameraPage() {
                 key={sampleVersion}
                 ref={setImage}
                 className="camera-media"
-                src={`${import.meta.env.BASE_URL}samples/pose.jpg`}
-                alt="MediaPipe sample person for pose detection"
+                src={`${import.meta.env.BASE_URL}samples/reference_pose.webp`}
+                alt="Seated person facing the camera for the pose-detection demo"
                 onError={() =>
                   setPlaybackError(
-                    'The sample image is missing. Run npm run setup:assets and reload.',
+                    'The demo image could not be loaded. Reload the application and try again.',
                   )
                 }
               />

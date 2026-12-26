@@ -70,7 +70,7 @@ Open `http://127.0.0.1:5173`. Port 5173 is strict to keep Desktop permissions an
 
 The API URL defaults to `http://127.0.0.1:8000`. To change it, copy `.env.example` to `.env.local`, change `VITE_API_BASE_URL`, and restart Vite. Changing the API host also requires updating the explicit `connect-src` policy in `index.html` and the API CORS origins. Do not put secrets in Vite environment variables; they are public client configuration.
 
-Asset setup copies WASM from the locked MediaPipe package and downloads the versioned Pose Lite model and Google's sample image. Both downloads are checksum-verified. Generated model/WASM/sample assets are ignored by Git and included in `dist/` at build time. If a checksum changes, review the upstream change before updating its pinned value; do not bypass validation.
+Asset setup copies WASM from the locked MediaPipe package and downloads the versioned Pose Lite model and Google's JPEG fixture (`public/samples/pose.jpg`). Both downloads are checksum-verified. Those generated model/WASM/JPEG assets are ignored by Git and included in `dist/` at build time. The Monitor sample preview uses the user-provided image bundled at `public/samples/reference_pose.webp`; asset setup does not overwrite it. Despite its filename, this is a demonstration input, not the live calibration reference or a scientifically validated posture standard. The Google JPEG remains an input for automated upload checks. If a download checksum changes, review the upstream change before updating its pinned value; do not bypass validation.
 
 ## Desktop development and built run
 
