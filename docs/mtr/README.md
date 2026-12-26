@@ -2,9 +2,9 @@
 
 **Student:** Almat Muzdybay, SE-2413
 
-**Technical snapshot:** 26 December 2026, application revision [`e02e661`](https://github.com/almatmz/Posterys/commit/e02e661)
+**Technical snapshot:** 26 December 2026, application revision [`020fba5`](https://github.com/almatmz/Posterys/commit/020fba5)
 
-The prototype supports an integrated local camera, calibration, feedback and session workflow. This page records Almat's implementation evidence and the current technical checks. [Progress and task status](progress.md) records the read-only YouTrack snapshot, burndown, delivery rate and schedule/cash variance. The Word progress report and final `mtr` submission tag remain separate completion steps. These records do not establish an overall project-completion percentage.
+The prototype supports an integrated local camera, calibration, feedback and session workflow. This page records Almat's implementation evidence and the current technical checks. [Progress and task status](progress.md) records the read-only YouTrack snapshot, burndown, delivery rate and schedule/cash variance. The repository submission snapshot is identified by the [`mtr` tag](https://github.com/almatmz/Posterys/tree/mtr). The individual Word report and live demonstration remain separate submission steps. These records do not establish an overall project-completion percentage.
 
 ## Core demonstration
 
@@ -23,7 +23,7 @@ Optional supporting scenario: select a JPEG/PNG in Photo / video, inspect its lo
 
 ## Automated verification
 
-The following checks passed on Windows on 26 December 2026 against application revision `e02e661`, before these documentation-only changes. Reproduction commands run from the repository root after setup.
+The full regression checks below passed on Windows on 26 December 2026 against application revision `e02e661`. They are retained as results for that revision; the later demo-image change is checked separately below. Reproduction commands run from the repository root after setup.
 
 | Check                                             | Observed result                                | Reproduction command                    |
 | ------------------------------------------------- | ---------------------------------------------- | --------------------------------------- |
@@ -33,6 +33,8 @@ The following checks passed on Windows on 26 December 2026 against application r
 | TypeScript, asset validation and production build | Passed                                         | `npm --prefix apps/client run build`    |
 
 The browser run covered camera selection/removal, stale input, calibration/session lifecycle, frame-quality blocking/recovery, sensitivity synchronization and image upload/cancellation. It used simulated camera input, real local sample inference and the actual local API. The API run emitted an upstream Starlette/httpx deprecation warning; assertions passed. These results do not measure physical-camera accuracy, latency, endurance or independent clean-machine setup. Built Electron evidence from earlier runs remains dated evidence in the [evaluation plan](../evaluation-plan.md#11-current-webdesktop-proof-of-concept); no new native Electron run is claimed here.
+
+The subsequent demo-image check on 26 December covered the application/image change committed as `020fba5`. In Chromium, **Try sample image** loaded the local `reference_pose.webp` at 1024 × 1024, the real model returned 33 landmarks and **Pose detected**, and all four quality categories were OK with **Suitable for tracking**. Stop cleared the landmarks, and no page errors were observed. TypeScript, pinned-asset checks and the production build passed; the bundled image matched the source file. This focused check does not replace a full regression run on `020fba5` or establish posture correctness from the demo image.
 
 ## Almat's contribution
 
@@ -58,7 +60,7 @@ The shared React UI keeps Web/Desktop workflows consistent. Local worker inferen
 | Task status                       | [26 December tracker snapshot](progress.md#current-task-status): 18 Done, 3 Develop, 3 Backlog. The [20 December snapshot](../pa1/task-board.md) is retained as history. |
 | Progress analysis                 | [Progress record](progress.md): fixed-scope burndown, weekly issue throughput, original/revised deadline comparison and 0 KZT cash variance. Actual working hours were not tracked; no actual effort or overall diploma percentage is invented. |
 | Individual submission             | Prepare Almat's Word report with own tasks, deliverables, commit/PR/review evidence, progress and the AI Use Statement; reference shared team artefacts by repository links.                                                                                                                                                         |
-| Frozen revision                   | Create `mtr` only after final verification and approval. Never move a submitted tag. No tag is created by this page.                                                                                                                                                                                                                 |
+| Frozen revision                   | The [`mtr` tag](https://github.com/almatmz/Posterys/tree/mtr) identifies this repository submission snapshot, including its documentation. Keep the submitted tag fixed; later development continues on branches. |
 
 ## AI use statement
 

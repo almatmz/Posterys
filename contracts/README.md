@@ -49,7 +49,7 @@ Worker output: a `poseFrame` with original `imageSize`, capture state, detection
 
 ## Analysis handoff
 
-Zhanel's analyzer accepts landmarks, image size, view, reference and settings. It returns `WITHIN_REFERENCE`, `DEVIATION` or `NO_DATA`, measurements and reason codes. Diana and Zhanel must agree the quality/coverage rules before that gate is connected. Unknown measurements use `available: false` and `value: null`; zero is a real measurement, not a missing value.
+Zhanel's analyzer accepts landmarks, image size, view, reference and settings. It returns `WITHIN_REFERENCE`, `DEVIATION` or `NO_DATA`, measurements and reason codes. The POST-19 quality gate is connected to the live flow: unusable input blocks calibration collection, clears filter history and valid posture feedback, and produces `NO_DATA`; degraded input displays warnings while allowing tracking to continue. Quality thresholds remain experimental and require evaluation. Unknown measurements use `available: false` and `value: null`; zero is a real measurement, not a missing value.
 
 `fixtures/assessment-no-data.json` is explicitly an unconnected-analyzer example. Monitor shows experimental front-view comparison after calibration. The sample does not represent a medical assessment.
 
