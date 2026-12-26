@@ -6,7 +6,7 @@ The [current team delivery plan](project-plan.md#8-ten-week-project-plan) follow
 
 Start with the [project overview and quick start](../README.md#run-the-current-application). The guides below describe the current application; PA1/PA2 sections retain their dated assignment evidence.
 
-[MTR prototype evidence](mtr/README.md) records the 26 December technical snapshot, demonstration protocol, current test results and Almat's contribution. Progress calculations and the final submission are prepared separately from that snapshot.
+[MTR prototype evidence](mtr/README.md) records the 26 December technical snapshot, demonstration protocol, test results and Almat's contribution. The [progress review](mtr/progress.md) adds the dated tracker status, burndown, delivery rate and schedule/cash variance; the project plan records the updated risks. The final individual submission remains a separate step.
 
 | Guide                                                                                                                                                      | Contents                                                                                             |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |

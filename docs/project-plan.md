@@ -1,16 +1,16 @@
 # Posterys — Project Plan, Responsibilities and Risks
 
-**Version:** 0.4
-**Date:** 20 December 2026 (updated from the 19 October baseline)
-**Status:** Ten-week team delivery plan aligned with the 20 December YouTrack snapshot
+**Version:** 0.5
+**Date:** 26 December 2026 (delivery baseline retained from 20 December)
+**Status:** Ten-week team delivery plan with a dated MTR progress and risk review
 
 ## 1. Delivery stages
 
-Posterys is the diploma project; course submissions are dated views of its work, not a separate development backlog. The [YouTrack POST board](https://wnxsts.youtrack.cloud/projects/POST/issues) is authoritative for issue identifiers, assignees, stage and due dates. The [repository task snapshot](pa1/task-board.md) records the read-only data checked on 20 December 2026: 24 accessible issues, 15 Done and 9 Backlog.
+Posterys is the diploma project; course submissions are dated views of its work, not a separate development backlog. The [YouTrack POST board](https://wnxsts.youtrack.cloud/projects/POST/issues) is authoritative for issue identifiers, assignees, stage and due dates. The [historical task snapshot](pa1/task-board.md) records 20 December: 24 accessible issues, 15 Done and 9 Backlog. The [26 December progress review](mtr/progress.md) records 18 Done, 3 Develop and 3 Backlog, with actual Stage history and deadline changes. Neither review modifies YouTrack.
 
 Section 3 preserves the October preparation schedule as history. Section 8 is the current ten-week team plan, covering every member every week. Earlier analysis/prototype work is reused; estimates for those weeks are not retrospective time logs. Actual implemented features and executed tests remain distinct from planned delivery.
 
-The board is named Kanban and its current "First sprint" has no start/finish dates. This document therefore uses planning weeks and two-week review iterations without changing the tracker or claiming that the board contains a ten-week sprint. The actual tracker milestones are 16, 23 and 30 December 2026 and 11 January 2027. Other course/review deadlines remain those published by the instructor.
+The board is named Kanban and its current "First sprint" has no start/finish dates in the 20 December snapshot. This document therefore uses planning weeks and two-week review iterations without changing the tracker or claiming that the board contains a ten-week sprint. The baseline tracker milestones are 16, 23 and 30 December 2026 and 11 January 2027. On 23 December, YouTrack moved POST-17/18/19 to 24 December; they entered Done on 26 December. Section 8 retains the original baseline so the delay remains visible in the progress review. Other course/review deadlines remain those published by the instructor.
 
 Related documents: [requirements](requirements.md), [architecture](architecture-draft.md), [evaluation plan](evaluation-plan.md) and [documentation index](README.md).
 
@@ -80,8 +80,8 @@ These are project planning judgements, not measured failure frequencies. Likelih
 | Dependency / handoff                                     | Responsible work                                                         | Required output / current status                                                                                                                                                                     |
 | -------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Research, original mockups and legacy prototype evidence | POST-1–12, all members                                                   | Tracker reports Done. Preserve actual artefacts; audit platform evidence before treating a closed legacy ticket as proof for the new Electron app.                                                   |
-| Frame, calibration, settings and quality contracts       | POST-17/18/19, Zhanel/Almat/Diana                                        | Agree units, timestamps, valid/NO_DATA rules and fixtures before accepting the 23 December live milestone. Initial code exists; full ticket acceptance remains to be demonstrated.                   |
-| Media job and result contract                            | POST-20/21/22, Zhanel/Almat/Diana                                        | Share queued/processing/completed/failed responses and supported-frame definitions early so UI, metrics and service can proceed in parallel toward 30 December.                                      |
+| Frame, calibration, settings and quality contracts       | POST-17/18/19, Zhanel/Almat/Diana                                        | Integrated in `e02e661`; all three tracker items entered Done on 26 December. Automated checks cover calibration/settings, camera lifecycle and quality recovery; physical/performance evidence remains separate. |
+| Media job and result contract                            | POST-20/21/22, Zhanel/Almat/Diana                                        | All three are Develop in the 26 December snapshot, due 30 December. Share queued/processing/completed/failed responses, cancellation/cleanup and frame definitions; implementation on other branches is not inferred from tracker state. |
 | User identity, ownership and history schema              | POST-23/25, Zhanel/Diana; Almat consumes the contracts                   | Define the trusted user/authorization model before storing results. Add migrations, correct-user retrieval and denied-access cases; current process-memory sessions do not provide these guarantees. |
 | Notification/lifecycle integration                       | POST-24 with POST-17/18, Almat/Zhanel                                    | Use fresh analysis, defined Pause/Stop and restricted native notification access. Agree which tray behaviour is in scope; do not infer hidden/tray support from the current scaffold.                |
 | Native device access and integrated release              | POST-18/24 with POST-23/25, all members                                  | Use existing/borrowed equipment. Build/demo and initial performance/privacy evidence belong to the 11 January feature milestone; W8–W10 add deeper validation and reproducibility.                   |
@@ -223,3 +223,21 @@ Expected additional effort is **27.6 person-hours** across the team. The existin
 The financial baseline is **0 KZT planned spending and 0 KZT planned cash reserve**. R-09 is a genuine budget risk: any unplanned paid dependency would exceed that baseline. Its response is to use a free alternative/borrowed device or revisit funding before a paid commitment, not to assume that the team can spend money. The 0 KZT column reflects that no-spend plan; it does not assert that all possible replacement devices or services are free.
 
 For quantitative financial sensitivity, if a future budget decision introduced an extra purchase cost **C KZT** under the R-09 scenario, the cash overrun would be **C**, and its probability-weighted exposure would be **0.25 × C**. Each 1,000 KZT of such a conditional cost would add 250 KZT expected exposure. This is a unit sensitivity calculation, not a supplier price, purchase proposal, salary or an approved budget. No positive cash-loss estimate is presented as established without an actual expense scenario/quote.
+
+## 10. MTR risk review: 26 December 2026
+
+This review uses application revision `e02e661`, the [executed technical checks](mtr/README.md#automated-verification) and the [read-only tracker/history snapshot](mtr/progress.md). Existing likelihood/impact estimates, coordinators and the 36-hour planned reserve are retained: no empirical risk-frequency or actual reserve-consumption data is available. No risk is marked closed solely because a tracker item is Done.
+
+| Risk / coordinator | Current mitigation evidence and residual risk | Next action |
+| --- | --- | --- |
+| R-01 / Diana | POST-19 visibility, coverage, lighting and camera-position checks are integrated; tests cover blocking/recovery. Real-device lighting/occlusion robustness is not measured. | Record representative physical-input cases and false rejection/acceptance results. |
+| R-02 / Zhanel | POST-17 calibration stability, reference renewal and unsuitable-input handling are implemented. A stable reference can still be unsuitable; camera movement remains a risk. | Demonstrate recalibration after moving the camera and reference-quality failure cases. |
+| R-03 / Almat | POST-18 device selection and interruption handling have browser test coverage. This snapshot adds no new native Electron or macOS validation. | Reproduce the camera lifecycle on the agreed Windows target; document other platform coverage separately. |
+| R-04 / Almat | Local camera-to-inference and session integration pass automated checks. POST-21 video sampling/jobs are still Develop, with no completed path in the inspected revision. | Agree the POST-20/21/22 frame/job contract; integrate bounded sampling and measure latency/resources. |
+| R-05 / Diana | Live inference remains local and explicit image upload uses consent. Durable ownership, remote media jobs and cleanup are not completed. | Verify POST-22/25 validation, authorization and cleanup/cancellation failure paths before remote persistence. |
+| R-06 / Zhanel | POST-17/18/19 contracts and increments are integrated. The next media-result, job and frame-sampling handoffs remain dependencies. | Align types/fixtures and cancellation ownership across POST-20/21/22 before integration. |
+| R-07 / Almat | The live increment closed on 26 December: three days after the original target, two after the revised target. Six implementation tasks remain open. | Review the three Develop tasks before 30 December; escalate unmet acceptance and re-plan explicitly if needed. |
+| R-08 / Zhanel | EMA smoothing and sensitivity settings are implemented and tested. Independent false-transition and feedback-delay comparisons are not measured. | Run the frozen unsmoothed/candidate comparison on identical labelled inputs. |
+| R-09 / Almat | Actual cash spending is 0 KZT against the 0 KZT baseline, as confirmed by Almat. Device access or a paid dependency could still cause an overrun. | Continue with existing/borrowed equipment and free dependencies; revisit funding before any paid commitment. |
+
+The 30 December and 11 January dates remain the delivery targets. This review records no approved scope reduction, new purchase or completed volunteer pilot. Before a participant study, apply the already documented consent/ethics conditions; engineering checks can continue independently.

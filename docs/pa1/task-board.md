@@ -4,6 +4,8 @@
 
 ## Project work packages
 
+For current delivery, see the [26 December progress review](../mtr/progress.md#current-task-status): 18 Done, 3 Develop and 3 Backlog. The table below remains the historical 20 December snapshot.
+
 | Issue | Task | Assignee | YouTrack stage | Due date |
 | --- | --- | --- | --- | --- |
 | [POST-1](https://wnxsts.youtrack.cloud/issue/POST-1) | Prepare literature review | Zhanel Samatova | Done | Not set |
