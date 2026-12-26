@@ -6,13 +6,15 @@ The [current team delivery plan](project-plan.md#8-ten-week-project-plan) follow
 
 Start with the [project overview and quick start](../README.md#run-the-current-application). The guides below describe the current application; PA1/PA2 sections retain their dated assignment evidence.
 
-| Guide                                                                                                  | Contents                                                                                             |
-| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| [Web/Desktop setup](web-desktop-scaffold.md)                                                           | Prerequisites, API/Web/Desktop commands, configuration and automated checks                          |
-| [Camera integration and interface](web-desktop-scaffold.md#post-18-camera-integration-and-interface)   | Device lifecycle, local frame contract, mockup-based screens and manual checks                       |
-| [Architecture](architecture-draft.md#architecture-at-a-glance) and [contracts](../contracts/README.md) | Current client/modular-backend structure, processing boundaries, planned extensions and data formats |
-| [Live assessment](POST-14/README.md), [calibration](POST-17/README.md), [image assessment](POST-16/README.md), and [frame-quality gate](POST-19/README.md) | Calibration/session flow, consent, frame-quality checks, recovery hints and current limitations |
-| [Legacy Python prototype](../legacy/python-prototype/README.md)                                        | Separate Python 3.10 setup, configuration and prototype tests                                        |
+[MTR prototype evidence](mtr/README.md) records the 26 December technical snapshot, demonstration protocol, current test results and Almat's contribution. Progress calculations and the final submission are prepared separately from that snapshot.
+
+| Guide                                                                                                                                                      | Contents                                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| [Web/Desktop setup](web-desktop-scaffold.md)                                                                                                               | Prerequisites, API/Web/Desktop commands, configuration and automated checks                          |
+| [Camera integration and interface](web-desktop-scaffold.md#post-18-camera-integration-and-interface)                                                       | Device lifecycle, local frame contract, mockup-based screens and manual checks                       |
+| [Architecture](architecture-draft.md#architecture-at-a-glance) and [contracts](../contracts/README.md)                                                     | Current client/modular-backend structure, processing boundaries, planned extensions and data formats |
+| [Live assessment](POST-14/README.md), [calibration](POST-17/README.md), [image assessment](POST-16/README.md), and [frame-quality gate](POST-19/README.md) | Calibration/session flow, consent, frame-quality checks, recovery hints and current limitations      |
+| [Legacy Python prototype](../legacy/python-prototype/README.md)                                                                                            | Separate Python 3.10 setup, configuration and prototype tests                                        |
 
 ## PA2 requirements and design
 

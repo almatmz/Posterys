@@ -4,7 +4,7 @@ Posterys is a shared Web/Desktop application for preliminary posture feedback du
 
 ## Current implementation
 
-- **Monitor:** camera selection, local MediaPipe landmarks, reference calibration, posture-change feedback and Start/Pause/Resume/Stop controls.
+- **Monitor:** camera selection, local MediaPipe landmarks, quality/recovery guidance, reference calibration, smoothed posture-change feedback, sensitivity controls and Start/Pause/Resume/Stop.
 - **Photo / video and Results:** JPEG/PNG selection, a local landmark preview, consent-controlled upload and API image-quality results.
 - **Sessions:** create/finish synchronization and the latest in-memory session counters.
 

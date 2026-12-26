@@ -1,8 +1,8 @@
 # Posterys — Architecture Description
 
-**Version:** 0.4
+**Version:** 0.5
 
-**Updated:** 24 December 2026
+**Updated:** 26 December 2026
 
 **Status:** Current implementation, with planned extensions explicitly separated.
 
@@ -26,7 +26,7 @@ One backend deployment fits the current responsibilities: session and image-requ
 
 ## 1. Scope and implementation status
 
-The current application provides camera selection and lifecycle controls, local MediaPipe inference, explicit front-view reference calibration, reference-relative feedback, session synchronization, and JPEG/PNG upload with image-quality results. Web and Electron use the same React code. Windows is the native target checked by automated Desktop smoke tests; physical-camera/platform acceptance and native macOS validation remain separate work.
+The current application provides camera selection and lifecycle controls, local MediaPipe inference, frame-quality gating/recovery hints, explicit front-view reference calibration, smoothed reference-relative feedback, sensitivity synchronization, and JPEG/PNG upload with image-quality results. Web and Electron use the same React code. Windows is the native target checked by earlier automated Desktop smoke tests; physical-camera/platform acceptance and native macOS validation remain separate work. The [MTR snapshot](mtr/README.md#automated-verification) records current client/API/browser checks.
 
 The API stores sessions and retry keys in process memory. It has no database, authentication, saved history or connected server posture model. Image responses intentionally return `NO_DATA`, unavailable posture measurements and `NOT_EVALUATED` server person visibility. The Settings/Sessions layouts expose planned controls as unavailable rather than simulating completed features.
 
@@ -53,7 +53,7 @@ Their PostgreSQL, account, tray and full-body server components are proposed sco
 | Local CV               | `apps/client/src/features/pose/`, `features/assessment/` | Local worker inference, geometry, stable reference, freshness and reference-relative feedback.            |
 | Client API controllers | `apps/client/src/features/session/`, `features/media/`   | Session requests/counters/retries and consented-image request identity, cancellation and timeout.         |
 | Desktop shell          | `apps/client/electron/main.cjs`                          | Shared renderer, application lifecycle, secure local scheme and video-only permission handling.           |
-| FastAPI sessions       | `apps/api/app/sessions/`                                 | Validated create/read/finish routes, idempotency/conflicts and process-memory records.                    |
+| FastAPI sessions       | `apps/api/app/sessions/`                                 | Create/read/finish and sensitivity settings routes, idempotency/conflicts and process-memory records.     |
 | FastAPI media          | `apps/api/app/media/`                                    | Consented JPEG/PNG validation and image-quality heuristics; no connected pose measurements.               |
 | Integration formats    | `contracts/`, `fixtures/`                                | Draft schemas/types, OpenAPI snapshot and test/integration examples.                                      |
 
@@ -123,37 +123,38 @@ Use the [requirements and acceptance cases](requirements.md#8-acceptance-test-tr
 
 ## 7. Open architectural decisions
 
-- Connect reviewed server image-pose/measurement and shared frame-quality rules without changing the no-live-upload boundary.
+- Connect reviewed server image-pose/measurement processing without changing the no-live-upload boundary. POST-19 frame-quality rules are integrated; their experimental thresholds still require evaluation.
 - Evaluate detector coverage, geometry thresholds and model/device performance using the agreed test conditions.
 - Define durable storage, ownership/deletion and recovery before adding history; preserve or explicitly version existing contracts.
 - Define video/job resource limits and cleanup before media-processing extensions.
-- Implement notification/settings and capture ownership, then validate native permissions, packaging and target platforms.
+- Implement notification/background settings and capture ownership, then validate native permissions, packaging and target platforms. Current session sensitivity settings are already implemented.
 
 The module split permits these increments without requiring a service per feature. Deployment changes should follow measured workload or an independent deployment need. Update affected requirements, contracts, diagrams and acceptance evidence together.
 
 ## 8. Current course implementation and design rationale
 
-The implementation uses the shared `apps/client/` and `apps/api/` layout. The earlier standalone prototype is isolated in `legacy/python-prototype/`. The [charter](pa1/charter.md) and [team plan](project-plan.md#8-ten-week-project-plan) describe delivery priorities; they do not make planned components part of the running application. Proposed seconds-based `/api/v1` session fields do not replace the implemented millisecond `/sessions` contract. Calibration uses a median reference; the current TypeScript analyser is unsmoothed. EMA is a future comparison candidate.
+The implementation uses the shared `apps/client/` and `apps/api/` layout. The earlier standalone prototype is isolated in `legacy/python-prototype/`. The [charter](pa1/charter.md) and [team plan](project-plan.md#8-ten-week-project-plan) describe delivery priorities; they do not make planned components part of the running application. Proposed seconds-based `/api/v1` session fields do not replace the implemented millisecond `/sessions` contract. Calibration uses a median reference. POST-17 adds a 250 ms time-based EMA and Low/Normal/High sensitivity; the unsmoothed analyzer remains the B0 comparison baseline. Missing input resets filter history. POST-19 unusable quality blocks calibration/assessment and clears previous valid feedback. These engineering thresholds are experimental, not validated accuracy results.
 
 Users need consent, clear quality states and Stop; Almat's client/runtime concerns are lifecycle and permissions; Zhanel's geometry/session concerns are units and reference consistency; Diana's media/quality concerns are rejection and availability. The assessor needs traceable, reproducible evidence. The views below address these concerns.
 
 ### Components and data contracts
 
-| Component / implementation                            | Input and responsibility                                                                                            | Output / boundary                                                                                 |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| React pages: `apps/client/src/pages/`                 | User commands, permission/error/quality states and result presentation                                              | Calls feature controllers; does not embed server inference                                        |
-| Camera service: `features/camera/`                    | Exclusive ownership of the selected MediaStream; generation tokens reject late permission results                   | Camera events, monotonic timestamps and frames; Stop releases tracks                              |
-| Pose worker: `features/pose/`                         | Transferred ImageBitmap, source/view and increasing timestamp; local Tasks Vision/model/WASM; one request in flight | 33-point PoseFrame or no_pose; closes bitmap; no network frame upload                             |
-| Geometry/calibration/analyser: `features/assessment/` | Front-view landmarks, original width/height, visibility and user reference                                          | Pixel-space measurements, availability/reasons and WITHIN_REFERENCE/DEVIATION/NO_DATA             |
-| Session controller: `features/session/`               | Camera events and fresh analysis states; keys, pause accounting and frozen retries                                  | Aggregate create/finish requests only; old requests cannot replace a newer session                |
-| Image request controller: `features/media/`           | File, view and explicit processing consent                                                                          | Multipart selected-file request; cancellation, identity checks and 30-second timeout              |
-| FastAPI sessions: `apps/api/app/sessions/`            | Create/read/finish requests validated by Pydantic                                                                   | Process-memory SessionSummary; idempotency/conflict behaviour, no authentication or durable store |
-| FastAPI media: `apps/api/app/media/`                  | Consented JPEG/PNG; byte, signature, decoding and pixel validation                                                  | Image quality and structured reasons; server pose/measurement module is still planned             |
-| Electron main: `apps/client/electron/main.cjs`        | App lifecycle, custom secure scheme and video-only permission                                                       | Sandboxed/context-isolated renderer; notification-only bridge is planned, no current preload      |
+| Component / implementation                            | Input and responsibility                                                                                            | Output / boundary                                                                                         |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| React pages: `apps/client/src/pages/`                 | User commands, permission/error/quality states and result presentation                                              | Calls feature controllers; does not embed server inference                                                |
+| Camera service: `features/camera/`                    | Exclusive ownership of the selected MediaStream; generation tokens reject late permission results                   | Camera events, monotonic timestamps and frames; Stop releases tracks                                      |
+| Pose worker: `features/pose/`                         | Transferred ImageBitmap, source/view and increasing timestamp; local Tasks Vision/model/WASM; one request in flight | 33-point PoseFrame or no_pose; closes bitmap; no network frame upload                                     |
+| Geometry/calibration/analyser: `features/assessment/` | Front-view landmarks, original dimensions, valid quality, reference and sensitivity                                 | Pixel-space geometry, median reference, EMA feedback and WITHIN_REFERENCE/DEVIATION/NO_DATA               |
+| Local quality: `features/quality/`                    | Pose frame, source/view and locally sampled lighting metrics                                                        | Usable/degraded/unusable quality, structured reasons and recovery hints; unusable input blocks assessment |
+| Session controller: `features/session/`               | Camera events, fresh analysis states and sensitivity; keys, pause accounting and frozen retries                     | Aggregate create/finish and serialized sensitivity requests; old responses cannot replace current state   |
+| Image request controller: `features/media/`           | File, view and explicit processing consent                                                                          | Multipart selected-file request; cancellation, identity checks and 30-second timeout                      |
+| FastAPI sessions: `apps/api/app/sessions/`            | Validated create/read/finish and sensitivity GET/PUT                                                                | Process-memory records/settings; idempotency/conflicts, no authentication or durable store                |
+| FastAPI media: `apps/api/app/media/`                  | Consented JPEG/PNG; byte, signature, decoding and pixel validation                                                  | Image quality and structured reasons; server pose/measurement module is still planned                     |
+| Electron main: `apps/client/electron/main.cjs`        | App lifecycle, custom secure scheme and video-only permission                                                       | Sandboxed/context-isolated renderer; notification-only bridge is planned, no current preload              |
 
 `features/` paths in the table are relative to `apps/client/src/`. `contracts/types.ts`, `contracts/posterys.schema.json` and `fixtures/` define the draft wire formats. Python/Pydantic models are maintained in the API modules; contract/fixture checks help keep the representations aligned. `poseFrame.imageSize` is the unmirrored source size. Normalised x/y are multiplied by width/height before angles/ratios; z and model-estimated world coordinates do not establish calibrated clinical distances. Missing values are null with `available: false`. Capture timestamps use performance.now(); session start/end timestamps are UTC.
 
-Implemented routes are `GET /health`, `POST /sessions`, `GET /sessions/{id}`, `POST /sessions/{id}/finish`, and `POST /api/v1/assessments/images`. Errors use top-level `code`, `message`, `details`. Current session durations are milliseconds, not the technical concept's future seconds fields. OpenAPI is served at `/openapi.json`; interactive docs are `/docs` while the API runs.
+Implemented routes are `GET /health`, `POST /sessions`, `GET /sessions/{id}`, `POST /sessions/{id}/finish`, `GET /sessions/{id}/settings`, `PUT /sessions/{id}/settings`, and `POST /api/v1/assessments/images`. Session settings currently contain sensitivity only; they are not background-reminder settings. API CORS permits GET, POST and PUT for explicit local origins. Errors use top-level `code`, `message`, `details`. Current session durations are milliseconds, not the technical concept's future seconds fields. OpenAPI is served at `/openapi.json`; interactive docs are `/docs` while the API runs.
 
 ### Views and implementation links
 

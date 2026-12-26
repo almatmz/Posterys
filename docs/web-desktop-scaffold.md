@@ -141,7 +141,7 @@ Remove-Item Env:POSTERYS_SMOKE_API
 - This is a single-person Pose Lite CPU baseline. The 12 fps cap is scheduling configuration, not a measured performance guarantee. Formal latency, accuracy, quality/coverage and device evaluation remain pending.
 - Camera permission prompts cannot be cancelled by JavaScript. Stop prevents subsequent capture and releases any stream delivered late, but the browser/OS may keep its prompt open.
 - Worker/model failures are shown without crashing. A functioning camera preview may remain active after inference failure until the user stops it.
-- There is no recording, live-frame upload, login, durable session storage or final quality gate. Reference comparison is experimental; upload results still have no server-side posture measurements. Pending client summaries are lost on reload/exit; page-exit delivery is best effort.
+- There is no recording, live-frame upload, login or durable session storage. POST-19 quality gating is implemented with experimental visibility/framing/lighting/position thresholds; formal accuracy and platform evaluation remain pending. Upload results still have no server-side posture measurements. Pending client summaries are lost on reload/exit; page-exit delivery is best effort.
 - Almat provides camera events and the inference adapter; Zhanel owns calibration/analysis and session APIs; Diana coordinates media/quality contracts. The shared client now connects these layers for live sessions. Review shared fields and fixtures with the owners; the draft contracts do not imply team approval.
 - Existing diagrams describe the broader proposal and are preserved. The ADR and this document describe the implemented slice.
 
@@ -150,6 +150,8 @@ Asset sources and runtime behavior: [MediaPipe Pose Landmarker](https://develope
 ## POST-18 camera integration and interface
 
 23 December 2026. Almat's camera integration and the requested app-wide visual update are implemented locally. The shared interface follows the five existing mockups; their source images and all existing diagrams are unchanged. This update reuses the current calibration, analysis and session APIs without adding new backend routes or changing shared wire formats. POST-17 analysis refinements and POST-19 quality gates remain their owners' work.
+
+26 December follow-up: POST-17 and POST-19 are now integrated in `main`. The live flow includes EMA filtering, sensitivity controls and session-settings GET/PUT routes, plus structured quality warnings and blocking/recovery behaviour. See [POST-17](POST-17/README.md), [POST-19](POST-19/README.md) and the [MTR technical verification](mtr/README.md#automated-verification). The dated POST-18 record below describes that increment, not the later contributors' work.
 
 ### Camera behaviour and handoff
 
@@ -162,12 +164,12 @@ Asset sources and runtime behavior: [MediaPipe Pose Landmarker](https://develope
 
 ### Screens and implementation
 
-| Area | Implementation | Current behaviour |
-| --- | --- | --- |
-| Shared shell | `src/App.tsx`, `src/styles.css` | Monitor, Photo / video, Results, Sessions and Settings; responsive cards and controls, keyboard focus, consistent navigation. The obsolete landing page is removed; `#home` still opens Monitor. |
-| Monitor | `src/pages/CameraPage.tsx`, `src/features/camera/`, `src/features/pose/` | Device selection, permission and stream lifecycle, camera-to-worker processing, reference/status/measurement cards and session synchronization. |
+| Area                      | Implementation                                                           | Current behaviour                                                                                                                                                                                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared shell              | `src/App.tsx`, `src/styles.css`                                          | Monitor, Photo / video, Results, Sessions and Settings; responsive cards and controls, keyboard focus, consistent navigation. The obsolete landing page is removed; `#home` still opens Monitor.                                                                                                   |
+| Monitor                   | `src/pages/CameraPage.tsx`, `src/features/camera/`, `src/features/pose/` | Device selection, permission and stream lifecycle, camera-to-worker processing, reference/status/measurement cards and session synchronization.                                                                                                                                                    |
 | Photo / video and Results | `src/pages/AssessmentPage.tsx`, `ResultsPage.tsx`, `src/features/media/` | JPEG/PNG selection or drop, local landmarks, 10 MiB/25 MP/decode checks, explicit consent and actual API quality results. Successful submission opens Results. Completed results survive navigation in memory; file/view/consent changes invalidate them and leaving a pending request cancels it. |
-| Sessions and Settings | `src/pages/HistoryPage.tsx`, `SettingsPage.tsx` | Actual latest in-memory session counters; layouts for planned background/reminder/history features. Unimplemented controls are disabled and explained. |
+| Sessions and Settings     | `src/pages/HistoryPage.tsx`, `SettingsPage.tsx`                          | Actual latest in-memory session counters; layouts for planned background/reminder/history features. Unimplemented controls are disabled and explained.                                                                                                                                             |
 
 Paths in this table are relative to `apps/client/`. MP4, full-body live assessment, server posture measurements, durable history, PDF, notifications and background capture are not implemented by this change. No sample measurement, saved-session record or notification is presented as a real result.
 
