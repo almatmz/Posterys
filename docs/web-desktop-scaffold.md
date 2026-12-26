@@ -34,7 +34,7 @@ flowchart LR
 
 ## API setup
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), reopen the terminal and check `uv --version`. Windows users can install it with `winget install --id=astral-sh.uv -e`; other installation methods are linked in the official guide. From the root of the cloned repository, prepare Python and the API dependencies once:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and check `uv --version` before running the commands below. Windows users can use WinGet or the official PowerShell installer; both are documented in the [repository prerequisites](../README.md#prerequisites). After installation, restart the terminal application; for an integrated terminal, fully exit and reopen VS Code to refresh its inherited PATH. A cloned repository does not install `uv`, and setup does not depend on another developer's `.tools/` directory. From the root of the cloned repository, prepare Python and the API dependencies once:
 
 ```text
 uv python install 3.12

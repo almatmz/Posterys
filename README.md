@@ -40,7 +40,21 @@ On Windows, uv can be installed with the [official WinGet command](https://docs.
 winget install --id=astral-sh.uv -e
 ```
 
-Reopen the terminal after installing tools. Confirm `node --version` reports version 24 and that `npm --version` and `uv --version` work before continuing.
+If WinGet is unavailable, use the [official PowerShell installer](https://docs.astral.sh/uv/getting-started/installation/#standalone-installer) instead:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+After installing tools, close and reopen the terminal application. If using the VS Code terminal, fully exit and reopen VS Code so its terminals inherit the updated PATH. Then check:
+
+```text
+node --version
+npm --version
+uv --version
+```
+
+Node must report version 24. If PowerShell reports that `uv` is not recognized, its installation or PATH setup is incomplete; finish this prerequisite before running the commands below. A repository clone does not install system tools. `.tools/` is optional local tooling and is not required or distributed through Git.
 
 ### First-time setup
 
