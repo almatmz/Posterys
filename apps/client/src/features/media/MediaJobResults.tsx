@@ -1,13 +1,14 @@
 import type { MediaJobResult } from '../../../../../contracts/media-jobs';
 import { ImagePreview } from './ImagePreview';
 import { useMediaAssessment } from './MediaAssessmentProvider';
+import { VideoPreview } from './VideoPreview';
 
 export function MediaJobResults({ result }: { result: MediaJobResult }) {
   const media = useMediaAssessment();
   return (
     <div className="results-layout">
       <div className="result-preview">
-        <ImagePreview result />
+        {media.isVideo ? <VideoPreview /> : <ImagePreview result />}
         <p className="field-help">{media.file?.name}</p>
       </div>
       <aside className="results-sidebar">
@@ -59,7 +60,7 @@ export function MediaJobResults({ result }: { result: MediaJobResult }) {
           </section>
         ))}
         <a href="#assessment" className="button secondary">
-          Choose another image
+          Choose another file
         </a>
         <details className="diagnostics">
           <summary>Result details</summary>

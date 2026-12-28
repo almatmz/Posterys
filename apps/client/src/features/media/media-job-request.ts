@@ -7,6 +7,8 @@ import type {
 import type { View } from '../../../../../contracts/types';
 import { decodeImageSize, uploadJob, type JobUploader } from './job-upload';
 import { readMediaJob, readMediaJobResult, serviceError } from './media-job-validation';
+import { isVideoFile, validateMediaFile } from './media-input';
+import { sampleVideo, type SampledVideo } from './video-sampling';
 
 type Phase = 'idle' | 'preparing' | 'uploading' | MediaJob['status'];
 export interface MediaJobState {
@@ -17,6 +19,8 @@ export interface MediaJobState {
   result: MediaJobResult | null;
   error: string;
   cancellation: string;
+  sampledFrames: number;
+  sampleTotal: number;
 }
 const idle = (): MediaJobState => ({
   phase: 'idle',
@@ -26,6 +30,8 @@ const idle = (): MediaJobState => ({
   result: null,
   error: '',
   cancellation: '',
+  sampledFrames: 0,
+  sampleTotal: 0,
 });
 export const isJobBusy = (phase: Phase) =>
   ['preparing', 'uploading', 'queued', 'processing'].includes(phase);
@@ -35,11 +41,13 @@ interface Attempt {
   key: string;
   manifest?: MediaJobManifest;
   job?: MediaJob;
+  frames?: SampledVideo['frames'];
 }
 interface Dependencies {
   fetcher?: typeof fetch;
   uploader?: JobUploader;
   decode?: (file: File) => Promise<MediaSize>;
+  sample?: typeof sampleVideo;
   uuid?: () => string;
   pollMs?: number;
   requestTimeoutMs?: number;
@@ -82,6 +90,7 @@ export class MediaJobRequest {
   private readonly fetcher;
   private readonly uploader;
   private readonly decode;
+  private readonly sample;
   private readonly uuid;
   private readonly pollMs;
   private readonly requestTimeoutMs;
@@ -92,6 +101,7 @@ export class MediaJobRequest {
     this.fetcher = options.fetcher ?? globalThis.fetch.bind(globalThis);
     this.uploader = options.uploader ?? uploadJob;
     this.decode = options.decode ?? decodeImageSize;
+    this.sample = options.sample ?? sampleVideo;
     this.uuid = options.uuid ?? (() => crypto.randomUUID());
     this.pollMs = options.pollMs ?? 1000;
     this.requestTimeoutMs = options.requestTimeoutMs ?? 15_000;
@@ -118,6 +128,7 @@ export class MediaJobRequest {
   cancel(reset = true) {
     const previous = this.attempt;
     const busy = isJobBusy(this.state.phase);
+    const localOnly = this.state.phase === 'preparing' && !previous?.manifest;
     this.generation++;
     this.operation?.abort(new DOMException('Operation cancelled', 'AbortError'));
     this.operation = null;
@@ -129,9 +140,11 @@ export class MediaJobRequest {
             phase: 'cancelled',
             error: '',
             result: null,
-            cancellation: previous?.job
-              ? 'Stopped waiting. Requesting server cancellation…'
-              : 'Stopped locally. If the upload reached the server, it may still be processed.',
+            cancellation: localOnly
+              ? 'Preparation cancelled. Nothing was uploaded.'
+              : previous?.job
+                ? 'Stopped waiting. Requesting server cancellation…'
+                : 'Stopped locally. If the upload reached the server, it may still be processed.',
           },
     );
     if (previous?.job && (busy || ['queued', 'processing'].includes(previous.job.status)))
@@ -189,7 +202,7 @@ export class MediaJobRequest {
       this.publish({ cancellation, ...(updated ? { job: updated } : {}) });
   }
 
-  async submitImage(file: File, view: View): Promise<void> {
+  async submit(file: File, view: View): Promise<void> {
     this.cancel();
     this.attempt = { file, view, key: this.uuid() };
     await this.run(this.attempt);
@@ -211,33 +224,60 @@ export class MediaJobRequest {
     this.publish({ ...idle(), phase: 'preparing' });
     let deadline: ReturnType<typeof setTimeout> | undefined;
     try {
-      if (
-        !attempt.file.size ||
-        attempt.file.size > 10 * 1024 * 1024 ||
-        !/\.(jpe?g|png)$/i.test(attempt.file.name)
-      )
-        throw new Error('Choose a nonempty JPEG or PNG image up to 10 MiB.');
+      const inputError = validateMediaFile(attempt.file, true);
+      if (inputError) throw new Error(inputError);
       if (!attempt.manifest) {
-        const size = await abortable(
-          this.decode(attempt.file),
-          AbortSignal.any([controller.signal, AbortSignal.timeout(this.requestTimeoutMs)]),
-        );
-        if (!active()) return;
-        attempt.manifest = {
-          schemaVersion: '0.1.0-draft',
-          clientRequestId: attempt.key,
-          consentToProcess: true,
-          view: attempt.view,
-          inputType: 'image',
-          mimeType: /\.png$/i.test(attempt.file.name) ? 'image/png' : 'image/jpeg',
-          sourceSize: size,
-        };
+        if (isVideoFile(attempt.file)) {
+          const sampled = await abortable(
+            this.sample(attempt.file, controller.signal, (completed, total) => {
+              if (active()) this.publish({ sampledFrames: completed, sampleTotal: total });
+            }),
+            controller.signal,
+          );
+          if (!active()) return;
+          attempt.manifest = {
+            schemaVersion: '0.1.0-draft',
+            clientRequestId: attempt.key,
+            consentToProcess: true,
+            view: attempt.view,
+            inputType: 'video',
+            mimeType: 'video/mp4',
+            durationMs: sampled.durationMs,
+            sourceSize: sampled.sourceSize,
+            samplingVersion: 'uniform-midpoints-v1',
+            frames: sampled.frames.map((frame) => frame.descriptor),
+          };
+          attempt.frames = sampled.frames;
+        } else {
+          const size = await abortable(
+            this.decode(attempt.file),
+            AbortSignal.any([controller.signal, AbortSignal.timeout(this.requestTimeoutMs)]),
+          );
+          if (!active()) return;
+          attempt.manifest = {
+            schemaVersion: '0.1.0-draft',
+            clientRequestId: attempt.key,
+            consentToProcess: true,
+            view: attempt.view,
+            inputType: 'image',
+            mimeType: /\.png$/i.test(attempt.file.name) ? 'image/png' : 'image/jpeg',
+            sourceSize: size,
+          };
+        }
       }
       const manifest = attempt.manifest;
+      if (manifest.inputType === 'video')
+        this.publish({
+          sampledFrames: manifest.frames.length,
+          sampleTotal: manifest.frames.length,
+        });
       if (!attempt.job) {
         const form = new FormData();
         form.append('manifest', JSON.stringify(manifest));
-        form.append('file', attempt.file);
+        if (manifest.inputType === 'video') {
+          for (const frame of attempt.frames!)
+            form.append('frames', frame.blob, frame.descriptor.filename);
+        } else form.append('file', attempt.file);
         this.publish({ phase: 'uploading' });
         const upload = this.uploader(this.base, form, controller.signal, (loaded, total) => {
           if (active()) this.publish({ uploadedBytes: loaded, totalBytes: total });
@@ -260,6 +300,7 @@ export class MediaJobRequest {
         if (!active()) return;
         if (reply.status < 200 || reply.status >= 300) throw serviceError(reply.status, reply.body);
         attempt.job = readMediaJob(reply.body, manifest);
+        attempt.frames = undefined;
       }
       deadline = setTimeout(
         () =>
@@ -290,6 +331,7 @@ export class MediaJobRequest {
           );
           if (!active()) return;
           this.publish({ phase: 'completed', result: readMediaJobResult(body, manifest, current) });
+          attempt.frames = undefined;
           break;
         }
         await pause(this.pollMs, controller.signal);

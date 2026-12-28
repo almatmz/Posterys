@@ -3,6 +3,8 @@ import { MediaJobRequest } from '../features/media/media-job-request';
 import { readMediaJob, readMediaJobResult } from '../features/media/media-job-validation';
 import type { UploadReply } from '../features/media/job-upload';
 import type { MediaJob, MediaJobManifest, MediaJobResult } from '../../../../contracts/media-jobs';
+import examples from '../../../../fixtures/media-jobs.json';
+import type { SampledVideo } from '../features/media/video-sampling';
 
 const input: MediaJobManifest = {
   schemaVersion: '0.1.0-draft',
@@ -85,7 +87,7 @@ describe('media job lifecycle against controlled transport replies', () => {
       },
     });
     request.subscribe(() => phases.push(request.getSnapshot().phase));
-    await request.submitImage(file(), 'front');
+    await request.submit(file(), 'front');
     expect(phases).toEqual(
       expect.arrayContaining(['preparing', 'uploading', 'queued', 'processing', 'completed']),
     );
@@ -106,7 +108,7 @@ describe('media job lifecycle against controlled transport replies', () => {
         return { status: 202, body: snapshot('failed', key) };
       },
     });
-    await request.submitImage(file(), 'front');
+    await request.submit(file(), 'front');
     await request.retry();
     expect(request.getSnapshot().error).toBe('Unable to process this image.');
     await request.retry();
@@ -121,7 +123,7 @@ describe('media job lifecycle against controlled transport replies', () => {
       return json(result);
     });
     const request = new MediaJobRequest({ ...defaults, requestTimeoutMs: 10, uploader, fetcher });
-    await request.submitImage(file(), 'front');
+    await request.submit(file(), 'front');
     expect(request.getSnapshot().error).toContain('timed out');
     await request.retry();
     expect(request.getSnapshot().result).toEqual(result);
@@ -136,7 +138,7 @@ describe('media job lifecycle against controlled transport replies', () => {
       fetcher,
       uploader: async () => ({ status: 202, body: snapshot() }),
     });
-    const pending = request.submitImage(file(), 'front');
+    const pending = request.submit(file(), 'front');
     await vi.waitFor(() => expect(request.getSnapshot().phase).toBe('queued'));
     request.cancel(false);
     await pending;
@@ -157,7 +159,7 @@ describe('media job lifecycle against controlled transport replies', () => {
         throw new TypeError('Network error');
       },
     });
-    const pending = request.submitImage(file(), 'front');
+    const pending = request.submit(file(), 'front');
     await vi.waitFor(() => expect(request.getSnapshot().phase).toBe('queued'));
     request.cancel(false);
     await pending;
@@ -177,7 +179,7 @@ describe('media job lifecycle against controlled transport replies', () => {
         return json(snapshot('cancelled'));
       },
     });
-    await request.submitImage(file(), 'front');
+    await request.submit(file(), 'front');
     expect(request.getSnapshot().phase).toBe('failed');
     request.cancel();
     await vi.waitFor(() => expect(cancellations).toBe(1));
@@ -188,7 +190,7 @@ describe('media job lifecycle against controlled transport replies', () => {
     const late = deferred<UploadReply>();
     const fetcher = vi.fn<typeof fetch>(async () => json(snapshot('cancelled')));
     const request = new MediaJobRequest({ ...defaults, fetcher, uploader: () => late.promise });
-    const pending = request.submitImage(file(), 'front');
+    const pending = request.submit(file(), 'front');
     await vi.waitFor(() => expect(request.getSnapshot().phase).toBe('uploading'));
     request.cancel();
     await pending;
@@ -208,7 +210,7 @@ describe('media job lifecycle against controlled transport replies', () => {
       fetcher,
       uploader: async () => ({ status: 202, body: snapshot('completed') }),
     });
-    const pending = request.submitImage(file(), 'front');
+    const pending = request.submit(file(), 'front');
     await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
     request.cancel();
     await pending;
@@ -238,9 +240,9 @@ describe('media job lifecycle against controlled transport replies', () => {
           ? old.promise
           : Promise.resolve({ status: 202, body: snapshot('completed', 'request-2') }),
     });
-    const first = request.submitImage(file(), 'front');
+    const first = request.submit(file(), 'front');
     await vi.waitFor(() => expect(request.getSnapshot().phase).toBe('uploading'));
-    await request.submitImage(file(), 'front');
+    await request.submit(file(), 'front');
     await first;
     expect(request.getSnapshot().result?.jobId).toBe('job-request-2');
     old.resolve({ status: 202, body: snapshot() });
@@ -264,7 +266,7 @@ describe('media job lifecycle against controlled transport replies', () => {
       uploader,
       fetcher,
     });
-    await request.submitImage(file(), 'front');
+    await request.submit(file(), 'front');
     expect(request.getSnapshot().error).toContain('Processing exceeded');
     completed = true;
     await request.retry();
@@ -281,7 +283,7 @@ describe('media job lifecycle against controlled transport replies', () => {
         fetcher,
         uploader: async () => ({ status, body: null }),
       });
-      await request.submitImage(file(), 'front');
+      await request.submit(file(), 'front');
       expect(request.getSnapshot().phase).toBe('failed');
       expect(request.getSnapshot().error).not.toBe('');
       expect(fetcher).not.toHaveBeenCalled();
@@ -296,7 +298,7 @@ describe('media job lifecycle against controlled transport replies', () => {
       fetcher,
       uploader: async () => ({ status: 202, body: snapshot() }),
     });
-    const pending = request.submitImage(file(), 'front');
+    const pending = request.submit(file(), 'front');
     await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
     await new Promise((resolve) => setTimeout(resolve, 10));
     expect(fetcher).toHaveBeenCalledTimes(1);
@@ -304,6 +306,103 @@ describe('media job lifecycle against controlled transport replies', () => {
     await pending;
     expect(request.getSnapshot().phase).toBe('failed');
     expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('video job handoff and retries', () => {
+  const manifest = examples.videoManifest as Extract<MediaJobManifest, { inputType: 'video' }>;
+  const sampled: SampledVideo = {
+    durationMs: manifest.durationMs,
+    sourceSize: manifest.sourceSize,
+    frames: manifest.frames.map((descriptor) => ({
+      descriptor,
+      blob: new Blob(['test JPEG bytes'], { type: 'image/jpeg' }),
+    })),
+  };
+  const video = () => new File(['original-video-and-audio'], 'input.mp4', { type: 'video/mp4' });
+
+  it('reuses identical prepared bytes after uncertain creation, uploads no original and displays the matching video result', async () => {
+    const sample = vi.fn(async (_file, _signal, progress) => {
+      progress(2, 2);
+      return sampled;
+    });
+    let uploads = 0;
+    const request = new MediaJobRequest({
+      sample,
+      uuid: () => manifest.clientRequestId,
+      fetcher: async () => json(examples.result),
+      uploader: async (_url, form) => {
+        expect(form.get('file')).toBeNull();
+        expect(JSON.parse(String(form.get('manifest')))).toEqual(manifest);
+        const frames = form.getAll('frames') as File[];
+        expect(frames.map((frame) => frame.name)).toEqual(['frame-000.jpg', 'frame-001.jpg']);
+        expect(await frames[0].text()).toBe('test JPEG bytes');
+        if (++uploads === 1) throw new Error('Unknown acceptance');
+        return { status: 202, body: examples.jobs[2] };
+      },
+    });
+    await request.submit(video(), 'front');
+    expect(request.getSnapshot().sampledFrames).toBe(2);
+    expect(request.getSnapshot().error).toBe('Unknown acceptance');
+    await request.retry();
+    expect(sample).toHaveBeenCalledTimes(1);
+    expect(uploads).toBe(2);
+    expect(request.getSnapshot().result).toEqual(examples.result);
+  });
+
+  it('stops before upload when decoding fails', async () => {
+    const uploader = vi.fn();
+    const request = new MediaJobRequest({
+      uploader,
+      sample: async () => {
+        throw new Error('Unsupported video codec');
+      },
+    });
+    await request.submit(video(), 'front');
+    expect(request.getSnapshot().error).toBe('Unsupported video codec');
+    expect(uploader).not.toHaveBeenCalled();
+  });
+
+  it('discards late sampling output/progress when preparation was cancelled', async () => {
+    const late = deferred<SampledVideo>();
+    const uploader = vi.fn();
+    let progress!: (done: number, total: number) => void;
+    const request = new MediaJobRequest({
+      uploader,
+      sample: (_file, _signal, report) => {
+        progress = report;
+        return late.promise;
+      },
+    });
+    const pending = request.submit(video(), 'front');
+    request.cancel(false);
+    await pending;
+    late.resolve(sampled);
+    progress(2, 2);
+    await Promise.resolve();
+    expect(request.getSnapshot().phase).toBe('cancelled');
+    expect(request.getSnapshot().sampledFrames).toBe(0);
+    expect(request.getSnapshot().cancellation).toContain('Nothing was uploaded');
+    expect(uploader).not.toHaveBeenCalled();
+  });
+
+  it('prepares a fresh payload under a new key after a known server failure', async () => {
+    let sequence = 0;
+    const sample = vi.fn(async () => sampled);
+    const keys: string[] = [];
+    const request = new MediaJobRequest({
+      sample,
+      uuid: () => `video-${++sequence}`,
+      uploader: async (_url, form) => {
+        const key = JSON.parse(String(form.get('manifest'))).clientRequestId;
+        keys.push(key);
+        return { status: 202, body: { ...examples.jobs[3], clientRequestId: key } };
+      },
+    });
+    await request.submit(video(), 'front');
+    await request.retry();
+    expect(keys).toEqual(['video-1', 'video-2']);
+    expect(sample).toHaveBeenCalledTimes(2);
   });
 });
 

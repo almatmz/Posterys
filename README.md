@@ -1,14 +1,14 @@
 # Posterys
 
-Posterys is a shared Web/Desktop application for preliminary posture feedback during seated computer use and image-based assessments. It is intended for students and people who spend long periods working at a computer. Live camera processing runs on the user's device; selected images are sent to the API only after consent and submission.
+Posterys is a shared Web/Desktop application for preliminary posture feedback during seated computer use and media-based assessments. It is intended for students and people who spend long periods working at a computer. Live camera processing runs on the user's device. Selected images, or JPEG frames sampled from a selected video, are sent only after consent and submission; original video and audio are not uploaded.
 
 ## Current implementation
 
 - **Monitor:** camera selection, local MediaPipe landmarks, quality/recovery guidance, reference calibration, smoothed posture-change feedback, sensitivity controls and Start/Pause/Resume/Stop.
-- **Photo / video and Results:** JPEG/PNG selection, a local landmark preview, consent-controlled upload and API image-quality results.
+- **Photo / video and Results:** JPEG/PNG selection, local landmark preview and API image-quality results. The [POST-21 job client](docs/POST-21/README.md) also supports local MP4 preview/frame sampling, upload progress, cancellation/retry and job-status/result presentation; it requires the pending POST-22 job API.
 - **Sessions:** create/finish synchronization and the latest in-memory session counters.
 
-Current limitations: image posture measurements, MP4 assessment, durable history, background monitoring, native reminders and PDF export are not implemented. Their interface controls are unavailable. GOOD POSTURE means within the user's selected reference range; it does not establish that the reference is medically healthy.
+Current limitations: asynchronous job execution and server posture measurements are not connected yet. Assessment job reports an unavailable-service error against the current API. Durable history, background monitoring, native reminders and PDF export are not implemented; their controls are unavailable. GOOD POSTURE means within the user's selected reference range; it does not establish that the reference is medically healthy.
 
 ## Repository structure
 

@@ -7,7 +7,7 @@ export function ResultsTabs({ history = false }: { history?: boolean }) {
   return (
     <nav className="results-tabs" aria-label="Result views">
       <a href="#results" aria-current={!history ? 'page' : undefined}>
-        Image assessment
+        Media assessment
       </a>
       <a href="#history" aria-current={history ? 'page' : undefined}>
         Sessions

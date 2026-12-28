@@ -3,6 +3,7 @@ import type { View } from '../../../../contracts/types';
 import { useMediaAssessment } from '../features/media/MediaAssessmentProvider';
 import { ImagePreview } from '../features/media/ImagePreview';
 import { MediaJobProgress } from '../features/media/MediaJobProgress';
+import { VideoPreview } from '../features/media/VideoPreview';
 
 export function AssessmentPage() {
   const media = useMediaAssessment();
@@ -31,12 +32,16 @@ export function AssessmentPage() {
               setDragging(false);
               if (e.dataTransfer.files.length > 1) {
                 media.chooseFile(null);
-                media.setInputError('Choose one image at a time.');
+                media.setInputError('Choose one file at a time.');
               } else media.chooseFile(e.dataTransfer.files[0] ?? null);
             }}
           >
             {media.previewUrl ? (
-              <ImagePreview />
+              media.isVideo ? (
+                <VideoPreview />
+              ) : (
+                <ImagePreview />
+              )
             ) : (
               <div className="drop-empty">
                 <svg className="upload-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -44,9 +49,17 @@ export function AssessmentPage() {
                   <circle cx="16" cy="18" r="3" />
                   <path d="m7 34 11-11 8 8 6-6 9 10" />
                 </svg>
-                <h2>Drop a full-body photo</h2>
+                <h2>
+                  {media.processingMode === 'job'
+                    ? 'Drop a photo or short MP4 video'
+                    : 'Drop a full-body photo'}
+                </h2>
                 <p>JPEG or PNG · up to 10 MiB · 25 megapixels</p>
-                <p className="field-help">Video assessment is not available yet.</p>
+                <p className="field-help">
+                  {media.processingMode === 'job'
+                    ? 'MP4 · up to 100 MiB · 60 seconds · sampled locally'
+                    : 'For MP4 video, select Assessment job.'}
+                </p>
               </div>
             )}
             <div className="upload-actions">
@@ -55,8 +68,16 @@ export function AssessmentPage() {
                 id="assessment-file"
                 className="sr-only"
                 type="file"
-                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                aria-label="Choose a JPEG or PNG image"
+                accept={
+                  media.processingMode === 'job'
+                    ? '.jpg,.jpeg,.png,.mp4,image/jpeg,image/png,video/mp4'
+                    : '.jpg,.jpeg,.png,image/jpeg,image/png'
+                }
+                aria-label={
+                  media.processingMode === 'job'
+                    ? 'Choose a JPEG or PNG image, or an MP4 video'
+                    : 'Choose a JPEG or PNG image'
+                }
                 onChange={(e) => {
                   media.chooseFile(e.target.files?.[0] ?? null);
                   e.target.value = '';
@@ -92,7 +113,11 @@ export function AssessmentPage() {
               <option value="front">Front</option>
               <option value="side">Side</option>
             </select>
-            <span className="field-help">Posture measurements are not available yet.</span>
+            <span className="field-help">
+              {media.processingMode === 'job'
+                ? 'Choose the view shown throughout the image or video.'
+                : 'Posture measurements are not available yet.'}
+            </span>
           </section>
           {media.inputError && (
             <p className="notice error-message" role="alert">
@@ -115,7 +140,7 @@ export function AssessmentPage() {
             </select>
             <p className="field-help">
               {media.processingMode === 'job'
-                ? 'Upload the image and follow its processing status. Requires a connected assessment service.'
+                ? 'Assess an image or sampled MP4 frames. Requires a connected assessment service.'
                 : 'Checks image quality only. Posture measurements are not included.'}
             </p>
           </section>
@@ -138,8 +163,10 @@ export function AssessmentPage() {
             <p className="field-help">Framing guidance, not an automatic quality check.</p>
           </section>
           <p className="notice privacy-notice">
-            <strong>Preview stays on this device.</strong> The selected image is uploaded only after
-            you consent and submit.
+            <strong>Preview stays on this device.</strong>{' '}
+            {media.isVideo
+              ? 'Only sampled JPEG frames and metadata are uploaded after consent and submission. Original video and audio are not sent.'
+              : 'The selected image is uploaded only after you consent and submit.'}
           </p>
           <section className="card">
             <label className="toggle-row disabled-control">
@@ -155,7 +182,11 @@ export function AssessmentPage() {
                 checked={media.consent}
                 onChange={(e) => media.setConsent(e.target.checked)}
               />
-              <span>I agree to send this selected image to the server for processing.</span>
+              <span>
+                {media.isVideo
+                  ? 'I agree to send sampled frames and metadata from this video to the server for processing.'
+                  : 'I agree to send this selected image to the server for processing.'}
+              </span>
             </label>
             <p className="field-help">
               {media.processingMode === 'job'

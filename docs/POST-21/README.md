@@ -1,14 +1,14 @@
 # POST-21 Media upload flow
 
-**Owner:** Almat. **Status:** proposed contract and image-job client implemented; backend handoff awaits POST-22 and measurement definitions await POST-20. Local MP4 sampling is the next implementation stage. No asynchronous backend routes are implemented here.
+**Owner:** Almat. **Status:** client image/video job flow and local MP4 sampling implemented against the proposed contract. Backend handoff awaits POST-22 and measurement definitions await POST-20. No asynchronous backend routes are implemented here.
 
 ## Current client behaviour
 
-On **Photo / video**, **Quick image quality check** remains the default and uses the existing synchronous image-quality endpoint. Choose **Assessment job** to send a JPEG/PNG through the proposed job API. It shows preparation, actual multipart upload byte progress (or an indeterminate indicator), server queue/processing states and frame counts, completion and failures. Completed jobs load a matching result; unavailable measurements stay unavailable. Changing file/view/mode, withdrawing consent or leaving an unfinished assessment detaches it and attempts cancellation when the job ID is known.
+On **Photo / video**, **Quick image quality check** remains the default and uses the existing synchronous image-quality endpoint. Choose **Assessment job** to submit a JPEG/PNG or sampled MP4 frames through the proposed job API. For MP4, a local preview checks duration/container/runtime support; after consent and submission, preparation progress counts extracted frames. It then shows actual multipart upload byte progress (or an indeterminate indicator), server queue/processing states and frame counts, completion and failures. Completed jobs load a matching result; unavailable measurements stay unavailable. Changing file/view/mode, withdrawing consent or leaving an unfinished assessment detaches it and attempts cancellation when the job ID is known.
 
 **Retry assessment** reuses an uncertain creation key, resumes a known unfinished job, or creates a new key after a known server failure. HTTP errors, connection failures, stalled uploads and bounded processing timeouts are recoverable. Old replies cannot navigate to results or replace a new selection. Cancellation confirmation is shown only after a valid terminal server response.
 
-The current API does not expose the proposed job routes. With that API, **Assessment job** reports that the service is unavailable; it does not simulate a job or silently switch endpoints. The existing quality check continues to work. MP4 selection remains unsupported in this stage. Browser tests intercept the job HTTP routes to verify client behaviour; they are not proof of POST-22 integration or end-to-end video assessment.
+The current API does not expose the proposed job routes. With that API, **Assessment job** reports that the service is unavailable; it does not simulate a job or silently switch endpoints. The existing quality check continues to work. Browser tests decode a real MP4 locally and intercept the job HTTP routes to verify the handoff; they are not proof of POST-22 integration or server video assessment.
 
 ## Processing boundary and responsibilities
 
@@ -35,11 +35,15 @@ Suggested errors: 403 consent required, 413 size/count limit, 415 unsupported me
 
 These are bounded development defaults for review, not previously agreed team settings or medically validated parameters. Image limits remain 10 MiB and 25 megapixels. Proposed video limits are 100 MiB, 60 seconds and 3840 × 2160 pixels maximum source area; the browser must actually decode the MP4 codec. MP4 extension/MIME alone does not establish codec support.
 
+The client checks for an ISO BMFF `ftyp` box within the first 64 KiB, then loads actual video metadata. Renamed non-MP4 files, unknown/infinite duration, excessive duration/area and decoding failures are rejected. Unusual MP4 layouts with a later header require re-export. Codec availability depends on the browser/Electron build and OS; H.264 MP4 is the tested baseline, not a promise that every MP4 codec works. Silent preview uses local object URLs and releases its player on navigation or file changes. No video pose overlay, server posture analysis or persistent history is implied by preview/sampling.
+
 For duration `D` milliseconds, choose `N = min(30, max(1, ceil(D / 1000)))`. Target times are `(i + 0.5) × D / N` for `i = 0..N-1`: this covers the entire clip rather than truncating its end when the frame cap is reached. One-frame clips use the midpoint. Reject unknown, infinite, zero or excessive duration. The proposed sampling version is `uniform-midpoints-v1`.
 
 Each descriptor carries a zero-based index, safe filename `frame-000.jpg`, target time, actual media time reported after seek, and encoded width/height. Require sequential unique indices/filenames, strictly increasing times within `[0, D)`, and one matching multipart JPEG per descriptor. Browser-reported seek times are media positions, not guaranteed forensic frame timestamps. They are unrelated to live `PoseFrame.timestampMs` (`performance.now()`).
 
 Resize proportionally without upscaling, using at most 1280 pixels on the long side. Encode JPEG with a proposed initial quality of 0.85; cap each encoded frame at 512 KiB and total frame bytes at 15 MiB. If bounded encoding cannot meet the limit, report an error. Record source and encoded sizes so processing can use the correct geometry. Release temporary canvases, object URLs and decoder resources on success, error or cancellation. Extraction should run serially with cancellation/seek timeouts and yield to the UI between frames.
+
+Implemented encoding tries JPEG qualities 0.85, 0.70, 0.55 and 0.40 before reporting an oversized frame. Metadata, seeks and encodes have ten-second deadlines; the whole sampling operation has a two-minute limit. Extraction yields between frames. Preparation cancellation sends nothing. If creation fails without a confirmed job ID, an explicit retry reuses the prepared JPEG blobs, manifest and request key; it does not resample different bytes under that key. Once a job is accepted, temporary frame blobs are released; a known failed/cancelled job starts fresh on retry.
 
 JSON Schema validates individual object shapes and state-specific fields. Cross-field rules (count equality, unique/sequential frames, times below duration, source area, payload bytes and result/request correspondence) must also be enforced by the client and server; draft-07 cannot express every such comparison. UTC timestamps must be real calendar times, not just match the lexical schema pattern.
 
@@ -57,9 +61,12 @@ On file/view change, consent withdrawal, departure or explicit Cancel, invalidat
 - [Synthetic request/status/result examples](../../fixtures/media-jobs.json).
 - Contract tests: `npm --prefix apps/client test -- src/tests/media-jobs-contract.test.ts`.
 - Lifecycle/response/transport tests: `npm --prefix apps/client test -- src/tests/media-job-request.test.ts src/tests/job-upload.test.ts`.
-- Browser checks: `npm --prefix apps/client run test:e2e -- e2e/media-jobs.spec.ts e2e/uploads.spec.ts` (requires the documented Node/Python/uv setup and Playwright browser installation).
+- Video sampling tests: `npm --prefix apps/client test -- src/tests/video-sampling.test.ts`.
+- Browser checks: `npm --prefix apps/client run test:e2e -- e2e/video-sampling.spec.ts e2e/media-jobs.spec.ts e2e/uploads.spec.ts` (requires the documented Node/Python/uv setup and Playwright browser installation).
 - Client implementation: `apps/client/src/features/media/` owns transport, job lifecycle, response validation, state/progress and result presentation; `AssessmentPage.tsx` and `ResultsPage.tsx` connect the flow to navigation.
 
 Local verification on 28 December 2026: 148 client unit/contract tests passed; 16 selected browser scenarios passed, including the existing image-quality API path and controlled job-route responses. Type checking and production build passed. A packaged Electron check at `posterys://app` also passed: real image-quality upload returned 201, and controlled job HTTP responses reached completion without renderer errors. These checks do not establish compatibility with a real POST-22 job implementation.
+
+The MP4 increment passed 169 client tests and 23 selected browser scenarios. Seven video scenarios were repeated after preview-lifecycle updates: real H.264 decoding produced distinct red/green/blue samples across `fixtures/sampling-colours.mp4`; multipart inspection confirmed that only JPEGs and metadata were sent; cancellation, late encoder callbacks and invalid/truncated inputs were checked. Packaged Electron decoded the same MP4, submitted three JPEGs to controlled HTTP job replies, reached results and released the previous player on navigation without renderer errors. No physical-camera or real job-server assessment is claimed by these video checks.
 
 Before integration, POST-22 must confirm route names, multipart field names, local frame processing versus original-video upload, limits, idempotency lifetime, cleanup and cancellation semantics. POST-20 must confirm metric keys/units and result coverage. No team approval or full end-to-end completion is inferred from this proposal.

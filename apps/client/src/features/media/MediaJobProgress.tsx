@@ -2,8 +2,8 @@ import { useMediaAssessment } from './MediaAssessmentProvider';
 
 const labels = {
   idle: 'Ready to submit',
-  preparing: 'Preparing image',
-  uploading: 'Uploading image',
+  preparing: 'Preparing media',
+  uploading: 'Uploading media',
   queued: 'Queued',
   processing: 'Processing',
   completed: 'Completed',
@@ -24,6 +24,25 @@ export function MediaJobProgress() {
       <p role="status" aria-live="polite">
         <strong>{labels[state.phase]}</strong>
       </p>
+      {state.phase !== 'preparing' && state.sampleTotal > 0 && (
+        <p className="field-help">
+          {state.sampledFrames} of {state.sampleTotal} frames prepared locally
+        </p>
+      )}
+      {state.phase === 'preparing' && media.isVideo && (
+        <>
+          <progress
+            aria-label="Video preparation progress"
+            max={state.sampleTotal || 1}
+            value={state.sampleTotal ? state.sampledFrames : undefined}
+          />
+          <p className="field-help">
+            {state.sampleTotal
+              ? `${state.sampledFrames} of ${state.sampleTotal} frames prepared locally`
+              : 'Opening video locally…'}
+          </p>
+        </>
+      )}
       {state.phase === 'uploading' && (
         <>
           <progress aria-label="File upload progress" max={100} value={percent ?? undefined} />

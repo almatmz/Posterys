@@ -10,6 +10,7 @@ import {
 import type { View } from '../../../../../contracts/types';
 import { ImageAssessmentRequest } from './image-assessment-request';
 import { MediaJobRequest, isJobBusy } from './media-job-request';
+import { isVideoFile, validateMediaFile } from './media-input';
 
 function useMediaModel() {
   const [file, setFile] = useState<File | null>(null);
@@ -47,13 +48,7 @@ function useMediaModel() {
   function chooseFile(next: File | null) {
     invalidate();
     setConsentState(false);
-    let error = '';
-    if (next) {
-      if (!/\.(jpe?g|png)$/i.test(next.name))
-        error = 'Choose a JPEG or PNG image. MP4 is not supported yet.';
-      else if (!next.size) error = 'The selected file is empty.';
-      else if (next.size > 10 * 1024 * 1024) error = 'The image is larger than 10 MB (10 MiB).';
-    }
+    const error = next ? validateMediaFile(next, processingMode === 'job') : '';
     setInputError(error);
     setFile(error ? null : next);
   }
@@ -66,6 +61,10 @@ function useMediaModel() {
     invalidate();
     setProcessingModeState(value);
     setConsentState(false);
+    if (value === 'quality' && file && isVideoFile(file)) {
+      setFile(null);
+      setInputError('Choose a JPEG or PNG image for the quick quality check.');
+    }
   }
   function setConsent(value: boolean) {
     if (!value) invalidate();
@@ -100,7 +99,7 @@ function useMediaModel() {
       return false;
     const current = ++intent.current;
     if (processingMode === 'job') {
-      await jobRequest.submitImage(file, view);
+      await jobRequest.submit(file, view);
       return current === intent.current && !!jobRequest.getSnapshot().result;
     }
     await request.submit(file, view);
@@ -134,6 +133,7 @@ function useMediaModel() {
     retryJob,
     cancelJob,
     file,
+    isVideo: !!file && isVideoFile(file),
     previewUrl: preview?.file === file ? preview.url : null,
     view,
     consent,
