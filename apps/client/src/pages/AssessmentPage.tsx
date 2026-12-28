@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import type { View } from '../../../../contracts/types';
 import { useMediaAssessment } from '../features/media/MediaAssessmentProvider';
 import { ImagePreview } from '../features/media/ImagePreview';
+import { MediaJobProgress } from '../features/media/MediaJobProgress';
 
 export function AssessmentPage() {
   const media = useMediaAssessment();
@@ -101,6 +102,24 @@ export function AssessmentPage() {
         </div>
         <aside className="upload-sidebar">
           <section className="card">
+            <label htmlFor="processing-mode" className="eyebrow">
+              Processing
+            </label>
+            <select
+              id="processing-mode"
+              value={media.processingMode}
+              onChange={(event) => media.setProcessingMode(event.target.value as 'quality' | 'job')}
+            >
+              <option value="quality">Quick image quality check</option>
+              <option value="job">Assessment job</option>
+            </select>
+            <p className="field-help">
+              {media.processingMode === 'job'
+                ? 'Upload the image and follow its processing status. Requires a connected assessment service.'
+                : 'Checks image quality only. Posture measurements are not included.'}
+            </p>
+          </section>
+          <section className="card">
             <h2 className="eyebrow">Framing checklist</h2>
             <dl className="measurement-list">
               <div>
@@ -139,22 +158,33 @@ export function AssessmentPage() {
               <span>I agree to send this selected image to the server for processing.</span>
             </label>
             <p className="field-help">
-              Checks image quality only. Posture analysis is not connected yet.
+              {media.processingMode === 'job'
+                ? 'Results depend on the connected processing service. Missing measurements are shown as unavailable.'
+                : 'Checks image quality only. Posture analysis is not connected yet.'}
             </p>
           </section>
-          <button
-            className="button primary wide"
-            type="submit"
-            disabled={!media.file || !media.consent || media.submitting || !!media.inputError}
-          >
-            {media.submitting ? 'Checking image…' : 'Analyze image'}
-          </button>
+          {!(media.processingMode === 'job' && media.jobState.phase === 'failed') && (
+            <button
+              className="button primary wide"
+              type="submit"
+              disabled={!media.file || !media.consent || media.submitting || !!media.inputError}
+            >
+              {media.processingMode === 'job'
+                ? media.submitting
+                  ? 'Assessment in progress…'
+                  : 'Start assessment'
+                : media.submitting
+                  ? 'Checking image…'
+                  : 'Analyze image'}
+            </button>
+          )}
+          {media.processingMode === 'job' && <MediaJobProgress />}
           {media.error && (
             <p className="notice error-message" role="alert">
               {media.error}
             </p>
           )}
-          {media.result && (
+          {(media.result || media.jobResult) && (
             <a className="button secondary wide" href="#results">
               View results
             </a>

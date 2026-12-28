@@ -1,6 +1,7 @@
 import { useMediaAssessment } from '../features/media/MediaAssessmentProvider';
 import { ImagePreview } from '../features/media/ImagePreview';
 import { describeQualityReason } from '../features/quality/frame-quality';
+import { MediaJobResults } from '../features/media/MediaJobResults';
 
 export function ResultsTabs({ history = false }: { history?: boolean }) {
   return (
@@ -21,7 +22,9 @@ export function ResultsPage() {
     <section className="results-page">
       <h1 className="sr-only">Assessment results</h1>
       <ResultsTabs />
-      {!result ? (
+      {media.jobResult ? (
+        <MediaJobResults result={media.jobResult} />
+      ) : !result ? (
         <div className="empty-state card">
           <div className="empty-symbol" aria-hidden="true">
             ◎

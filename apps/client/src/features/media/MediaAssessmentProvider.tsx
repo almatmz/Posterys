@@ -9,6 +9,7 @@ import {
 } from 'react';
 import type { View } from '../../../../../contracts/types';
 import { ImageAssessmentRequest } from './image-assessment-request';
+import { MediaJobRequest, isJobBusy } from './media-job-request';
 
 function useMediaModel() {
   const [file, setFile] = useState<File | null>(null);
@@ -18,8 +19,17 @@ function useMediaModel() {
   const [inputError, setInputError] = useState('');
   const [request] = useState(() => new ImageAssessmentRequest());
   const state = useSyncExternalStore(request.subscribe, request.getSnapshot);
+  const [processingMode, setProcessingModeState] = useState<'quality' | 'job'>('quality');
+  const [jobRequest] = useState(() => new MediaJobRequest());
+  const jobState = useSyncExternalStore(jobRequest.subscribe, jobRequest.getSnapshot);
   const intent = useRef(0);
-  useEffect(() => () => request.cancel(), [request]);
+  useEffect(
+    () => () => {
+      request.cancel();
+      jobRequest.cancel();
+    },
+    [request, jobRequest],
+  );
   useEffect(() => {
     if (!file) {
       setPreview(null);
@@ -32,6 +42,7 @@ function useMediaModel() {
   function invalidate() {
     ++intent.current;
     request.cancel();
+    jobRequest.cancel();
   }
   function chooseFile(next: File | null) {
     invalidate();
@@ -51,12 +62,22 @@ function useMediaModel() {
     setViewState(value);
     setConsentState(false);
   }
+  function setProcessingMode(value: 'quality' | 'job') {
+    invalidate();
+    setProcessingModeState(value);
+    setConsentState(false);
+  }
   function setConsent(value: boolean) {
     if (!value) invalidate();
     setConsentState(value);
   }
   function cancelPending() {
-    if (request.getSnapshot().submitting) {
+    const job = jobRequest.getSnapshot();
+    if (
+      request.getSnapshot().submitting ||
+      isJobBusy(job.phase) ||
+      (job.job && ['queued', 'processing'].includes(job.job.status))
+    ) {
       invalidate();
       setConsentState(false);
     }
@@ -69,13 +90,49 @@ function useMediaModel() {
     setInputError(message);
   }
   async function submit() {
-    if (!file || !consent || inputError) return false;
+    if (
+      !file ||
+      !consent ||
+      inputError ||
+      request.getSnapshot().submitting ||
+      isJobBusy(jobRequest.getSnapshot().phase)
+    )
+      return false;
     const current = ++intent.current;
+    if (processingMode === 'job') {
+      await jobRequest.submitImage(file, view);
+      return current === intent.current && !!jobRequest.getSnapshot().result;
+    }
     await request.submit(file, view);
     return current === intent.current && !!request.getSnapshot().result;
   }
+  async function retryJob() {
+    if (
+      !file ||
+      !consent ||
+      inputError ||
+      processingMode !== 'job' ||
+      isJobBusy(jobRequest.getSnapshot().phase)
+    )
+      return false;
+    const current = ++intent.current;
+    await jobRequest.retry();
+    return current === intent.current && !!jobRequest.getSnapshot().result;
+  }
+  function cancelJob() {
+    ++intent.current;
+    jobRequest.cancel(false);
+  }
   return {
     ...state,
+    submitting: processingMode === 'job' ? isJobBusy(jobState.phase) : state.submitting,
+    error: processingMode === 'job' ? jobState.error : state.error,
+    processingMode,
+    setProcessingMode,
+    jobState,
+    jobResult: jobState.result,
+    retryJob,
+    cancelJob,
     file,
     previewUrl: preview?.file === file ? preview.url : null,
     view,

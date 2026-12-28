@@ -1,6 +1,14 @@
 # POST-21 Media upload flow
 
-**Owner:** Almat. **Status:** contract proposal for POST-20/22 review; client implementation follows. No asynchronous routes or video processing are implemented by this document.
+**Owner:** Almat. **Status:** proposed contract and image-job client implemented; backend handoff awaits POST-22 and measurement definitions await POST-20. Local MP4 sampling is the next implementation stage. No asynchronous backend routes are implemented here.
+
+## Current client behaviour
+
+On **Photo / video**, **Quick image quality check** remains the default and uses the existing synchronous image-quality endpoint. Choose **Assessment job** to send a JPEG/PNG through the proposed job API. It shows preparation, actual multipart upload byte progress (or an indeterminate indicator), server queue/processing states and frame counts, completion and failures. Completed jobs load a matching result; unavailable measurements stay unavailable. Changing file/view/mode, withdrawing consent or leaving an unfinished assessment detaches it and attempts cancellation when the job ID is known.
+
+**Retry assessment** reuses an uncertain creation key, resumes a known unfinished job, or creates a new key after a known server failure. HTTP errors, connection failures, stalled uploads and bounded processing timeouts are recoverable. Old replies cannot navigate to results or replace a new selection. Cancellation confirmation is shown only after a valid terminal server response.
+
+The current API does not expose the proposed job routes. With that API, **Assessment job** reports that the service is unavailable; it does not simulate a job or silently switch endpoints. The existing quality check continues to work. MP4 selection remains unsupported in this stage. Browser tests intercept the job HTTP routes to verify client behaviour; they are not proof of POST-22 integration or end-to-end video assessment.
 
 ## Processing boundary and responsibilities
 
@@ -48,5 +56,10 @@ On file/view change, consent withdrawal, departure or explicit Cancel, invalidat
 - [TypeScript types](../../contracts/media-jobs.ts) and [JSON Schema](../../contracts/media-jobs.schema.json).
 - [Synthetic request/status/result examples](../../fixtures/media-jobs.json).
 - Contract tests: `npm --prefix apps/client test -- src/tests/media-jobs-contract.test.ts`.
+- Lifecycle/response/transport tests: `npm --prefix apps/client test -- src/tests/media-job-request.test.ts src/tests/job-upload.test.ts`.
+- Browser checks: `npm --prefix apps/client run test:e2e -- e2e/media-jobs.spec.ts e2e/uploads.spec.ts` (requires the documented Node/Python/uv setup and Playwright browser installation).
+- Client implementation: `apps/client/src/features/media/` owns transport, job lifecycle, response validation, state/progress and result presentation; `AssessmentPage.tsx` and `ResultsPage.tsx` connect the flow to navigation.
+
+Local verification on 28 December 2026: 148 client unit/contract tests passed; 16 selected browser scenarios passed, including the existing image-quality API path and controlled job-route responses. Type checking and production build passed. A packaged Electron check at `posterys://app` also passed: real image-quality upload returned 201, and controlled job HTTP responses reached completion without renderer errors. These checks do not establish compatibility with a real POST-22 job implementation.
 
 Before integration, POST-22 must confirm route names, multipart field names, local frame processing versus original-video upload, limits, idempotency lifetime, cleanup and cancellation semantics. POST-20 must confirm metric keys/units and result coverage. No team approval or full end-to-end completion is inferred from this proposal.
