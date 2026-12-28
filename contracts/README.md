@@ -1,5 +1,7 @@
 # Integration contracts
 
+[POST-21 media jobs](../docs/POST-21/README.md) adds separate [types](media-jobs.ts) and a [schema](media-jobs.schema.json) for proposed asynchronous jobs and video-frame handoffs. They are pending POST-20/22 review, not implemented routes. The existing synchronous image contract and generated OpenAPI remain unchanged.
+
 The current FastAPI-generated specification is also stored as [openapi.json](openapi.json). It describes implemented routes only; the course architecture and remaining increments are documented in [PA2](../docs/pa2/README.md). JSON Schema/TypeScript fixtures below remain the draft cross-feature contract.
 
 While the API is running, its `/openapi.json` endpoint serves the current schema. Save that response to refresh this snapshot alongside route/model changes; proposed future routes do not belong in it.

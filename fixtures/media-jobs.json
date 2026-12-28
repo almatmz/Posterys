@@ -1,0 +1,172 @@
+{
+  "imageManifest": {
+    "schemaVersion": "0.1.0-draft",
+    "clientRequestId": "request-image-fixture",
+    "consentToProcess": true,
+    "view": "side",
+    "inputType": "image",
+    "mimeType": "image/png",
+    "sourceSize": {
+      "width": 1080,
+      "height": 1350
+    }
+  },
+  "videoManifest": {
+    "schemaVersion": "0.1.0-draft",
+    "clientRequestId": "request-fixture-001",
+    "consentToProcess": true,
+    "view": "front",
+    "inputType": "video",
+    "mimeType": "video/mp4",
+    "sourceSize": {
+      "width": 1920,
+      "height": 1080
+    },
+    "durationMs": 2000,
+    "samplingVersion": "uniform-midpoints-v1",
+    "frames": [
+      {
+        "index": 0,
+        "filename": "frame-000.jpg",
+        "timestampMs": 500,
+        "targetTimestampMs": 500,
+        "imageSize": {
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "index": 1,
+        "filename": "frame-001.jpg",
+        "timestampMs": 1500,
+        "targetTimestampMs": 1500,
+        "imageSize": {
+          "width": 1280,
+          "height": 720
+        }
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "schemaVersion": "0.1.0-draft",
+      "jobId": "job-fixture-001",
+      "clientRequestId": "request-fixture-001",
+      "inputType": "video",
+      "view": "front",
+      "createdAt": "2026-12-28T09:00:00Z",
+      "updatedAt": "2026-12-28T09:00:00Z",
+      "totalFrames": 2,
+      "processedFrames": 0,
+      "assessmentId": null,
+      "error": null,
+      "status": "queued"
+    },
+    {
+      "schemaVersion": "0.1.0-draft",
+      "jobId": "job-fixture-001",
+      "clientRequestId": "request-fixture-001",
+      "inputType": "video",
+      "view": "front",
+      "createdAt": "2026-12-28T09:00:00Z",
+      "updatedAt": "2026-12-28T09:00:00Z",
+      "totalFrames": 2,
+      "processedFrames": 1,
+      "assessmentId": null,
+      "error": null,
+      "status": "processing"
+    },
+    {
+      "schemaVersion": "0.1.0-draft",
+      "jobId": "job-fixture-001",
+      "clientRequestId": "request-fixture-001",
+      "inputType": "video",
+      "view": "front",
+      "createdAt": "2026-12-28T09:00:00Z",
+      "updatedAt": "2026-12-28T09:00:00Z",
+      "totalFrames": 2,
+      "processedFrames": 2,
+      "assessmentId": "assessment-fixture-001",
+      "error": null,
+      "status": "completed"
+    },
+    {
+      "schemaVersion": "0.1.0-draft",
+      "jobId": "job-fixture-001",
+      "clientRequestId": "request-fixture-001",
+      "inputType": "video",
+      "view": "front",
+      "createdAt": "2026-12-28T09:00:00Z",
+      "updatedAt": "2026-12-28T09:00:00Z",
+      "totalFrames": 2,
+      "processedFrames": 0,
+      "assessmentId": null,
+      "error": {
+        "code": "PROCESSING_FAILED",
+        "message": "Synthetic processing failure for contract tests."
+      },
+      "status": "failed"
+    },
+    {
+      "schemaVersion": "0.1.0-draft",
+      "jobId": "job-fixture-001",
+      "clientRequestId": "request-fixture-001",
+      "inputType": "video",
+      "view": "front",
+      "createdAt": "2026-12-28T09:00:00Z",
+      "updatedAt": "2026-12-28T09:00:00Z",
+      "totalFrames": 2,
+      "processedFrames": 0,
+      "assessmentId": null,
+      "error": null,
+      "status": "cancelled"
+    }
+  ],
+  "result": {
+    "schemaVersion": "0.1.0-draft",
+    "jobId": "job-fixture-001",
+    "assessmentId": "assessment-fixture-001",
+    "inputType": "video",
+    "view": "front",
+    "createdAt": "2026-12-28T09:00:01Z",
+    "pipelineVersion": "synthetic-contract-fixture/0.1.0",
+    "frames": [
+      {
+        "index": 0,
+        "timestampMs": 500,
+        "imageSize": {
+          "width": 1280,
+          "height": 720
+        },
+        "quality": "USABLE",
+        "measurements": [
+          {
+            "key": "exampleAngle",
+            "unit": "deg",
+            "available": true,
+            "value": 0
+          }
+        ],
+        "reasons": []
+      },
+      {
+        "index": 1,
+        "timestampMs": 1500,
+        "imageSize": {
+          "width": 1280,
+          "height": 720
+        },
+        "quality": "UNUSABLE",
+        "measurements": [
+          {
+            "key": "exampleAngle",
+            "unit": "deg",
+            "available": false,
+            "value": null
+          }
+        ],
+        "reasons": ["REQUIRED_LANDMARKS_MISSING"]
+      }
+    ]
+  }
+}

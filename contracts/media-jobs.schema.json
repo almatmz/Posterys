@@ -1,0 +1,264 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://posterys.local/contracts/media-jobs/0.1.0-draft",
+  "title": "POST-21 media jobs proposal pending POST-20/22 review",
+  "definitions": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "text": { "type": "string", "minLength": 1 },
+    "dateTime": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+    },
+    "size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "filename",
+        "timestampMs",
+        "targetTimestampMs",
+        "imageSize"
+      ],
+      "properties": {
+        "index": { "type": "integer", "minimum": 0, "maximum": 29 },
+        "filename": { "type": "string", "pattern": "^frame-[0-9]{3}\\.jpg$" },
+        "timestampMs": { "type": "number", "minimum": 0 },
+        "targetTimestampMs": { "type": "number", "exclusiveMinimum": 0 },
+        "imageSize": { "$ref": "#/definitions/size" }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "clientRequestId",
+        "consentToProcess",
+        "view",
+        "inputType",
+        "mimeType",
+        "sourceSize"
+      ],
+      "properties": {
+        "schemaVersion": { "const": "0.1.0-draft" },
+        "clientRequestId": { "$ref": "#/definitions/id" },
+        "consentToProcess": { "const": true },
+        "view": { "enum": ["front", "side"] },
+        "inputType": { "enum": ["image", "video"] },
+        "mimeType": { "enum": ["image/jpeg", "image/png", "video/mp4"] },
+        "sourceSize": { "$ref": "#/definitions/size" },
+        "durationMs": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60000
+        },
+        "samplingVersion": { "const": "uniform-midpoints-v1" },
+        "frames": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": { "$ref": "#/definitions/frame" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "inputType": { "const": "image" } } },
+          "then": {
+            "properties": {
+              "mimeType": { "enum": ["image/jpeg", "image/png"] }
+            },
+            "not": {
+              "anyOf": [
+                { "required": ["frames"] },
+                { "required": ["durationMs"] },
+                { "required": ["samplingVersion"] }
+              ]
+            }
+          },
+          "else": {
+            "required": ["durationMs", "samplingVersion", "frames"],
+            "properties": { "mimeType": { "const": "video/mp4" } }
+          }
+        }
+      ]
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "$ref": "#/definitions/text" },
+        "message": { "$ref": "#/definitions/text" }
+      }
+    },
+    "job": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "jobId",
+        "clientRequestId",
+        "inputType",
+        "view",
+        "createdAt",
+        "updatedAt",
+        "totalFrames",
+        "processedFrames",
+        "status",
+        "assessmentId",
+        "error"
+      ],
+      "properties": {
+        "schemaVersion": { "const": "0.1.0-draft" },
+        "jobId": { "$ref": "#/definitions/id" },
+        "clientRequestId": { "$ref": "#/definitions/id" },
+        "inputType": { "enum": ["image", "video"] },
+        "view": { "enum": ["front", "side"] },
+        "createdAt": { "$ref": "#/definitions/dateTime" },
+        "updatedAt": { "$ref": "#/definitions/dateTime" },
+        "totalFrames": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "processedFrames": { "type": "integer", "minimum": 0, "maximum": 30 },
+        "status": {
+          "enum": ["queued", "processing", "completed", "failed", "cancelled"]
+        },
+        "assessmentId": {
+          "oneOf": [{ "$ref": "#/definitions/id" }, { "type": "null" }]
+        },
+        "error": {
+          "oneOf": [{ "$ref": "#/definitions/error" }, { "type": "null" }]
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "completed" } } },
+          "then": {
+            "properties": {
+              "assessmentId": { "$ref": "#/definitions/id" },
+              "error": { "type": "null" }
+            }
+          },
+          "else": { "properties": { "assessmentId": { "type": "null" } } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "failed" } } },
+          "then": {
+            "properties": { "error": { "$ref": "#/definitions/error" } }
+          },
+          "else": { "properties": { "error": { "type": "null" } } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "queued" } } },
+          "then": { "properties": { "processedFrames": { "const": 0 } } }
+        },
+        {
+          "if": { "properties": { "inputType": { "const": "image" } } },
+          "then": { "properties": { "totalFrames": { "const": 1 } } }
+        }
+      ]
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "unit", "available", "value"],
+      "properties": {
+        "key": { "$ref": "#/definitions/text" },
+        "unit": { "$ref": "#/definitions/text" },
+        "available": { "type": "boolean" },
+        "value": { "type": ["number", "null"] }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "available": { "const": true },
+            "value": { "type": "number" }
+          }
+        },
+        {
+          "properties": {
+            "available": { "const": false },
+            "value": { "type": "null" }
+          }
+        }
+      ]
+    },
+    "frameResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "timestampMs",
+        "imageSize",
+        "quality",
+        "measurements",
+        "reasons"
+      ],
+      "properties": {
+        "index": { "type": "integer", "minimum": 0, "maximum": 29 },
+        "timestampMs": { "type": "number", "minimum": 0 },
+        "imageSize": { "$ref": "#/definitions/size" },
+        "quality": { "enum": ["USABLE", "DEGRADED", "UNUSABLE"] },
+        "measurements": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/measurement" }
+        },
+        "reasons": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/text" }
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "jobId",
+        "assessmentId",
+        "inputType",
+        "view",
+        "createdAt",
+        "pipelineVersion",
+        "frames"
+      ],
+      "properties": {
+        "schemaVersion": { "const": "0.1.0-draft" },
+        "jobId": { "$ref": "#/definitions/id" },
+        "assessmentId": { "$ref": "#/definitions/id" },
+        "inputType": { "enum": ["image", "video"] },
+        "view": { "enum": ["front", "side"] },
+        "createdAt": { "$ref": "#/definitions/dateTime" },
+        "pipelineVersion": { "$ref": "#/definitions/text" },
+        "frames": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": { "$ref": "#/definitions/frameResult" }
+        }
+      },
+      "if": { "properties": { "inputType": { "const": "image" } } },
+      "then": {
+        "properties": {
+          "frames": {
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "properties": {
+                "index": { "const": 0 },
+                "timestampMs": { "const": 0 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

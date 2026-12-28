@@ -1,0 +1,52 @@
+# POST-21 Media upload flow
+
+**Owner:** Almat. **Status:** contract proposal for POST-20/22 review; client implementation follows. No asynchronous routes or video processing are implemented by this document.
+
+## Processing boundary and responsibilities
+
+POST-21 owns selection/validation, upload progress, job polling, cancellation, result presentation and local video sampling. POST-22 owns authoritative validation, job execution, status/result storage and cancellation/cleanup. POST-20 owns measurement definitions, units and interpretation. Test fixtures are synthetic protocol examples, not running server jobs or posture measurements.
+
+The proposal sends an original JPEG/PNG for an image job. For a video job, the client decodes the selected local MP4 and sends sampled JPEG frames plus a manifest; the original video and audio are not transmitted. Consent is required before submission. UI wording must describe this actual boundary. Preview and sampling do not create a job or upload data. Never send live camera frames through these routes.
+
+## Proposed HTTP handoff
+
+| Request                                       | Response and semantics                                                                                                                                                                                                                      |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/v1/assessment-jobs`                | Multipart `manifest` JSON and either one `file` for an image or repeated `frames` for a video. Return 202 with a `MediaJob` only after all parts are validated and the job is accepted. A completed transfer is not a completed assessment. |
+| `GET /api/v1/assessment-jobs/{jobId}`         | 200 with `MediaJob`. Poll serially at one-second intervals; never overlap polls. Stop on terminal state, invalid response or cancellation.                                                                                                  |
+| `GET /api/v1/assessment-jobs/{jobId}/result`  | 200 with `MediaJobResult` only after completion. 409 `JOB_NOT_COMPLETED` otherwise; a missing/expired job returns 404. Match job/assessment IDs, view and media type before displaying a result.                                            |
+| `POST /api/v1/assessment-jobs/{jobId}/cancel` | 200 with the authoritative snapshot. Queued/processing jobs become `cancelled`; repeating cancellation is safe. If completion or failure won the race, return that terminal state unchanged.                                                |
+
+`clientRequestId` is generated once per selected file/view/submission. An explicit retry after an uncertain creation response reuses it and the identical payload. The server must compare the manifest and binary content: matching requests return the original job, including a terminal one; different content under the same key returns 409 `REQUEST_KEY_CONFLICT`. A new attempt after a known failure/cancellation gets a new key. The required key/retention scope must be implemented and documented by POST-22; these fields do not provide authentication or ownership.
+
+States are `queued`, `processing`, `completed`, `failed` and `cancelled`. A fast job may skip observable intermediate states. A queued job has zero processed frames; only completed jobs expose `assessmentId`, and only failed jobs expose an error. `processedFrames` counts evaluated frames, including unusable ones, and must stay between zero and `totalFrames`; completion requires equality. Counts cannot decrease. Terminal states cannot transition again. A completed job may still have no usable posture measurements; completion means the requested processing finished.
+
+Suggested errors: 403 consent required, 413 size/count limit, 415 unsupported media, 422 invalid/undecodable media or manifest, 409 conflicting retry, 404 unknown job, 429 throttled and 5xx service failure. Use the existing `{code, message, details}` HTTP error envelope. Job failures use `{code, message}` in the snapshot. Do not silently fall back to the synchronous endpoint when a jobs route is unavailable or fabricate job progress from a timer.
+
+## Proposed sampling and limits
+
+These are bounded development defaults for review, not previously agreed team settings or medically validated parameters. Image limits remain 10 MiB and 25 megapixels. Proposed video limits are 100 MiB, 60 seconds and 3840 × 2160 pixels maximum source area; the browser must actually decode the MP4 codec. MP4 extension/MIME alone does not establish codec support.
+
+For duration `D` milliseconds, choose `N = min(30, max(1, ceil(D / 1000)))`. Target times are `(i + 0.5) × D / N` for `i = 0..N-1`: this covers the entire clip rather than truncating its end when the frame cap is reached. One-frame clips use the midpoint. Reject unknown, infinite, zero or excessive duration. The proposed sampling version is `uniform-midpoints-v1`.
+
+Each descriptor carries a zero-based index, safe filename `frame-000.jpg`, target time, actual media time reported after seek, and encoded width/height. Require sequential unique indices/filenames, strictly increasing times within `[0, D)`, and one matching multipart JPEG per descriptor. Browser-reported seek times are media positions, not guaranteed forensic frame timestamps. They are unrelated to live `PoseFrame.timestampMs` (`performance.now()`).
+
+Resize proportionally without upscaling, using at most 1280 pixels on the long side. Encode JPEG with a proposed initial quality of 0.85; cap each encoded frame at 512 KiB and total frame bytes at 15 MiB. If bounded encoding cannot meet the limit, report an error. Record source and encoded sizes so processing can use the correct geometry. Release temporary canvases, object URLs and decoder resources on success, error or cancellation. Extraction should run serially with cancellation/seek timeouts and yield to the UI between frames.
+
+JSON Schema validates individual object shapes and state-specific fields. Cross-field rules (count equality, unique/sequential frames, times below duration, source area, payload bytes and result/request correspondence) must also be enforced by the client and server; draft-07 cannot express every such comparison. UTC timestamps must be real calendar times, not just match the lexical schema pattern.
+
+## Result and cancellation behaviour
+
+Result frames preserve input indices, times and encoded sizes. Measurement keys/units come from POST-20; POST-21 does not invent a healthy/unhealthy verdict. Unavailable values are `null` with `available: false`, never a placeholder zero. Quality and reasons remain visible even when the measurement list is empty. Image results contain one frame at index/time zero.
+
+Before the first upload byte, show preparation separately from upload progress. Use actual transport byte events for upload progress; if the transport cannot provide a total, show an indeterminate state. After acceptance show the server job state and counts, not an invented percentage. A proposed client limit is 30 seconds without upload progress, 15 seconds per status request and five minutes waiting for processing, then a recoverable timeout. Stop polling while detached; no result should overwrite a newer selection after async body parsing.
+
+On file/view change, consent withdrawal, departure or explicit Cancel, invalidate the local operation, abort transfer/polls and request cancellation when a job ID is known. If creation returns late with an ID, cancel that original job without touching a newer one. An aborted upload may already have reached the server; unknown-job cleanup/expiry is a POST-22 responsibility. A lost cancel response is not confirmation of server cancellation, and cancellation does not imply deletion of completed results. Ownership and durable cleanup are coordinated with POST-25.
+
+## Files and review checklist
+
+- [TypeScript types](../../contracts/media-jobs.ts) and [JSON Schema](../../contracts/media-jobs.schema.json).
+- [Synthetic request/status/result examples](../../fixtures/media-jobs.json).
+- Contract tests: `npm --prefix apps/client test -- src/tests/media-jobs-contract.test.ts`.
+
+Before integration, POST-22 must confirm route names, multipart field names, local frame processing versus original-video upload, limits, idempotency lifetime, cleanup and cancellation semantics. POST-20 must confirm metric keys/units and result coverage. No team approval or full end-to-end completion is inferred from this proposal.
