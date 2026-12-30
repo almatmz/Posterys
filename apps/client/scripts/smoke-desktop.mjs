@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const env = { ...process.env, POSTERYS_SMOKE_TEST: '1' };
 const checkSessionApi = process.env.POSTERYS_SMOKE_API === '1';
+const mediaJobs = [];
 delete env.ELECTRON_RUN_AS_NODE;
 delete env.POSTERYS_DEV_URL;
 const app = await electron.launch({
@@ -71,6 +72,63 @@ try {
     await page.getByRole('button', { name: 'Analyze image' }).click();
     expect((await uploaded).status()).toBe(201);
     await expect(page.getByRole('heading', { name: 'Initial result' })).toBeVisible();
+    await page.getByRole('link', { name: 'Photo / video', exact: true }).click();
+    await page.getByLabel('Processing', { exact: true }).selectOption('job');
+    for (const [kind, inputFile] of [
+      ['image', new URL('../dist/samples/pose.jpg', import.meta.url)],
+      ['video', new URL('../../../fixtures/sampling-colours.mp4', import.meta.url)],
+    ]) {
+      await page
+        .getByLabel('Choose a JPEG or PNG image, or an MP4 video')
+        .setInputFiles(fileURLToPath(inputFile));
+      if (kind === 'video') await expect(page.getByLabel('Selected video preview')).toBeVisible();
+      await page
+        .getByRole('checkbox', {
+          name:
+            kind === 'video'
+              ? 'I agree to send sampled frames and metadata'
+              : 'I agree to send this selected image',
+        })
+        .check();
+      const replies = [];
+      const observe = (response) => {
+        if (response.url().includes('/api/v1/assessment-jobs')) replies.push(response);
+      };
+      page.on('response', observe);
+      try {
+        await page.getByRole('button', { name: 'Start assessment', exact: true }).click();
+        const accepted = () =>
+          replies.find(
+            (response) =>
+              response.url().endsWith('/api/v1/assessment-jobs') &&
+              response.request().method() === 'POST',
+          );
+        await expect.poll(accepted).toBeTruthy();
+        expect(accepted().status()).toBe(202);
+        const job = await accepted().json();
+        await expect(page.getByRole('heading', { name: 'Assessment completed' })).toBeVisible({
+          timeout: 30_000,
+        });
+        const completed = replies.find((response) =>
+          response.url().endsWith(`/${job.jobId}/result`),
+        );
+        expect(completed.status()).toBe(200);
+        const result = await completed.json();
+        expect(result.jobId).toBe(job.jobId);
+        expect(result.inputType).toBe(kind);
+        expect(result.frames).toHaveLength(kind === 'video' ? 3 : 1);
+        await expect(page.getByRole('alert')).toHaveCount(0);
+        mediaJobs.push({
+          inputType: kind,
+          frames: result.frames.length,
+          pipeline: result.pipelineVersion,
+        });
+      } finally {
+        page.off('response', observe);
+      }
+      if (kind === 'image')
+        await page.getByRole('link', { name: 'Photo / video', exact: true }).click();
+    }
   }
   const preferences = await app.evaluate(({ BrowserWindow }) => {
     const preferences = BrowserWindow.getAllWindows()[0].webContents.getLastWebPreferences();
@@ -95,6 +153,7 @@ try {
       preferences,
       sessionApi: checkSessionApi,
       imageApi: checkSessionApi,
+      mediaJobs,
     }),
   );
 } catch (error) {

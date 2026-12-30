@@ -5,17 +5,17 @@ Posterys is a shared Web/Desktop application for preliminary posture feedback du
 ## Current implementation
 
 - **Monitor:** camera selection, local MediaPipe landmarks, quality/recovery guidance, reference calibration, smoothed posture-change feedback, sensitivity controls and Start/Pause/Resume/Stop.
-- **Photo / video and Results:** JPEG/PNG selection, local landmark preview and API image-quality results. The [POST-21 job client](docs/POST-21/README.md) also supports local MP4 preview/frame sampling, upload progress, cancellation/retry and job-status/result presentation; it requires the pending POST-22 job API.
+- **Photo / video and Results:** JPEG/PNG selection, local landmark preview and synchronous image-quality checks. The [POST-21 flow](docs/POST-21/README.md) connects image uploads and locally sampled MP4 JPEG frames to the [POST-22 job API](docs/POST-22/README.md), with progress, cancellation/retry, status polling and results using POST-20 measurement definitions.
 - **Sessions:** create/finish synchronization and the latest in-memory session counters.
 
-Current limitations: asynchronous job execution and server posture measurements are not connected yet. Assessment job reports an unavailable-service error against the current API. Durable history, background monitoring, native reminders and PDF export are not implemented; their controls are unavailable. GOOD POSTURE means within the user's selected reference range; it does not establish that the reference is medically healthy.
+Current limitations: server pose measurements require the optional Python MediaPipe runtime and model described in [POST-22 configuration](docs/POST-22/README.md#configuration). Without them, jobs complete with quality checks and unavailable angles. Durable history, background monitoring, native reminders and PDF export are not implemented; their controls are unavailable. GOOD POSTURE means within the user's selected reference range; it does not establish that the reference is medically healthy.
 
 ## Repository structure
 
 ```text
 apps/
   client/                  # React UI, local CV and Electron shell
-  api/                     # FastAPI backend: sessions and image quality
+  api/                     # FastAPI backend: sessions, image quality and media jobs
 contracts/                 # Shared data formats and OpenAPI snapshot
 fixtures/                  # Example inputs and responses for tests/integration
 scripts/                   # Development launchers
@@ -26,7 +26,7 @@ legacy/
 README.md
 ```
 
-The client and API are separate applications. The API is a modular monolith: one FastAPI application containing session and media modules. Live inference/calibration run in the client; the API receives session summaries and explicitly submitted images. See the [architecture overview](docs/architecture-draft.md#architecture-at-a-glance).
+The client and API are separate applications. The API is a modular monolith: one FastAPI application containing session and media modules. Live inference/calibration run in the client; the API receives session summaries, explicitly submitted images and consented sampled video frames. See the [architecture overview](docs/architecture-draft.md#architecture-at-a-glance).
 
 ## Run the current application
 
@@ -93,8 +93,8 @@ On later launches, repeat only the start commands. The API is needed for session
 ## Try the application
 
 1. On **Monitor**, Start camera, allow access and Calibrate with your face and shoulders visible. Pause/Resume retain the reference; Stop releases the camera and clears it. Stop before changing devices and collect a new reference afterward. **Try sample image** demonstrates landmark detection, not a correct posture or a live reference.
-2. On **Photo / video**, select one JPEG/PNG, choose its view, consent and Analyze image. **Results** shows actual image-quality checks; posture measurements remain unavailable.
-3. **Results → Sessions** shows the latest in-memory summary. Reloading the client or restarting the API does not provide durable history. Pending uploads are cancelled on departure; completed image results remain available during navigation in the same app run.
+2. On **Photo / video**, choose **Quick image quality check** for synchronous JPEG/PNG quality checks, or **Assessment job** for JPEG/PNG and sampled MP4 processing. Select one file and its view, consent and submit. **Results** shows quality and available measurements; server angles require the optional pose runtime described above. See [POST-21](docs/POST-21/README.md#acceptance-and-verification) for test inputs and expected results.
+3. **Results → Sessions** shows the latest in-memory summary. Reloading the client or restarting the API does not provide durable history. Pending uploads are cancelled on departure; completed media results remain available during navigation in the same app run.
 
 See the [complete run instructions and troubleshooting](docs/web-desktop-scaffold.md) for environment configuration, building Desktop and camera/runtime limitations.
 

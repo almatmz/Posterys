@@ -6,7 +6,7 @@ The [current team delivery plan](project-plan.md#8-ten-week-project-plan) follow
 
 Start with the [project overview and quick start](../README.md#run-the-current-application). The guides below describe the current application; PA1/PA2 sections retain their dated assignment evidence.
 
-[POST-21 media upload](POST-21/README.md) describes the image/video job client, local MP4 sampling, consent, runtime limits and pending POST-20/22 integration.
+[POST-21 media upload](POST-21/README.md) describes the image/video job client, local MP4 sampling, consent, runtime limits, POST-20/22 integration and real API verification commands.
 
 [MTR prototype evidence](mtr/README.md) records the 26 December technical snapshot, demonstration protocol, test results and Almat's contribution. The [progress review](mtr/progress.md) adds the dated tracker status, burndown, delivery rate and schedule/cash variance; the project plan records the updated risks. The final individual submission remains a separate step.
 

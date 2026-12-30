@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import type { MediaJob, MediaJobManifest, MediaJobResult } from '../../../contracts/media-jobs';
 
-// Controlled HTTP replies exercise the client. POST-22 integration requires a real job service.
+// Controlled replies exercise timing/failures; media-jobs-api.spec.ts covers the real API.
 const sample = await readFile(new URL('../public/samples/pose.jpg', import.meta.url));
 const headers = {
   'access-control-allow-origin': '*',

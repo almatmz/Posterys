@@ -19,10 +19,10 @@ The following are condensed English translations of requests from the developmen
 
 ## Later requests
 
-| Request                                                                                                             | Affected work                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| connect camera selection and recovery to live assessment, and align the application with the five original mockups. | Camera/device lifecycle, local inference integration, shared pages                                       |
-| Isolate the old Python prototype and simplify architecture documentation.                                           | `legacy/python-prototype/`, import/CI/link updates, repository navigation and architecture/code mapping  |
-| Build the upload interface and job-status integration                                                               | Draft media-job contracts and examples; image upload progress, cancellation/retry and local MP4 sampling |
+| Request                                                                                                             | Affected work                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| connect camera selection and recovery to live assessment, and align the application with the five original mockups. | Camera/device lifecycle, local inference integration, shared pages                                          |
+| Isolate the old Python prototype and simplify architecture documentation.                                           | `legacy/python-prototype/`, import/CI/link updates, repository navigation and architecture/code mapping     |
+| Build the upload interface and job-status integration                                                               | Media-job contracts; upload progress, cancellation/retry, local MP4 sampling and real API regression checks |
 
 [Implementation evidence](pa1/task-board.md) · [MTR evidence](mtr/README.md) · [Shared research and references](pa1/shared-research.md)

@@ -127,7 +127,7 @@ npm run test:desktop
 
 The Web E2E command requires `uv` on PATH and starts local Vite and API processes (or reuses running local servers outside CI). Restart an existing API after changing backend code. Tests use a simulated Chromium camera, real local sample inference, session create/finish, offline retry, delayed responses, denied access, missing model assets and a narrow viewport. A stable synthetic worker fixture checks calibration lifecycle independently of detection accuracy. A simulated camera does not establish physical-camera accuracy or actual OS permission behavior.
 
-The Desktop smoke command uses the built app, keeps its window hidden, runs real sample inference and checks renderer isolation settings. To also verify session lifecycle and a consented sample-image upload from the built `posterys://app` origin, start the API and run in PowerShell:
+The Desktop smoke command uses the built app, keeps its window hidden, runs real sample inference and checks renderer isolation settings. To also verify session lifecycle, a consented synchronous image upload and real image/video assessment jobs from the built `posterys://app` origin, start the API and run in PowerShell:
 
 ```powershell
 $env:POSTERYS_SMOKE_API = '1'
@@ -135,13 +135,15 @@ npm run test:desktop
 Remove-Item Env:POSTERYS_SMOKE_API
 ```
 
+The [POST-21 verification guide](POST-21/README.md#acceptance-and-verification) also provides the browser job tests. Real HTTP tests complement the controlled responses used for timing and error cases. Server pose inference is optional; quality-only jobs report missing measurements honestly.
+
 ## Known limitations and next handoffs
 
 - Windows is the first target. macOS camera access, native packaging and permission behavior remain pending. Linux CI only verifies browser/API code, not native Desktop compatibility.
 - This is a single-person Pose Lite CPU baseline. The 12 fps cap is scheduling configuration, not a measured performance guarantee. Formal latency, accuracy, quality/coverage and device evaluation remain pending.
 - Camera permission prompts cannot be cancelled by JavaScript. Stop prevents subsequent capture and releases any stream delivered late, but the browser/OS may keep its prompt open.
 - Worker/model failures are shown without crashing. A functioning camera preview may remain active after inference failure until the user stops it.
-- There is no recording, live-frame upload, login or durable session storage. POST-19 quality gating is implemented with experimental visibility/framing/lighting/position thresholds; formal accuracy and platform evaluation remain pending. Upload results still have no server-side posture measurements. Pending client summaries are lost on reload/exit; page-exit delivery is best effort.
+- There is no recording, live-frame upload, login or durable session storage. POST-19 quality gating is implemented with experimental visibility/framing/lighting/position thresholds; formal accuracy and platform evaluation remain pending. POST-22 job results include server-side measurements when the optional pose runtime/model and frame quality permit them; otherwise values are unavailable. Pending client summaries are lost on reload/exit; page-exit delivery is best effort.
 - Almat provides camera events and the inference adapter; Zhanel owns calibration/analysis and session APIs; Diana coordinates media/quality contracts. The shared client now connects these layers for live sessions. Review shared fields and fixtures with the owners; the draft contracts do not imply team approval.
 - Existing diagrams describe the broader proposal and are preserved. The ADR and this document describe the implemented slice.
 
