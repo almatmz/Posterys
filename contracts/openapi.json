@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Posterys API",
-    "description": "Local session scaffold. Live frames remain on the client. Authentication and durable storage are pending.",
+    "description": "Local session and consented media assessment API. Live camera frames remain on the client. Authentication and durable storage are pending.",
     "version": "0.1.0"
   },
   "paths": {
@@ -30,6 +30,227 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MediaAssessmentResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assessment-jobs": {
+      "post": {
+        "tags": [
+          "Assessment jobs"
+        ],
+        "summary": "Validate uploaded media and enqueue an asynchronous assessment job",
+        "operationId": "create_assessment_job_api_v1_assessment_jobs_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "manifest": {
+                    "type": "string",
+                    "description": "JSON string matching MediaJobManifest (schemaVersion 0.1.0-draft)."
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Single JPEG or PNG image when manifest.inputType is 'image'."
+                  },
+                  "frames": {
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "type": "array",
+                    "description": "1 to 30 sampled JPEG frames matching manifest.frames when manifest.inputType is 'video'."
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "manifest"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaJob"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assessment-jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "Assessment jobs"
+        ],
+        "summary": "Get the current status snapshot of an assessment job",
+        "operationId": "get_assessment_job_api_v1_assessment_jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaJob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assessment-jobs/{job_id}/result": {
+      "get": {
+        "tags": [
+          "Assessment jobs"
+        ],
+        "summary": "Fetch the completed assessment result for a job",
+        "operationId": "get_assessment_job_result_api_v1_assessment_jobs__job_id__result_get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaJobResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assessment-jobs/{job_id}/cancel": {
+      "post": {
+        "tags": [
+          "Assessment jobs"
+        ],
+        "summary": "Request cancellation of a queued or processing assessment job",
+        "operationId": "cancel_assessment_job_api_v1_assessment_jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaJob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assessments/full-body/validate": {
+      "post": {
+        "tags": [
+          "Full body"
+        ],
+        "summary": "Validate Full Body",
+        "description": "Validate a voluntarily submitted result without storing it.",
+        "operationId": "validate_full_body_api_v1_assessments_full_body_validate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FullBodyResult"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FullBodyResult"
                 }
               }
             }
@@ -363,6 +584,56 @@
         ],
         "title": "FrameQuality"
       },
+      "FullBodyResult": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "const": "posterys-full-body-2d/0.1.0",
+            "title": "Version"
+          },
+          "view": {
+            "type": "string",
+            "enum": [
+              "front",
+              "side"
+            ],
+            "title": "View"
+          },
+          "timestampMs": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Timestampms"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "PARTIAL",
+              "NO_DATA"
+            ],
+            "title": "Status"
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/Measurement"
+            },
+            "type": "array",
+            "maxItems": 9,
+            "minItems": 9,
+            "title": "Measurements"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "view",
+          "timestampMs",
+          "status",
+          "measurements"
+        ],
+        "title": "FullBodyResult"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -450,6 +721,75 @@
         ],
         "title": "ImageQualityStatus"
       },
+      "Measurement": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "shoulderTilt",
+              "pelvicTilt",
+              "torsoLean",
+              "leftElbow",
+              "rightElbow",
+              "leftKnee",
+              "rightKnee",
+              "leftFootPitch",
+              "rightFootPitch"
+            ],
+            "title": "Key"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": -180.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "const": "deg",
+            "title": "Unit"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "POSE_OR_IMAGE_UNAVAILABLE",
+                  "FRONT_VIEW_REQUIRED",
+                  "SIDE_VIEW_REQUIRED",
+                  "LANDMARKS_UNAVAILABLE",
+                  "DEGENERATE_GEOMETRY"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "value",
+          "unit",
+          "available",
+          "reason"
+        ],
+        "title": "Measurement"
+      },
       "MediaAssessmentResult": {
         "properties": {
           "schemaVersion": {
@@ -509,6 +849,305 @@
           "pipelineVersion"
         ],
         "title": "MediaAssessmentResult"
+      },
+      "MediaFrameResult": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "maximum": 29.0,
+            "minimum": 0.0,
+            "title": "Index"
+          },
+          "timestampMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Timestampms",
+            "ge": 0
+          },
+          "imageSize": {
+            "$ref": "#/components/schemas/MediaSize"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/ImageQualityStatus"
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/MediaMeasurement"
+            },
+            "type": "array",
+            "title": "Measurements"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "timestampMs",
+          "imageSize",
+          "quality"
+        ],
+        "title": "MediaFrameResult"
+      },
+      "MediaInputType": {
+        "type": "string",
+        "enum": [
+          "image",
+          "video"
+        ],
+        "title": "MediaInputType"
+      },
+      "MediaJob": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "0.1.0-draft",
+            "title": "Schemaversion",
+            "default": "0.1.0-draft"
+          },
+          "jobId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Jobid"
+          },
+          "clientRequestId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Clientrequestid"
+          },
+          "inputType": {
+            "$ref": "#/components/schemas/MediaInputType"
+          },
+          "view": {
+            "$ref": "#/components/schemas/AssessmentView"
+          },
+          "createdAt": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+            "title": "Createdat"
+          },
+          "updatedAt": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+            "title": "Updatedat"
+          },
+          "totalFrames": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Totalframes"
+          },
+          "processedFrames": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Processedframes"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MediaJobStatus"
+          },
+          "assessmentId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessmentid"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaJobError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "jobId",
+          "clientRequestId",
+          "inputType",
+          "view",
+          "createdAt",
+          "updatedAt",
+          "totalFrames",
+          "processedFrames",
+          "status"
+        ],
+        "title": "MediaJob"
+      },
+      "MediaJobError": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "MediaJobError"
+      },
+      "MediaJobResult": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "0.1.0-draft",
+            "title": "Schemaversion",
+            "default": "0.1.0-draft"
+          },
+          "jobId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Jobid"
+          },
+          "assessmentId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Assessmentid"
+          },
+          "inputType": {
+            "$ref": "#/components/schemas/MediaInputType"
+          },
+          "view": {
+            "$ref": "#/components/schemas/AssessmentView"
+          },
+          "createdAt": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+            "title": "Createdat"
+          },
+          "pipelineVersion": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Pipelineversion"
+          },
+          "frames": {
+            "items": {
+              "$ref": "#/components/schemas/MediaFrameResult"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Frames"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "jobId",
+          "assessmentId",
+          "inputType",
+          "view",
+          "createdAt",
+          "pipelineVersion",
+          "frames"
+        ],
+        "title": "MediaJobResult"
+      },
+      "MediaJobStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "processing",
+          "completed",
+          "failed",
+          "cancelled"
+        ],
+        "title": "MediaJobStatus"
+      },
+      "MediaMeasurement": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Key"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Unit"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "unit",
+          "available"
+        ],
+        "title": "MediaMeasurement"
+      },
+      "MediaSize": {
+        "properties": {
+          "width": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Height"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "width",
+          "height"
+        ],
+        "title": "MediaSize"
       },
       "SessionCreate": {
         "properties": {
