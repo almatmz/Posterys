@@ -45,28 +45,11 @@ export function ResultsPage() {
           </div>
           <aside className="results-sidebar">
             <section className="card">
-              <h2 className="eyebrow">Measurements</h2>
+              <h2 className="eyebrow">Assessment</h2>
               <h3>Initial result</h3>
-              <dl className="measurement-list">
-                <div>
-                  <dt>Shoulder tilt</dt>
-                  <dd>Unavailable</dd>
-                </div>
-                <div>
-                  <dt>Head offset / shoulder span</dt>
-                  <dd>Unavailable</dd>
-                </div>
-                <div>
-                  <dt>Hip tilt</dt>
-                  <dd>Unavailable</dd>
-                </div>
-                <div>
-                  <dt>Knee alignment</dt>
-                  <dd>Unavailable</dd>
-                </div>
-              </dl>
               <p className="field-help">
-                Posture measurements are unavailable until the assessment model is connected.
+                Full-body measurements appear below the image after local pose detection. The server
+                currently checks image quality only.
               </p>
             </section>
             <section

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FullBodyMeasurements } from '../assessment/FullBodyMeasurements';
 import { usePose } from '../pose/usePose';
 import { PoseOverlay } from '../pose/PoseOverlay';
 import { evaluateFrameQuality } from '../quality/frame-quality';
@@ -65,6 +66,9 @@ export function ImagePreview({ result = false }: { result?: boolean }) {
                 : 'Person visibility check is waiting for an image.'}
       </p>
       {!result && previewQuality && <QualityPanel quality={previewQuality} compact />}
+      {result && (
+        <FullBodyMeasurements frame={currentImage ? pose.frame : null} quality={previewQuality} />
+      )}
     </>
   );
 }

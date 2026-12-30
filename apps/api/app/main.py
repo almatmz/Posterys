@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 from app.media.routes import router as media_router
+from app.full_body.routes import router as full_body_router
 
 from .sessions.router import create_session_router
 
@@ -45,6 +46,7 @@ def create_app() -> FastAPI:
     )
 
     application.include_router(media_router)
+    application.include_router(full_body_router)
     
     application.include_router(create_session_router())
 
