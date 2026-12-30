@@ -1,5 +1,7 @@
-"""Expose health and local session summaries without receiving camera frames."""
+"""Expose health, local sessions, and consented media assessment APIs without receiving live camera frames."""
 
+from contextlib import asynccontextmanager
+import logging
 import os
 
 from fastapi import FastAPI, Request
@@ -8,10 +10,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException
-from app.media.routes import router as media_router
 from app.full_body.routes import router as full_body_router
+from app.media.job_routes import create_media_job_router
+from app.media.job_service import MediaJobService
+from app.media.routes import router as media_router
 
 from .sessions.router import create_session_router
+
+logger = logging.getLogger(__name__)
 
 
 class HealthResponse(BaseModel):
@@ -27,11 +33,26 @@ class ApiError(BaseModel):
     details: dict
 
 
-def create_app() -> FastAPI:
+def create_app(*, media_job_service: MediaJobService | None = None) -> FastAPI:
+    job_service = media_job_service or MediaJobService()
+    owns_job_service = media_job_service is None
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        try:
+            yield
+        finally:
+            if owns_job_service:
+                job_service.shutdown()
+
     application = FastAPI(
         title="Posterys API",
         version="0.1.0",
-        description="Local session scaffold. Live frames remain on the client. Authentication and durable storage are pending.",
+        description=(
+            "Local session and consented media assessment API. "
+            "Live camera frames remain on the client. Authentication and durable storage are pending."
+        ),
+        lifespan=lifespan,
     )
     origins = os.environ.get(
         "POSTERYS_ALLOWED_ORIGINS",
@@ -46,9 +67,11 @@ def create_app() -> FastAPI:
     )
 
     application.include_router(media_router)
+    application.include_router(create_media_job_router(job_service))
     application.include_router(full_body_router)
-    
     application.include_router(create_session_router())
+
+    application.state.media_job_service = job_service
 
     @application.get("/health", response_model=HealthResponse, tags=["System"])
     async def health() -> HealthResponse:
@@ -78,6 +101,18 @@ def create_app() -> FastAPI:
             status_code=exception.status_code,
             content=body,
             headers=exception.headers,
+        )
+
+    @application.exception_handler(Exception)
+    async def unexpected_error(_request: Request, _exception: Exception) -> JSONResponse:
+        logger.exception("Unhandled server exception")
+        return JSONResponse(
+            status_code=500,
+            content=ApiError(
+                code="INTERNAL_ERROR",
+                message="An unexpected server error occurred.",
+                details={},
+            ).model_dump(),
         )
 
     return application
