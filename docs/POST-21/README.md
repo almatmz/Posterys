@@ -47,6 +47,8 @@ Resize proportionally without upscaling, using at most 1280 pixels on the long s
 
 Implemented encoding tries JPEG qualities 0.85, 0.70, 0.55 and 0.40 before reporting an oversized frame. Metadata, seeks and encodes have ten-second deadlines; the whole sampling operation has a two-minute limit. Extraction yields between frames. Preparation cancellation sends nothing. If creation fails without a confirmed job ID, an explicit retry reuses the prepared JPEG blobs, manifest and request key; it does not resample different bytes under that key. Once a job is accepted, temporary frame blobs are released; a known failed/cancelled job starts fresh on retry.
 
+Each capture waits for the requested [seek to complete](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/seeked_event). Buffered data or an initially false `seeking` flag can still refer to the previous frame; neither is used as a shortcut. A delayed-seek regression verifies that no previous-position pixels are captured.
+
 JSON Schema validates individual object shapes and state-specific fields. Cross-field rules (count equality, unique/sequential frames, times below duration, source area, payload bytes and result/request correspondence) must also be enforced by the client and server; draft-07 cannot express every such comparison. UTC timestamps must be real calendar times, not just match the lexical schema pattern.
 
 ## Result and cancellation behaviour
@@ -88,6 +90,8 @@ Remove-Item Env:POSTERYS_SMOKE_API
 The existing smoke command checks sessions and synchronous image quality, then creates real image/video jobs from `posterys://app`, polls and renders their matching results. Its JSON summary reports the media types, frame counts and pipeline versions. Native macOS verification and physical-camera accuracy are outside this upload check.
 
 **31 December 2026 verification:** 176 client unit/contract tests and all 28 selected browser scenarios passed, including the five real job-API cases. Type checking and production build passed. The extended Windows Desktop smoke passed session lifecycle, synchronous image quality and real image/video jobs (one image frame and three MP4 frames). The API suite passed 30 tests on the integrated backend. This environment used the honest server quality-only fallback because Python MediaPipe was not installed; server angle accuracy was not evaluated.
+
+A follow-up seek-synchronization fix passed 177 client unit/contract tests, type checking/build and ten repeated real-MP4 colour/position checks. Its regression reproduces the previous-frame race that appeared intermittently in Linux CI.
 
 ## Files and earlier verification
 

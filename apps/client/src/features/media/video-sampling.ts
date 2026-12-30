@@ -176,13 +176,12 @@ function seek(video: HTMLVideoElement, milliseconds: number, signal: AbortSignal
     };
     const error = () => fail(decodeError());
     video.addEventListener('seeked', ready);
-    video.addEventListener('loadeddata', ready);
     video.addEventListener('error', error);
+    // Ready data can still belong to the previous position before seeking starts.
+    // Wait for this seek's completion event before copying pixels into the canvas.
     video.currentTime = milliseconds / 1000;
-    ready();
     return () => {
       video.removeEventListener('seeked', ready);
-      video.removeEventListener('loadeddata', ready);
       video.removeEventListener('error', error);
     };
   });

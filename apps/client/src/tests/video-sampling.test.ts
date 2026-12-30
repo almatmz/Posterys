@@ -22,6 +22,7 @@ function runtime(
     hangEncode?: boolean;
     oversized?: boolean;
     noContext?: boolean;
+    deferredSeek?: boolean;
   } = {},
 ) {
   const videos: FakeVideo[] = [];
@@ -36,11 +37,24 @@ function runtime(
     playsInline = false;
     preload = '';
     private position = 0;
+    decodedPosition = 0;
     get currentTime() {
       return this.position;
     }
     set currentTime(value: number) {
       this.position = value;
+      if (options.deferredSeek) {
+        queueMicrotask(() => {
+          this.dispatchEvent(new Event('loadeddata'));
+          this.seeking = true;
+          setTimeout(() => {
+            this.decodedPosition = value;
+            this.seeking = false;
+            this.dispatchEvent(new Event('seeked'));
+          }, 10);
+        });
+        return;
+      }
       this.seeking = true;
       if (!options.hangSeek)
         queueMicrotask(() => {
@@ -59,7 +73,10 @@ function runtime(
         );
     });
   }
-  const draw = vi.fn();
+  const decodedPositions: number[] = [];
+  const draw = vi.fn((video: FakeVideo) => {
+    decodedPositions.push(video.decodedPosition);
+  });
   const canvas = {
     width: 0,
     height: 0,
@@ -85,7 +102,7 @@ function runtime(
       return video;
     },
   });
-  return { videos, canvas, revoke, draw };
+  return { videos, canvas, revoke, draw, decodedPositions };
 }
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -130,6 +147,12 @@ describe('bounded video input and sampling plan', () => {
 });
 
 describe('video decoder and resource lifecycle', () => {
+  it('waits for the requested seek instead of copying the previous loaded frame', async () => {
+    const env = runtime({ deferredSeek: true });
+    await sampleVideo(mp4(), new AbortController().signal, vi.fn());
+    expect(env.decodedPositions).toEqual(sampleTimes(2800).map((time) => time / 1000));
+    expect(env.revoke).toHaveBeenCalledTimes(1);
+  });
   it('extracts ordered JPEGs with source/encoded sizes and reports completed frames, then releases resources', async () => {
     const env = runtime();
     const progress = vi.fn();
